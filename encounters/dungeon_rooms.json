@@ -1,0 +1,121 @@
+{
+  "name": "Dungeon Room Descriptions",
+  "description": "Random descriptions for dungeon rooms based on type",
+  "rooms": {
+    "entrance": [
+      "A crumbling stone archway marks the entrance to this forsaken place. Cold air seeps from within.",
+      "Worn steps descend into darkness. Ancient runes frame the doorway, their meaning long forgotten.",
+      "The entrance yawns before you like a hungry maw. Cobwebs hang thick across the threshold.",
+      "A rusted iron gate stands ajar, its hinges groaning in the wind. Beyond lies only shadow.",
+      "Moss-covered stones frame this passage into the earth. The smell of decay drifts upward."
+    ],
+    "small": [
+      "A cramped chamber barely large enough for two people. Water drips from cracks in the ceiling.",
+      "This tiny alcove seems to have once served as a guard post. A broken stool lies in the corner.",
+      "A narrow room with walls slick with moisture. Something skitters in the shadows.",
+      "Barely more than a closet, this space contains only dust and forgotten bones.",
+      "A small antechamber with faded murals depicting forgotten gods."
+    ],
+    "medium": [
+      "A rectangular chamber with pillars supporting a vaulted ceiling. Torches once lined the walls.",
+      "This room shows signs of past habitation. Rotted furniture lies scattered about.",
+      "Stone benches line the walls of this chamber. A dry fountain stands in the center.",
+      "Faded tapestries hang in tatters from iron hooks. The floor is covered in debris.",
+      "A once-grand chamber now fallen to ruin. Broken statues watch with hollow eyes.",
+      "This room contains the remains of an ancient library. Ruined books litter the floor.",
+      "A ceremonial chamber with a raised dais at one end. Dark stains mark the stone.",
+      "Columns carved with serpentine patterns support the ceiling. The air smells of old incense."
+    ],
+    "large": [
+      "A vast hall stretches before you, its ceiling lost in shadow. Echoes carry far here.",
+      "This enormous chamber once served as a throne room. The throne lies toppled and broken.",
+      "A massive underground cavern, partly natural and partly carved. Stalactites hang overhead.",
+      "The great hall is littered with the remnants of a battle long past. Rusted weapons and armor abound.",
+      "An immense ritual chamber with a pit in the center. Chains hang from the walls.",
+      "This cavernous space was once a grand feasting hall. Long tables lie overturned."
+    ],
+    "corridor": [
+      "A long, narrow passage stretches into darkness. The walls are carved with warning glyphs.",
+      "This winding corridor is lined with empty alcoves that once held statues or offerings.",
+      "A cramped tunnel forces you to duck. Strange scratches mark the walls.",
+      "The passage is blocked by rubble on one side, forcing a detour through side chambers.",
+      "Arrow slits line this corridor. You feel watched."
+    ],
+    "natural": [
+      "A natural cavern interrupts the worked stone. Mineral deposits glitter in your light.",
+      "An underground stream has carved this space over millennia. The water is ice cold.",
+      "Massive stalagmites rise from the floor like petrified trees. Bats roost overhead.",
+      "A collapsed section reveals natural caves beyond the dungeon's architecture.",
+      "Phosphorescent fungi provide an eerie blue-green glow to this natural chamber."
+    ],
+    "shrine": [
+      "A small shrine dedicated to a forgotten deity. The altar is stained with old offerings.",
+      "Prayer niches line the walls of this sacred space. Votive candles have long since melted away.",
+      "A defaced temple chamber. Someone has tried to destroy all religious iconography.",
+      "Incense burners hang from chains, cold and empty. A sense of presence lingers here.",
+      "This sanctum radiates an unsettling energy. The air feels thick and watchful."
+    ],
+    "crypt": [
+      "Burial niches line the walls, some sealed, others broken open. Bones spill onto the floor.",
+      "Stone sarcophagi fill this chamber. Most lids have been disturbed.",
+      "A family tomb, judging by the repeated heraldic symbols. Grave goods lie scattered.",
+      "This ossuary contains thousands of bones arranged in macabre patterns.",
+      "An elaborate mausoleum with marble floors, now cracked and stained."
+    ],
+    "storage": [
+      "Rotted barrels and collapsed shelving suggest this was once a storeroom.",
+      "Rusted weapons and moldering supplies fill this former armory.",
+      "Clay pots and amphorae line the walls, most shattered. A sour smell lingers.",
+      "This chamber was a treasury, now thoroughly looted. Empty chests stand open.",
+      "Alchemical equipment lies broken among shattered vials. Strange stains mark everything."
+    ],
+    "trap": [
+      "The floor here shows signs of pressure plates. Some have been triggered, others wait.",
+      "Blade marks scar the walls at waist height. A deadly trap was once active here.",
+      "A pit yawns in the center of the room, its bottom lost in shadow.",
+      "Dart holes pepper the walls in a deadly pattern. Spent darts litter the floor.",
+      "The ceiling here is suspiciously low, with grinding mechanisms visible above."
+    ],
+    "lair": [
+      "Something has made its nest here. Bones and refuse form a foul-smelling heap.",
+      "Claw marks gouge the walls. Whatever lives here is large and territorial.",
+      "Webs fill every corner of this chamber, thick and sticky.",
+      "A foul stench pervades this space. Something predatory dwells nearby.",
+      "The remains of many victims are scattered about. This is a killing ground."
+    ]
+  },
+  "features": [
+    "A cracked mirror reflects a distorted image.",
+    "Strange symbols are scratched into the floor.",
+    "A cold draft comes from an unknown source.",
+    "The walls here are unusually warm to the touch.",
+    "Faint whispers seem to come from the stones themselves.",
+    "A single boot lies abandoned in the corner.",
+    "Dried bloodstains form a trail across the floor.",
+    "The ceiling is blackened with ancient soot.",
+    "A broken weapon lies half-buried in rubble.",
+    "Scratch marks on the walls suggest desperate clawing.",
+    "A crude map has been drawn on one wall in charcoal.",
+    "Empty chains hang from iron rings in the wall.",
+    "A small pile of coins lies forgotten in a crack.",
+    "The floor is covered in a layer of fine dust.",
+    "Strange mushrooms grow in the dampest corners.",
+    "A skeleton slumps against the wall, still armored.",
+    "Candle stubs suggest someone camped here recently.",
+    "The air here is unusually fresh, hinting at hidden ventilation.",
+    "Claw marks on the door frame show something tried to get in. Or out.",
+    "A child's doll lies amid the debris, eerily pristine."
+  ],
+  "atmosphere": [
+    "The air is thick and stale.",
+    "An oppressive silence fills the space.",
+    "Echoes seem to last longer than they should.",
+    "The darkness here feels almost tangible.",
+    "A faint, unidentifiable odor lingers.",
+    "The temperature drops noticeably.",
+    "Something about this place feels wrong.",
+    "Shadows seem to move at the edge of your vision.",
+    "The walls seem to press inward.",
+    "A sense of being watched pervades the room."
+  ]
+}

@@ -1,0 +1,46 @@
+/**
+ * HexGrinder Dashboard Styles
+ * Additional dashboard-specific styles
+ */
+
+/* Ensure dashboard inherits theme variables */
+.hexgrinder-dashboard {
+    --bg-deep: #0a0a0f;
+    --bg-card: #12121a;
+    --bg-elevated: #1a1a25;
+    --border-subtle: #2a2a3a;
+    --border-glow: #4a3a6a;
+    --text-primary: #e8e4f0;
+    --text-secondary: #9a94a8;
+    --text-muted: #6a6478;
+    --accent-mystic: #7c5cbf;
+    --accent-gold: #c9a84c;
+    --accent-ember: #bf5c5c;
+    --accent-jade: #5cbf7c;
+    --accent-frost: #5c9fbf;
+}
+
+/* Template Badge */
+.template-badge {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    box-shadow: 0 2px 4px rgba(102, 126, 234, 0.3);
+}
+
+/* Template map card styling */
+.map-card.template .map-icon {
+    font-size: 2rem;
+}
+
+.map-card.template {
+    border-color: rgba(102, 126, 234, 0.3);
+}
+
+.map-card.template:hover {
+    border-color: rgba(102, 126, 234, 0.6);
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+}

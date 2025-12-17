@@ -1,0 +1,190 @@
+{
+  "name": "Hex Terrain Descriptions",
+  "description": "Random descriptions for hex terrain types",
+  "terrains": {
+    "plains": [
+      "Rolling grasslands stretch to the horizon, dotted with wildflowers swaying in the breeze.",
+      "An expanse of tall grass rustles softly. A few scattered boulders break the monotony.",
+      "Flat farmland, long abandoned. Old fence posts mark forgotten boundaries.",
+      "A gentle valley between low rises. The grass here is particularly lush.",
+      "Windswept prairie with occasional copses of twisted trees seeking shelter from the gales.",
+      "Sun-baked grassland with patches of bare earth. Animal trails crisscross the terrain.",
+      "A meadow of knee-high grass. Insects buzz lazily in the warm air.",
+      "Open country with excellent visibility. The remains of an old road are barely visible."
+    ],
+    "forest": [
+      "Ancient trees tower overhead, their canopy blocking most of the light. The forest floor is thick with undergrowth.",
+      "A dense woodland of oak and ash. Shafts of sunlight pierce the gloom.",
+      "Old growth forest with massive trunks. The silence here feels almost sacred.",
+      "A tangle of trees and brambles. Game trails wind between the trunks.",
+      "Moss-covered trees in a damp woodland. Mushrooms sprout from rotting logs.",
+      "A sun-dappled grove. Birdsong fills the air.",
+      "Dark pines press close together. A carpet of needles muffles all sound.",
+      "Mixed forest with clearings. Signs of woodcutting, though none recent."
+    ],
+    "hills": [
+      "Rounded hills covered in scrub grass. Rocky outcroppings jut from the slopes.",
+      "A series of ridges and valleys, difficult terrain for wagons.",
+      "Grassy hills dotted with grazing animals. Stone walls mark ancient boundaries.",
+      "Rugged highlands with scattered boulders. The wind whips constantly.",
+      "Rolling terrain with hidden dells. Good country for an ambush.",
+      "Chalky hills with exposed white stone. Caves might be found here.",
+      "Heather-covered moorland stretching across gentle slopes.",
+      "A prominent hilltop offering commanding views of the surrounding land."
+    ],
+    "mountains": [
+      "Towering peaks pierce the clouds. The air is thin and cold.",
+      "A steep mountain pass winds between snow-capped summits.",
+      "Rocky crags and sheer cliffs. Eagles circle overhead.",
+      "A high alpine meadow nestled between peaks. Wildflowers bloom briefly here.",
+      "Treacherous mountain terrain with loose scree and sudden drops.",
+      "A mountain valley carved by ancient glaciers. A stream runs through it.",
+      "Barren rocky slopes with patches of stubborn vegetation.",
+      "The mountains here are volcanic, with hot springs and sulfurous vents."
+    ],
+    "swamp": [
+      "Murky water and twisted trees. The stench of decay hangs heavy.",
+      "A vast bog with treacherous footing. Will-o-wisps flicker in the distance.",
+      "Cypress trees draped in moss stand in brackish water. Something moves below the surface.",
+      "A maze of waterways and muddy islands. Navigation is nearly impossible.",
+      "Fetid marshland buzzing with insects. Disease likely lurks here.",
+      "Reed-choked wetlands. The calls of frogs and birds echo constantly.",
+      "A flooded forest, the trees half-submerged. Snakes sun on low branches.",
+      "Peat bog with patches of solid ground. Ancient things are preserved here."
+    ],
+    "desert": [
+      "Endless dunes of golden sand stretch to the horizon. The heat is oppressive.",
+      "A rocky desert plateau, wind-scoured and barren. Scattered cacti cling to life.",
+      "Salt flats gleam white in the harsh sun. Nothing grows here.",
+      "A sea of sand with occasional rocky outcroppings offering meager shade.",
+      "Cracked earth and dust devils. An ancient riverbed lies dry and dead.",
+      "Desert scrubland with thorny bushes and hardy succulents.",
+      "Towering rock formations carved by wind into fantastic shapes.",
+      "A desolate wasteland of sand and stone. Bones bleach in the sun."
+    ],
+    "water": [
+      "Open water stretches in all directions. The depths are unknown.",
+      "A large lake with calm waters reflecting the sky like a mirror.",
+      "A wide river, too deep to ford. The current is strong.",
+      "Coastal waters with hidden sandbars and treacherous currents.",
+      "A sheltered bay with relatively calm waters. Fish are plentiful.",
+      "Choppy waters with whitecaps. Navigation requires skill.",
+      "A vast inland sea, the far shore invisible. Strange things dwell in the depths.",
+      "Crystal clear water revealing a rocky bottom. Coral formations are visible."
+    ],
+    "tundra": [
+      "Frozen wasteland stretching endlessly. The wind cuts like a knife.",
+      "Permafrost and sparse vegetation. Caribou tracks mark the snow.",
+      "An icy plain broken only by occasional rocky outcrops.",
+      "Snow-covered terrain with treacherous ice beneath. The cold is deadly.",
+      "A frozen lake surrounded by snow drifts. The ice groans ominously.",
+      "Arctic scrubland with stunted bushes poking through the snow.",
+      "Glacial terrain with crevasses and ice formations.",
+      "A barren frozen expanse. Aurora lights dance overhead at night."
+    ],
+    "jungle": [
+      "Dense tropical vegetation forms an almost impenetrable wall. The air is thick with humidity.",
+      "A riot of green life. Vines hang from every tree, and the canopy blocks the sky.",
+      "Steaming jungle with giant ferns and colorful birds. Insects swarm constantly.",
+      "Ancient trees with massive buttress roots. The undergrowth is surprisingly clear.",
+      "A jungle clearing around a murky pool. Animal calls echo from all sides.",
+      "Bamboo groves mixed with tropical hardwoods. Progress is slow and exhausting.",
+      "Monsoon forest, currently damp from recent rains. Leeches are a constant threat.",
+      "Cloud forest on elevated terrain. Mist hangs perpetually among the trees."
+    ],
+    "wasteland": [
+      "Blighted land where nothing grows. The soil itself seems poisoned.",
+      "Ruins of a civilization dot this scarred landscape. What happened here?",
+      "Ashen wasteland, perhaps from ancient fires or volcanic activity.",
+      "Corrupted terrain with twisted, dead vegetation. An unnatural feeling pervades.",
+      "A battlefield long forgotten. Rusted weapons and bones litter the ground.",
+      "Barren rock and toxic pools. Life has abandoned this place.",
+      "Crater-marked terrain, as if struck by falling stars.",
+      "A cursed land where shadows seem darker and sounds carry strangely."
+    ]
+  },
+  "features": {
+    "plains": [
+      "A standing stone marks this location.",
+      "The remains of a campfire suggest recent travelers.",
+      "A small spring provides fresh water.",
+      "Animal bones are scattered about.",
+      "Wagon ruts show a trade route passes nearby."
+    ],
+    "forest": [
+      "A massive fallen tree blocks easy passage.",
+      "A hunter's blind is hidden in the branches.",
+      "Strange carvings mark several trees.",
+      "A clearing shows signs of ritual use.",
+      "A stream babbles through the undergrowth."
+    ],
+    "hills": [
+      "A shepherd's shelter sits abandoned.",
+      "Cave mouths dot the hillside.",
+      "An ancient cairn tops the highest point.",
+      "Mining tailings suggest mineral wealth.",
+      "A watchtower ruin overlooks the area."
+    ],
+    "mountains": [
+      "A precarious rope bridge spans a chasm.",
+      "Mountain goat trails offer the only passage.",
+      "A shrine to mountain spirits sits here.",
+      "Mining equipment lies abandoned.",
+      "A frozen waterfall creates an ice wall."
+    ],
+    "swamp": [
+      "Wooden walkways, rotted and dangerous, cross the mire.",
+      "A hut on stilts rises from the water.",
+      "Corpse candles flicker over the bog.",
+      "An ancient tree, clearly dead, still stands sentinel.",
+      "Bubbles rise from something below the surface."
+    ],
+    "desert": [
+      "An oasis provides unexpected relief.",
+      "Ruins emerge from the shifting sands.",
+      "A caravan's bones mark a grim fate.",
+      "Rock paintings decorate a sheltered overhang.",
+      "A well, its depth unknown, offers possible water."
+    ],
+    "water": [
+      "A small island is visible in the distance.",
+      "Fishing nets float abandoned on the surface.",
+      "Debris suggests a recent shipwreck.",
+      "A sandbar provides temporary rest.",
+      "Dolphins or similar creatures play nearby."
+    ],
+    "tundra": [
+      "A frozen carcass provides potential supplies.",
+      "Ice caves offer shelter from the wind.",
+      "Northern lights dance even during the day.",
+      "Mammoth bones protrude from the ice.",
+      "A frozen lake offers faster travel."
+    ],
+    "jungle": [
+      "Temple ruins are overgrown with vines.",
+      "A waterfall cascades into a clear pool.",
+      "Tribal markers warn of territorial boundaries.",
+      "Fruit trees offer potential sustenance.",
+      "A rope bridge connects the canopy."
+    ],
+    "wasteland": [
+      "Toxic pools glow with unnatural colors.",
+      "Petrified trees stand as monuments to the past.",
+      "Scavengers have picked the ruins clean.",
+      "Strange crystals grow from the ground.",
+      "A dust storm approaches on the horizon."
+    ]
+  },
+  "atmosphere": [
+    "An eerie silence hangs over the land.",
+    "The weather here seems unnaturally still.",
+    "Something about this place feels wrong.",
+    "Wildlife is notably absent.",
+    "The air carries a strange scent.",
+    "Locals avoid this area for unknown reasons.",
+    "Ancient magic may have touched this place.",
+    "The terrain shows signs of recent disturbance.",
+    "Travel will be slower here than expected.",
+    "This would make a defensible campsite."
+  ]
+}

@@ -1,0 +1,190 @@
+{
+  "name": "Frozen North Terrain Descriptions",
+  "description": "Random descriptions for arctic and frozen terrain types",
+  "terrains": {
+    "plains": [
+      "A vast snow-covered plain stretches endlessly under a pale gray sky. The wind howls across the barren expanse.",
+      "Frozen tundra extends to the horizon. Patches of hardy lichen cling to exposed rocks.",
+      "An ice field reflects the weak northern sun. Cracks in the surface suggest treacherous footing.",
+      "Wind-scoured snowfields dotted with rocky outcrops. Caribou trails crisscross the terrain.",
+      "A permafrost meadow where only the hardiest grasses survive. The ground is iron-hard.",
+      "Endless white plains broken only by the occasional drift of deeper snow. Navigation is difficult.",
+      "A frozen river valley, the ice thick enough to support travel. Snow devils dance in the wind.",
+      "Arctic grassland where mammoth bones protrude from the frozen earth."
+    ],
+    "forest": [
+      "Frost-covered pines stand sentinel in the bitter cold. Their branches sag under heavy snow.",
+      "A taiga forest of hardy spruce and fir. Icicles hang from every branch like crystal daggers.",
+      "Snow-laden evergreens create a silent, frozen cathedral. The only sound is the creak of frozen wood.",
+      "A boreal woodland where wolves howl in the distance. Animal tracks mark the deep snow.",
+      "Birch trees with bark like white parchment stand ghostly in the winter landscape.",
+      "A dense conifer forest provides shelter from the relentless wind. Snow caves dot the base of trees.",
+      "Frozen deadfall and ice-encrusted branches make passage treacherous. Something watches from the shadows.",
+      "A sparse treeline at the edge of the arctic. Stunted pines cling stubbornly to life."
+    ],
+    "hills": [
+      "Snow-covered ridges rise and fall like frozen waves. Ice-slick rocks make climbing dangerous.",
+      "Glacial moraines left by ancient ice sheets. Boulders of granite litter the slopes.",
+      "Frost-heaved hillocks covered in permafrost. The aurora dances overhead at night.",
+      "Rocky highlands scoured clean by eternal winds. Snow collects only in sheltered hollows.",
+      "A drumlin field of elongated hills, remnants of the last ice age. The terrain is disorienting.",
+      "Tundra hills dotted with ice-filled kettle ponds. Musk oxen shelter in the valleys.",
+      "Barren slopes where the wind has polished exposed rock to a mirror shine.",
+      "A prominent ridge offering views of the endless frozen wilderness beyond."
+    ],
+    "mountains": [
+      "Towering peaks of ice and stone pierce the sky. Glaciers flow between them like frozen rivers.",
+      "A mountain pass choked with snow. Avalanche debris suggests recent danger.",
+      "Jagged spires of black rock contrast against eternal white snow. Eagles nest in impossible places.",
+      "An alpine glacier groans and cracks. Deep crevasses glow an ethereal blue.",
+      "The mountains here are volcanic, steam vents melting patches in the eternal ice.",
+      "A frozen cirque surrounded by knife-edge ridges. The wind here could knock a man down.",
+      "Ice caves honeycomb the mountainside, their entrances hung with curtains of icicles.",
+      "A col between peaks offers passage, but the altitude makes breathing difficult."
+    ],
+    "swamp": [
+      "A frozen marsh where ice-locked reeds stand like brittle sentinels. The ice may not hold.",
+      "Meltwater pools amid frozen peat bogs. Dangerous footing awaits the unwary.",
+      "A thawed hot spring creates a misty wetland in the midst of the frozen waste.",
+      "Partially frozen fens where methane bubbles create gaps in the ice. Wisps of fog drift eerily.",
+      "A coastal salt marsh, frozen at the edges but treacherous toward the center.",
+      "Willow thickets grow along frozen streams. The ice groans beneath your feet.",
+      "A boggy lowland where ancient creatures are preserved in the permafrost.",
+      "Geothermal vents keep this marsh unfrozen, creating a strange oasis of relative warmth."
+    ],
+    "desert": [
+      "A polar desert of wind-polished ice and bare rock. Less snow falls here than anywhere else.",
+      "Vast salt flats left by an ancient evaporated sea, now frozen and snow-dusted.",
+      "Wind-carved ice formations rise like alien sculptures from the barren ground.",
+      "A nunatak - bare rock protruding through the ice sheet. The only landmark for miles.",
+      "Sastrugi - sharp, irregular ridges of hard snow shaped by the wind - make travel exhausting.",
+      "Blue ice stretches to the horizon, ancient glacial ice exposed by relentless wind.",
+      "A frozen sea of sculpted snow dunes, constantly reshaped by the never-ending gales.",
+      "Penitentes - tall, thin blades of hardened snow - create an otherworldly forest of ice."
+    ],
+    "water": [
+      "Pack ice extends as far as the eye can see. Leads of open water appear and close unpredictably.",
+      "A frozen fjord surrounded by towering cliffs. The ice here is thick and stable.",
+      "Open polynya - a patch of unfrozen sea surrounded by ice. Seals surface to breathe.",
+      "Icebergs calved from a nearby glacier drift in the frigid waters. Their bulk below is treacherous.",
+      "A frozen lake so clear you can see the bottom through meters of ice.",
+      "Pressure ridges of broken ice pile high where floes have collided. Impossible to cross by sled.",
+      "A coastal inlet where sea ice meets the shore. Tide cracks make the edge unstable.",
+      "The frozen sea groans and shifts. A distant rumble suggests ice breaking somewhere."
+    ],
+    "tundra": [
+      "Arctic tundra stretches endlessly, the permafrost visible where wind has scoured away the snow.",
+      "A landscape of frost polygons - geometric patterns in the frozen ground. Eerie and alien.",
+      "Snow-covered terrain with exposed patches of frozen earth. Ptarmigan flush from the snow.",
+      "The high tundra where no trees grow. Only lichen, moss, and the hardiest shrubs survive.",
+      "Pingo mounds - ice-cored hills - dot the flat terrain like frozen blisters.",
+      "An expanse of frozen peat hummocks covered in snow. The footing is treacherous.",
+      "Wind-scoured permafrost with veins of ice visible in exposed surfaces.",
+      "A frozen stream meanders across the tundra. Ice fog hovers over its course."
+    ],
+    "jungle": [
+      "An ice cave system, the walls covered in frost flowers and delicate ice crystals.",
+      "A geothermal valley where hot springs support an impossible garden of hardy plants.",
+      "Thick ice formations drape over rocks like frozen waterfalls, creating a crystalline forest.",
+      "A sheltered microclimate where dwarf willows and birches grow in unusual density.",
+      "Steam vents create a misty realm where ice and water exist in constant tension.",
+      "A volcanic ice cave where fire and frost battle for supremacy. Strange life clings here.",
+      "Hot springs have created terraces of mineral deposits, now frozen in fantastic formations.",
+      "An ancient caldera shelters a pocket of relative warmth. Moss carpets the ground."
+    ],
+    "wasteland": [
+      "A field of broken ice, shattered by some ancient cataclysm. Nothing survives here.",
+      "The remains of an old settlement, now buried in snow and ice. What happened to them?",
+      "Frozen ruins protrude from the ice - remnants of a civilization that should not have existed here.",
+      "A cursed glacier where strange lights flicker within the ice. Locals whisper of things frozen inside.",
+      "Volcanic ash stains the snow black. The hot springs here are toxic and steaming.",
+      "An ice field littered with the frozen carcasses of a great herd. A tragedy from ages past.",
+      "Twisted ice formations suggest unnatural forces at work. The wind makes sounds like screaming.",
+      "A crater in the ice, the impact of something from the sky. Fragments of strange metal litter the area."
+    ]
+  },
+  "features": {
+    "plains": [
+      "An ancient standing stone emerges from the snow, carved with forgotten runes.",
+      "A snow shelter - an abandoned igloo - provides potential refuge.",
+      "Caribou tracks converge here. A good hunting ground.",
+      "A cache of supplies left by previous travelers, marked with a pole.",
+      "The wreckage of a sled lies half-buried in the snow."
+    ],
+    "forest": [
+      "A hunter's trap line is marked with frozen ribbons.",
+      "A den beneath the snow - wolves or perhaps something larger.",
+      "Blazes on the trees mark an ancient trail.",
+      "A frozen waterfall creates a wall of blue ice.",
+      "Claw marks on the trees suggest territorial markings."
+    ],
+    "hills": [
+      "A stone inukshuk guides travelers along the ridge.",
+      "A snow cave offers shelter from the wind.",
+      "Frozen moss reveals this was once a sacred site.",
+      "An old mine entrance is visible in the hillside.",
+      "A vantage point offers views of the aurora above."
+    ],
+    "mountains": [
+      "A rope bridge, ancient and ice-covered, spans a chasm.",
+      "A mountain shrine to the northern spirits remains tended.",
+      "An ice wall blocks the pass - climbable but dangerous.",
+      "Hot springs steam in a sheltered cirque.",
+      "The entrance to an ice cavern beckons."
+    ],
+    "swamp": [
+      "Wooden posts mark a safe path through the frozen mire.",
+      "A trapper's cabin sits abandoned on higher ground.",
+      "Preserved remains of ancient creatures emerge from the thaw.",
+      "Methane vents keep patches dangerously unfrozen.",
+      "Strange tracks lead into the frozen marsh."
+    ],
+    "desert": [
+      "A natural ice bridge spans a crevasse.",
+      "Wind-carved caves offer shelter from the eternal gale.",
+      "Fossil beds are exposed in the bare rock.",
+      "A meteorite crater marks this location.",
+      "Petrified wood suggests this was once a forest."
+    ],
+    "water": [
+      "A fishing hole has been cut in the ice.",
+      "Seal breathing holes dot the ice surface.",
+      "The wreck of a ship protrudes from the frozen sea.",
+      "An ice island provides stable ground amid the floes.",
+      "Whale bones mark an ancient hunting ground."
+    ],
+    "tundra": [
+      "A stone fox trap from an ancient culture remains set.",
+      "Mammoth tusks protrude from the frozen earth.",
+      "A circle of stones marks a ritual site.",
+      "An abandoned camp's remains scatter in the wind.",
+      "A frozen stream offers a travel route."
+    ],
+    "jungle": [
+      "Hot springs provide a rare chance to bathe.",
+      "Unusual plants grow in the geothermal warmth.",
+      "Steam vents could provide shelter and warmth.",
+      "Mineral deposits from the springs glitter like gems.",
+      "A cave system extends beneath the warm ground."
+    ],
+    "wasteland": [
+      "Frozen bodies lie preserved in unnatural poses.",
+      "Strange crystals grow from the corrupted ice.",
+      "Rusted metal fragments hint at lost technology.",
+      "Toxic pools remain unfrozen despite the cold.",
+      "Carved warnings in an unknown language mark the boundary."
+    ]
+  },
+  "atmosphere": [
+    "The aurora borealis dances overhead in ribbons of green and purple.",
+    "The cold here is beyond bitter - exposed skin freezes in minutes.",
+    "An eerie silence blankets the land. Sound doesn't carry in the frozen air.",
+    "The wind howls constantly, driving ice crystals like needles.",
+    "A strange twilight persists - the sun barely crests the horizon.",
+    "Ice fog limits visibility to mere meters.",
+    "The landscape feels ancient and untouched by civilization.",
+    "Something about this place feels haunted by old spirits.",
+    "Diamond dust sparkles in the air - tiny ice crystals catching the light.",
+    "The ice groans and cracks beneath your feet."
+  ]
+}

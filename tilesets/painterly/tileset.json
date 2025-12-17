@@ -1,0 +1,70 @@
+{
+  "name": "Painterly",
+  "version": "1.0",
+  "author": "Hex Explorer",
+  "description": "Classic fantasy themed hexagonal tiles",
+  "hexSize": {
+    "width": 100,
+    "height": 115
+  },
+  "tiles": {
+    "plains": {
+      "file": "plains.png",
+      "overlay": " "
+    },
+    "forest": {
+      "file": "forest.png",
+      "overlay": " "
+    },
+    "hills": {
+      "file": "hills.png",
+      "overlay": " "
+    },
+    "mountains": {
+      "file": "mountains.png",
+      "overlay": " "
+    },
+    "swamp": {
+      "file": "swamp.png",
+      "overlay": " "
+    },
+    "desert": {
+      "file": "desert.png",
+      "overlay": " "
+    },
+    "water": {
+      "file": "water.png",
+      "overlay": " "
+    },
+    "tundra": {
+      "file": "tundra.png",
+      "overlay": " "
+    },
+    "jungle": {
+      "file": "jungle.png",
+      "overlay": " "
+    },
+    "wasteland": {
+      "file": "wasteland.png",
+      "overlay": " "
+    },
+    "unexplored": {
+      "file": "unexplored.png",
+      "overlay": "?"
+    }
+  },
+  "states": {
+    "revealed": {
+      "opacity": 0.7,
+      "brightness": 0.8
+    },
+    "explored": {
+      "opacity": 1.0,
+      "brightness": 1.0
+    },
+    "unrevealed": {
+      "opacity": 0.3,
+      "brightness": 0.5
+    }
+  }
+}
