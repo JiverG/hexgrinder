@@ -508,11 +508,11 @@
         }
 
         .hex.revealed-unexplored {
-            opacity: 0.75;
+            opacity: 0.55;
         }
 
         .hex.revealed-unexplored .hex-content {
-            opacity: 0.9;
+            opacity: 0.7;
         }
 
         .hex.current-position {
@@ -974,8 +974,8 @@
         }
 
         .hex.revealed-unexplored svg image {
-            opacity: 0.7;
-            filter: brightness(0.8);
+            opacity: 0.5;
+            filter: brightness(0.6);
         }
 
         .hex svg image {
