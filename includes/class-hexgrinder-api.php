@@ -547,4 +547,130 @@ class HexGrinder_API {
             )
         ));
     }
+
+    /**
+     * Generate random encounter for a terrain (server-side)
+     * Memory optimization: Encounter tables no longer loaded client-side
+     */
+    public static function generate_encounter() {
+        if (!self::verify_request(false)) { // No login required
+            return;
+        }
+
+        $terrain = isset($_POST['terrain']) ? sanitize_text_field($_POST['terrain']) : '';
+
+        if (empty($terrain)) {
+            wp_send_json_error(array('message' => 'Terrain type is required.'), 400);
+            return;
+        }
+
+        // Load encounter table from JSON file
+        $encounter_file = HEXGRINDER_PLUGIN_DIR . 'encounters/' . $terrain . '.json';
+
+        if (!file_exists($encounter_file)) {
+            wp_send_json_success(array(
+                'encounter' => array(
+                    'type' => 'none',
+                    'text' => 'No encounter - the area is quiet'
+                )
+            ));
+            return;
+        }
+
+        $json_content = file_get_contents($encounter_file);
+        $data = json_decode($json_content, true);
+
+        if (!$data || !isset($data['encounters']) || empty($data['encounters'])) {
+            wp_send_json_success(array(
+                'encounter' => array(
+                    'type' => 'none',
+                    'text' => 'No encounter - the area is quiet'
+                )
+            ));
+            return;
+        }
+
+        $encounters = $data['encounters'];
+        $index = rand(0, count($encounters) - 1);
+        $encounter = $encounters[$index];
+
+        // Add roll information
+        $encounter['roll'] = $index + 1;
+        $encounter['maxRoll'] = count($encounters);
+
+        wp_send_json_success(array(
+            'encounter' => $encounter
+        ));
+    }
+
+    /**
+     * Generate random hex description (server-side)
+     * Memory optimization: Description tables no longer loaded client-side
+     */
+    public static function generate_hex_description() {
+        if (!self::verify_request(false)) { // No login required
+            return;
+        }
+
+        $terrain = isset($_POST['terrain']) ? sanitize_text_field($_POST['terrain']) : '';
+        $biome_set = isset($_POST['biome_set']) ? sanitize_text_field($_POST['biome_set']) : 'standard';
+
+        if (empty($terrain)) {
+            wp_send_json_error(array('message' => 'Terrain type is required.'), 400);
+            return;
+        }
+
+        // Determine biome file
+        $biome_files = array(
+            'standard' => 'hex_descriptions_standard.json',
+            'frozen_north' => 'hex_descriptions_frozen_north.json'
+        );
+
+        $biome_file = isset($biome_files[$biome_set]) ? $biome_files[$biome_set] : $biome_files['standard'];
+        $description_file = HEXGRINDER_PLUGIN_DIR . 'encounters/' . $biome_file;
+
+        if (!file_exists($description_file)) {
+            wp_send_json_success(array(
+                'description' => 'You survey the surrounding terrain.'
+            ));
+            return;
+        }
+
+        $json_content = file_get_contents($description_file);
+        $data = json_decode($json_content, true);
+
+        if (!$data) {
+            wp_send_json_success(array(
+                'description' => 'You survey the surrounding terrain.'
+            ));
+            return;
+        }
+
+        $description = '';
+
+        // Get terrain-specific description
+        if (isset($data['terrains'][$terrain]) && !empty($data['terrains'][$terrain])) {
+            $terrain_descriptions = $data['terrains'][$terrain];
+            $description = $terrain_descriptions[array_rand($terrain_descriptions)];
+        } else {
+            $description = 'You survey the surrounding terrain.';
+        }
+
+        // Add terrain-specific feature (40% chance)
+        if (isset($data['features'][$terrain]) && !empty($data['features'][$terrain]) && rand(1, 100) <= 40) {
+            $terrain_features = $data['features'][$terrain];
+            $feature = $terrain_features[array_rand($terrain_features)];
+            $description .= ' ' . $feature;
+        }
+
+        // Add atmosphere (25% chance)
+        if (isset($data['atmosphere']) && !empty($data['atmosphere']) && rand(1, 100) <= 25) {
+            $atmosphere = $data['atmosphere'][array_rand($data['atmosphere'])];
+            $description .= ' ' . $atmosphere;
+        }
+
+        wp_send_json_success(array(
+            'description' => $description
+        ));
+    }
 }

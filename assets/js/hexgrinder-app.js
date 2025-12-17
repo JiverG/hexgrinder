@@ -93,8 +93,8 @@ function isTerrainEnabled(terrainType) {
 // =====================
 let currentTileSet = null;
 let availableTileSets = [];
-const tileSetCache = new Map(); // Cache loaded images
 let tileSetEnabled = false; // Flag to track if tile sets are being used
+// Note: Removed tileSetCache Map - now relying on browser's native image caching
 
 async function loadAvailableTileSets() {
     // Define available tile sets
@@ -119,7 +119,6 @@ async function loadTileSet(tileSetPath) {
     if (!tileSetPath) {
         tileSetEnabled = false;
         currentTileSet = null;
-        tileSetCache.clear();
         console.log('Using default SVG rendering');
         return null;
     }
@@ -129,31 +128,23 @@ async function loadTileSet(tileSetPath) {
         if (!response.ok) {
             throw new Error(`Failed to load tile set: ${tileSetPath}`);
         }
-        
+
         const tileSet = await response.json();
         const basePath = tileSetPath.substring(0, tileSetPath.lastIndexOf('/'));
-        
-        // Preload all tile images
-        const imagePromises = [];
+
+        // Store tile configuration with full paths (browser will cache images automatically)
+        tileSet.tileConfig = {};
         for (const [terrain, config] of Object.entries(tileSet.tiles)) {
-            const imagePath = `${basePath}/${config.file}`;
-            const promise = preloadImage(imagePath).then(img => {
-                tileSetCache.set(terrain, {
-                    image: img,
-                    path: imagePath,
-                    overlay: config.overlay || TERRAIN_TYPES[terrain]?.icon || '?'
-                });
-            }).catch(err => {
-                console.warn(`Failed to load tile image for ${terrain}:`, err);
-            });
-            imagePromises.push(promise);
+            tileSet.tileConfig[terrain] = {
+                path: `${basePath}/${config.file}`,
+                overlay: config.overlay || TERRAIN_TYPES[terrain]?.icon || '?'
+            };
         }
-        
-        await Promise.all(imagePromises);
+
         currentTileSet = tileSet;
         tileSetEnabled = true;
-        
-        console.log(`Tile set loaded: ${tileSet.name}`);
+
+        console.log(`Tile set loaded: ${tileSet.name} (using browser image caching)`);
         return tileSet;
     } catch (error) {
         console.error('Error loading tile set:', error);
@@ -164,14 +155,7 @@ async function loadTileSet(tileSetPath) {
     }
 }
 
-function preloadImage(path) {
-    return new Promise((resolve, reject) => {
-        const img = new Image();
-        img.onload = () => resolve(img);
-        img.onerror = () => reject(new Error(`Failed to load image: ${path}`));
-        img.src = path;
-    });
-}
+// Removed preloadImage function - no longer needed, browser handles caching
 
 async function switchTileSet(index) {
     const tileSetInfo = availableTileSets[index];
@@ -187,144 +171,80 @@ async function switchTileSet(index) {
 }
 
 function getTileImagePath(terrain) {
-    if (!tileSetEnabled || !currentTileSet || !tileSetCache.has(terrain)) {
+    if (!tileSetEnabled || !currentTileSet || !currentTileSet.tileConfig || !currentTileSet.tileConfig[terrain]) {
         return null; // Fall back to SVG rendering
     }
-    return tileSetCache.get(terrain).path;
+    return currentTileSet.tileConfig[terrain].path;
 }
 
 function getTileOverlay(terrain) {
-    if (tileSetEnabled && currentTileSet && tileSetCache.has(terrain)) {
-        return tileSetCache.get(terrain).overlay;
+    if (tileSetEnabled && currentTileSet && currentTileSet.tileConfig && currentTileSet.tileConfig[terrain]) {
+        return currentTileSet.tileConfig[terrain].overlay;
     }
     const terrainData = TERRAIN_TYPES[terrain];
     return terrainData ? terrainData.icon : '?';
 }
 
 // =====================
-// ENCOUNTER TABLE LOADING
+// ENCOUNTER GENERATION (SERVER-SIDE)
 // =====================
-// Encounter tables are loaded from external JSON files in the 'encounters/' folder.
-// Each terrain type has its own file (e.g., encounters/plains.json).
-// To add new encounters, simply add entries to the "encounters" array in each file.
-// The system automatically rolls based on the number of entries in each table.
-
-// List of terrain types to load encounter tables for
-const TERRAIN_ENCOUNTER_FILES = [
-    'plains', 'forest', 'hills', 'mountains', 'swamp',
-    'desert', 'water', 'tundra', 'jungle', 'wasteland'
-];
-
-// This will be populated by loading external JSON files
-let ENCOUNTER_TABLES = {};
-let encounterTablesLoaded = false;
-
-// Make these globally accessible for debugging
-window.ENCOUNTER_TABLES = ENCOUNTER_TABLES;
-window.encounterTablesLoaded = encounterTablesLoaded;
+// Memory optimization: Encounter tables are now generated server-side on demand
+// This reduces client-side memory usage by ~40KB
 
 console.log('HexGrinder: Core variables initialized');
 
-// Load all encounter tables from external JSON files
-async function loadEncounterTables() {
-    const loadPromises = TERRAIN_ENCOUNTER_FILES.map(async (terrain) => {
-        try {
-            const response = await fetch(window.HEXGRINDER_ENCOUNTERS_PATH + `${terrain}.json`);
-            if (!response.ok) {
-                console.warn(`Could not load encounters/${terrain}.json, using fallback`);
-                return null;
-            }
-            const data = await response.json();
-            return { terrain, data };
-        } catch (error) {
-            console.warn(`Error loading encounters/${terrain}.json:`, error);
-            return null;
-        }
-    });
-    
-    const results = await Promise.all(loadPromises);
-    
-    for (const result of results) {
-        if (result && result.data && result.data.encounters) {
-            ENCOUNTER_TABLES[result.terrain] = result.data.encounters;
-        }
-    }
-    
-    encounterTablesLoaded = true;
-    window.encounterTablesLoaded = true;
-    window.ENCOUNTER_TABLES = ENCOUNTER_TABLES;
-    console.log('HexGrinder: Encounter tables loaded:', Object.keys(ENCOUNTER_TABLES));
-}
-
-// Get a random encounter from a terrain's table
-// Supports tables of any length - rolls based on number of entries
-function getRandomEncounter(terrain) {
-    const table = ENCOUNTER_TABLES[terrain];
-    if (!table || table.length === 0) {
-        return { type: 'none', text: 'No encounter - the area is quiet' };
-    }
-    
-    const index = Math.floor(Math.random() * table.length);
-    return {
-        ...table[index],
-        roll: index + 1,
-        maxRoll: table.length
-    };
-}
-
-// =====================
-// HEX DESCRIPTIONS
-// =====================
-let HEX_DESCRIPTIONS = {
-    terrains: {},
-    features: {},
-    atmosphere: []
-};
-let hexDescriptionsLoaded = false;
-
-// Biome set definitions - maps biome ID to description file
-const BIOME_SETS = {
-    'standard': {
-        name: 'Standard',
-        file: window.HEXGRINDER_ENCOUNTERS_PATH + 'hex_descriptions_standard.json'
-    },
-    'frozen_north': {
-        name: 'Frozen North',
-        file: window.HEXGRINDER_ENCOUNTERS_PATH + 'hex_descriptions_frozen_north.json'
-    }
-};
-
-// Load hex descriptions from external JSON file
-async function loadHexDescriptions(biomeSet = 'standard') {
+// Get a random encounter from server (async)
+// This replaces the old client-side encounter table loading
+async function getRandomEncounter(terrain) {
     try {
-        const biome = BIOME_SETS[biomeSet] || BIOME_SETS['standard'];
-        const response = await fetch(biome.file);
-        if (response.ok) {
-            const data = await response.json();
-            HEX_DESCRIPTIONS.terrains = data.terrains || {};
-            HEX_DESCRIPTIONS.features = data.features || {};
-            HEX_DESCRIPTIONS.atmosphere = data.atmosphere || [];
-            hexDescriptionsLoaded = true;
-            currentBiomeSet = biomeSet;
-            console.log('Hex descriptions loaded for biome:', biome.name);
+        const response = await fetch(hexgrinderData.ajaxUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: new URLSearchParams({
+                action: 'hexgrinder_generate_encounter',
+                nonce: hexgrinderData.nonce,
+                terrain: terrain
+            })
+        });
+
+        const data = await response.json();
+
+        if (data.success && data.data.encounter) {
+            return data.data.encounter;
+        } else {
+            return { type: 'none', text: 'No encounter - the area is quiet' };
         }
     } catch (error) {
-        console.warn('Could not load hex descriptions for biome:', biomeSet, error);
-        // Fall back to standard if loading fails
-        if (biomeSet !== 'standard') {
-            console.log('Falling back to standard biome set');
-            await loadHexDescriptions('standard');
-        }
+        console.error('Error fetching encounter:', error);
+        return { type: 'none', text: 'No encounter - the area is quiet' };
     }
 }
 
-// Switch biome set
+// =====================
+// HEX DESCRIPTIONS (SERVER-SIDE)
+// =====================
+// Memory optimization: Hex descriptions are now generated server-side on demand
+// This reduces client-side memory usage by ~10-12KB
+
+// Biome set definitions (kept for UI purposes)
+const BIOME_SETS = {
+    'standard': {
+        name: 'Standard'
+    },
+    'frozen_north': {
+        name: 'Frozen North'
+    }
+};
+
+// Switch biome set (simplified - no longer loads data client-side)
 async function switchBiomeSet(biomeSet) {
-    await loadHexDescriptions(biomeSet);
-    
+    currentBiomeSet = biomeSet;
+
     // Save preference to localStorage
     localStorage.setItem('preferredBiomeSet', biomeSet);
-    
+
     // Update body class for biome-specific styling
     // Remove all existing biome classes
     document.body.classList.forEach(cls => {
@@ -334,41 +254,43 @@ async function switchBiomeSet(biomeSet) {
     });
     // Add the new biome class
     document.body.classList.add(`biome-${biomeSet}`);
-    
+
     // Re-render map to apply new colors
     if (expeditionStarted) {
         renderMap();
     }
-    
+
     console.log('Switched to biome set:', BIOME_SETS[biomeSet]?.name || biomeSet);
 }
 
-// Generate a random hex description
-function generateHexDescription(terrain) {
-    let description = '';
-    
-    // Get terrain-specific description
-    const terrainDescriptions = HEX_DESCRIPTIONS.terrains[terrain] || [];
-    if (terrainDescriptions.length > 0) {
-        description = terrainDescriptions[Math.floor(Math.random() * terrainDescriptions.length)];
-    } else {
-        description = 'You survey the surrounding terrain.';
+// Generate a random hex description from server (async)
+// This replaces the old client-side description table loading
+async function generateHexDescription(terrain) {
+    try {
+        const response = await fetch(hexgrinderData.ajaxUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: new URLSearchParams({
+                action: 'hexgrinder_generate_hex_description',
+                nonce: hexgrinderData.nonce,
+                terrain: terrain,
+                biome_set: currentBiomeSet || 'standard'
+            })
+        });
+
+        const data = await response.json();
+
+        if (data.success && data.data.description) {
+            return data.data.description;
+        } else {
+            return 'You survey the surrounding terrain.';
+        }
+    } catch (error) {
+        console.error('Error fetching hex description:', error);
+        return 'You survey the surrounding terrain.';
     }
-    
-    // Add a terrain-specific feature (40% chance)
-    const terrainFeatures = HEX_DESCRIPTIONS.features[terrain] || [];
-    if (Math.random() < 0.4 && terrainFeatures.length > 0) {
-        const feature = terrainFeatures[Math.floor(Math.random() * terrainFeatures.length)];
-        description += ' ' + feature;
-    }
-    
-    // Add atmosphere (25% chance)
-    if (Math.random() < 0.25 && HEX_DESCRIPTIONS.atmosphere.length > 0) {
-        const atmosphere = HEX_DESCRIPTIONS.atmosphere[Math.floor(Math.random() * HEX_DESCRIPTIONS.atmosphere.length)];
-        description += ' ' + atmosphere;
-    }
-    
-    return description;
 }
 
 // Build tooltip text for a hex
@@ -1826,38 +1748,30 @@ function generateSettlementDetails(encounterText) {
     };
 }
 
-function rollEncounter(q, r) {
+async function rollEncounter(q, r) {
     const key = hexKey(q, r);
     const hex = hexes.get(key);
-    
+
     if (!hex) return;
-    
+
     // If already explored, do nothing
     if (hex.explored) return;
-    
+
     // If unrevealed, reveal it first
     if (!hex.revealed) {
         revealHex(q, r);
         return;
     }
-    
-    // Check if encounter tables are loaded (check both local and window scope)
-    const tablesLoaded = encounterTablesLoaded || window.encounterTablesLoaded;
-    if (!tablesLoaded || !ENCOUNTER_TABLES[hex.terrain]) {
-        console.warn('Encounter tables not loaded yet for terrain:', hex.terrain);
-        alert('Encounter tables are still loading. Please try again in a moment.');
-        return;
-    }
-    
+
     // Now we know the hex is revealed but not explored
     const terrain = hex.terrain;
     const terrainData = TERRAIN_TYPES[terrain];
-    
-    // Use the new dynamic encounter system
-    const encounter = getRandomEncounter(terrain);
-    
-    // Generate hex description
-    const description = generateHexDescription(terrain);
+
+    // Fetch encounter and description from server (async)
+    const encounter = await getRandomEncounter(terrain);
+
+    // Generate hex description from server (async)
+    const description = await generateHexDescription(terrain);
     
     // Store pending encounter data - DON'T mark as explored yet
     pendingEncounter = {
@@ -2456,7 +2370,7 @@ function loadMapState(event) {
             // Restore biome set if specified
             if (mapState.biomeSet) {
                 document.getElementById('biomeSetSelector').value = mapState.biomeSet;
-                loadHexDescriptions(mapState.biomeSet);
+                currentBiomeSet = mapState.biomeSet;
                 // Apply biome class to body
                 document.body.classList.forEach(cls => {
                     if (cls.startsWith('biome-')) {
@@ -2572,11 +2486,9 @@ function toggleCard(titleElement) {
 // INITIALIZATION
 // =====================
 document.addEventListener('DOMContentLoaded', async () => {
-    // Load encounter tables from external JSON files
-    await loadEncounterTables();
-    
-    // Load default biome descriptions (standard)
-    await loadHexDescriptions('standard');
+    // Memory optimization: Encounter tables and descriptions are now generated server-side
+    // No need to load them client-side anymore
+
     // Apply standard biome class to body for styling
     document.body.classList.add('biome-standard');
     

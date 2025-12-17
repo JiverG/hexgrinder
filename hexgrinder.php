@@ -272,9 +272,13 @@ class HexGrinder {
         add_action('wp_ajax_hexgrinder_auto_save', array('HexGrinder_API', 'auto_save'));
         add_action('wp_ajax_hexgrinder_save_template', array('HexGrinder_API', 'save_template'));
         add_action('wp_ajax_hexgrinder_use_template', array('HexGrinder_API', 'use_template'));
-        
+        add_action('wp_ajax_hexgrinder_generate_encounter', array('HexGrinder_API', 'generate_encounter'));
+        add_action('wp_ajax_hexgrinder_generate_hex_description', array('HexGrinder_API', 'generate_hex_description'));
+
         // Non-logged in users - limited access
         add_action('wp_ajax_nopriv_hexgrinder_get_public_maps', array('HexGrinder_API', 'get_public_maps'));
+        add_action('wp_ajax_nopriv_hexgrinder_generate_encounter', array('HexGrinder_API', 'generate_encounter'));
+        add_action('wp_ajax_nopriv_hexgrinder_generate_hex_description', array('HexGrinder_API', 'generate_hex_description'));
         
         // Initialize shortcodes
         HexGrinder_Shortcodes::init();
