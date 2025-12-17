@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tile Differentiation Examples - All Visual Options</title>
+    <style>
+        body {
+            background: #1a1a25;
+            color: #e0e0e0;
+            font-family: Arial, sans-serif;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        h1 {
+            color: #d4af37;
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            color: #d4af37;
+            margin-top: 40px;
+            margin-bottom: 10px;
+        }
+
+        .section-description {
+            color: #aaa;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .example-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .example {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .label {
+            font-weight: bold;
+            color: #d4af37;
+            font-size: 14px;
+            min-height: 36px;
+        }
+
+        .tile-container {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin: 0 auto;
+        }
+
+        .tile {
+            width: 100%;
+            height: 100%;
+            background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect fill="%237a9f4e" width="200" height="200"/><path fill="%235a7f3e" d="M0,100 Q50,80 100,100 T200,100 L200,200 L0,200 Z"/><circle fill="%234a6f2e" cx="60" cy="60" r="20"/><circle fill="%234a6f2e" cx="140" cy="120" r="15"/></svg>');
+            background-size: cover;
+            border-radius: 8px;
+        }
+
+        .description {
+            font-size: 12px;
+            color: #999;
+            text-align: center;
+        }
+
+        .reference {
+            opacity: 1;
+        }
+
+        .dimmed {
+            opacity: 0.55;
+        }
+
+        /* 1. DESATURATION/GRAYSCALE FILTERS */
+        .grayscale-70 .tile {
+            filter: grayscale(70%) brightness(0.6);
+        }
+
+        .grayscale-100 .tile {
+            filter: grayscale(100%) brightness(0.6);
+        }
+
+        .desaturate-30 .tile {
+            filter: saturate(0.3) brightness(0.6);
+        }
+
+        .desaturate-50 .tile {
+            filter: saturate(0.5) brightness(0.6);
+        }
+
+        /* 2. BORDER/OUTLINE STYLING */
+        .border-dashed {
+            outline: 2px dashed rgba(255, 255, 255, 0.3);
+            outline-offset: -4px;
+            border-radius: 8px;
+        }
+
+        .border-solid {
+            outline: 2px solid rgba(255, 255, 255, 0.4);
+            outline-offset: -4px;
+            border-radius: 8px;
+        }
+
+        .border-dotted {
+            outline: 3px dotted rgba(255, 255, 255, 0.35);
+            outline-offset: -4px;
+            border-radius: 8px;
+        }
+
+        .border-thick {
+            outline: 3px solid rgba(255, 255, 255, 0.25);
+            outline-offset: -6px;
+            border-radius: 8px;
+        }
+
+        /* 3. PATTERN OVERLAYS */
+        .diagonal-lines::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 8px,
+                rgba(0, 0, 0, 0.4) 8px,
+                rgba(0, 0, 0, 0.4) 10px
+            );
+            pointer-events: none;
+            border-radius: 8px;
+        }
+
+        .diagonal-lines-thin::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 10px,
+                rgba(0, 0, 0, 0.3) 10px,
+                rgba(0, 0, 0, 0.3) 11px
+            );
+            pointer-events: none;
+            border-radius: 8px;
+        }
+
+        .crosshatch::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                repeating-linear-gradient(
+                    45deg,
+                    transparent,
+                    transparent 10px,
+                    rgba(0, 0, 0, 0.25) 10px,
+                    rgba(0, 0, 0, 0.25) 11px
+                ),
+                repeating-linear-gradient(
+                    -45deg,
+                    transparent,
+                    transparent 10px,
+                    rgba(0, 0, 0, 0.25) 10px,
+                    rgba(0, 0, 0, 0.25) 11px
+                );
+            pointer-events: none;
+            border-radius: 8px;
+        }
+
+        .dots::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(circle, rgba(0, 0, 0, 0.4) 1.5px, transparent 1.5px);
+            background-size: 12px 12px;
+            pointer-events: none;
+            border-radius: 8px;
+        }
+
+        .grid-pattern::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(0, 0, 0, 0.2) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 0, 0, 0.2) 1px, transparent 1px);
+            background-size: 15px 15px;
+            pointer-events: none;
+            border-radius: 8px;
+        }
+
+        /* 4. FOG/MIST OVERLAY */
+        .fog-light::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle, transparent 30%, rgba(200, 220, 240, 0.3) 100%);
+            pointer-events: none;
+            border-radius: 8px;
+        }
+
+        .fog-medium::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle, transparent 20%, rgba(200, 220, 240, 0.5) 100%);
+            pointer-events: none;
+            border-radius: 8px;
+        }
+
+        .fog-heavy::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle, transparent 10%, rgba(200, 220, 240, 0.6) 100%);
+            pointer-events: none;
+            border-radius: 8px;
+        }
+
+        .fog-dark::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle, transparent 30%, rgba(26, 26, 37, 0.5) 100%);
+            pointer-events: none;
+            border-radius: 8px;
+        }
+
+        /* 5. SEPIA AND COLOR TINTS */
+        .sepia-60 .tile {
+            filter: sepia(60%) brightness(0.7);
+        }
+
+        .sepia-80 .tile {
+            filter: sepia(80%) brightness(0.7);
+        }
+
+        .tint-blue .tile {
+            filter: hue-rotate(200deg) saturate(0.4) brightness(0.7);
+        }
+
+        .tint-amber .tile {
+            filter: hue-rotate(30deg) saturate(0.6) brightness(0.75);
+        }
+
+        .tint-cold .tile {
+            filter: hue-rotate(180deg) saturate(0.5) brightness(0.65);
+        }
+
+        /* 6. BLUR EFFECTS */
+        .blur-subtle .tile {
+            filter: blur(0.5px) brightness(0.6);
+        }
+
+        .blur-light .tile {
+            filter: blur(1px) brightness(0.6);
+        }
+
+        .blur-medium .tile {
+            filter: blur(1.5px) brightness(0.6);
+        }
+
+        .blur-heavy .tile {
+            filter: blur(2px) brightness(0.6);
+        }
+
+        /* 7. HOVER EFFECTS */
+        .hover-demo {
+            cursor: pointer;
+        }
+
+        .hover-demo:hover {
+            opacity: 0.75 !important;
+            transition: opacity 0.3s ease;
+        }
+
+        .hover-demo-brighten {
+            cursor: pointer;
+        }
+
+        .hover-demo-brighten:hover .tile {
+            filter: brightness(1.2);
+            transition: filter 0.3s ease;
+        }
+
+        .hover-demo-scale {
+            cursor: pointer;
+        }
+
+        .hover-demo-scale:hover {
+            transform: scale(1.05);
+            transition: transform 0.2s ease;
+        }
+
+        /* 8. ICON BADGE INDICATORS */
+        .icon-question::after {
+            content: '?';
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(212, 175, 55, 0.9);
+            color: #1a1a25;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 16px;
+            pointer-events: none;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .icon-eye::after {
+            content: '👁';
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(212, 175, 55, 0.9);
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            pointer-events: none;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .icon-footsteps::after {
+            content: '👣';
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(212, 175, 55, 0.9);
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            pointer-events: none;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .icon-dot::after {
+            content: '';
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(212, 175, 55, 0.9);
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            pointer-events: none;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        /* COMBINATION EXAMPLES */
+        .combo-desaturate-diagonal .tile {
+            filter: saturate(0.3) brightness(0.6);
+        }
+        .combo-desaturate-diagonal::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 10px,
+                rgba(0, 0, 0, 0.3) 10px,
+                rgba(0, 0, 0, 0.3) 11px
+            );
+            pointer-events: none;
+            border-radius: 8px;
+        }
+
+        .combo-fog-desaturate .tile {
+            filter: saturate(0.4) brightness(0.65);
+        }
+        .combo-fog-desaturate::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle, transparent 20%, rgba(200, 220, 240, 0.4) 100%);
+            pointer-events: none;
+            border-radius: 8px;
+        }
+
+        .combo-border-desaturate {
+            outline: 2px dashed rgba(255, 255, 255, 0.3);
+            outline-offset: -4px;
+            border-radius: 8px;
+        }
+        .combo-border-desaturate .tile {
+            filter: saturate(0.3) brightness(0.6);
+        }
+
+        .combo-blur-border {
+            outline: 2px solid rgba(255, 255, 255, 0.3);
+            outline-offset: -4px;
+            border-radius: 8px;
+        }
+        .combo-blur-border .tile {
+            filter: blur(1px) brightness(0.6);
+        }
+    </style>
+</head>
+<body>
+    <h1>Visual Differentiation Options for Revealed-Unexplored Tiles</h1>
+    <p style="color: #999; max-width: 900px;">
+        This demo shows all the visual techniques that can differentiate revealed-unexplored tiles from explored tiles.
+        All examples are shown with the current dimmed opacity (0.55) to match how they would appear in-game.
+    </p>
+
+    <h2>Reference Tiles</h2>
+    <div class="example-grid">
+        <div class="example">
+            <div class="label">Explored (Full Brightness)</div>
+            <div class="tile-container reference">
+                <div class="tile"></div>
+            </div>
+            <div class="description">No effects, full opacity</div>
+        </div>
+
+        <div class="example">
+            <div class="label">Revealed-Unexplored (Current)</div>
+            <div class="tile-container dimmed">
+                <div class="tile"></div>
+            </div>
+            <div class="description">Dimmed only, no additional effects</div>
+        </div>
+    </div>
+
+    <h2>1. Desaturation/Grayscale Filter</h2>
+    <p class="section-description">Make revealed-unexplored tiles appear in grayscale or heavily desaturated colors. Creates strong visual distinction while maintaining readability.</p>
+    <div class="example-grid">
+        <div class="example">
+            <div class="label">Grayscale 70%</div>
+            <div class="tile-container dimmed grayscale-70">
+                <div class="tile"></div>
+            </div>
+            <div class="description">Mostly desaturated, some color remains</div>
+        </div>
+
+        <div class="example">
+            <div class="label">Grayscale 100%</div>
+            <div class="tile-container dimmed grayscale-100">
+                <div class="tile"></div>
+            </div>
+            <div class="description">Completely black and white</div>
+        </div>
+
+        <div class="example">
+            <div class="label">Desaturate 30%</div>
+            <div class="tile-container dimmed desaturate-30">
+                <div class="tile"></div>
+            </div>
+            <div class="description">Retain 30% of original saturation</div>
+        </div>
+
+        <div class="example">
+            <div class="label">Desaturate 50%</div>
+            <div class="tile-container dimmed desaturate-50">
+                <div class="tile"></div>
+            </div>
+            <div class="description">Retain 50% of original saturation</div>
+        </div>
+    </div>
+
+    <h2>2. Border/Outline Styling</h2>
+    <p class="section-description">Add subtle borders or outlines to clearly mark tiles as "known but unvisited."</p>
+    <div class="example-grid">
+        <div class="example">
+            <div class="label">Dashed Border</div>
+            <div class="tile-container dimmed border-dashed">
+                <div class="tile"></div>
+            </div>
+            <div class="description">2px dashed outline</div>
+        </div>
+
+        <div class="example">
+            <div class="label">Solid Border</div>
+            <div class="tile-container dimmed border-solid">
+                <div class="tile"></div>
+            </div>
+            <div class="description">2px solid outline</div>
+        </div>
+
+        <div class="example">
+            <div class="label">Dotted Border</div>
+            <div class="tile-container dimmed border-dotted">
+                <div class="tile"></div>
+            </div>
+            <div class="description">3px dotted outline</div>
+        </div>
+
+        <div class="example">
+            <div class="label">Thick Border</div>
+            <div class="tile-container dimmed border-thick">
+                <div class="tile"></div>
+            </div>
+            <div class="description">3px thick solid outline</div>
+        </div>
+    </div>
+
+    <h2>3. Pattern/Texture Overlays</h2>
+    <p class="section-description">Add repeating patterns (diagonal lines, crosshatch, dots, grid) over tiles using CSS patterns.</p>
+    <div class="example-grid">
+        <div class="example">
+            <div class="label">Diagonal Lines (Regular)</div>
+            <div class="tile-container dimmed diagonal-lines">
+                <div class="tile"></div>
+            </div>
+            <div class="description">45° angle, medium spacing</div>
+        </div>
+
+        <div class="example">
+            <div class="label">Diagonal Lines (Thin)</div>
+            <div class="tile-container dimmed diagonal-lines-thin">
+                <div class="tile"></div>
+            </div>
+            <div class="description">45° angle, thinner lines</div>
+        </div>
+
+        <div class="example">
+            <div class="label">Crosshatch Pattern</div>
+            <div class="tile-container dimmed crosshatch">
+                <div class="tile"></div>
+            </div>
+            <div class="description">Diagonal lines both directions</div>
+        </div>
+
+        <div class="example">
+            <div class="label">Dots Pattern</div>
+            <div class="tile-container dimmed dots">
+                <div class="tile"></div>
+            </div>
+            <div class="description">Repeating dot pattern</div>
+        </div>
+
+        <div class="example">
+            <div class="label">Grid Pattern</div>
+            <div class="tile-container dimmed grid-pattern">
+                <div class="tile"></div>
+            </div>
+            <div class="description">Square grid overlay</div>
+        </div>
+    </div>
+
+    <h2>4. Fog/Mist Overlay</h2>
+    <p class="section-description">Add a semi-transparent fog layer that gives tiles a "hazy" appearance, perfect for exploration themes.</p>
+    <div class="example-grid">
+        <div class="example">
+            <div class="label">Light Fog</div>
+            <div class="tile-container dimmed fog-light">
+                <div class="tile"></div>
+            </div>
+            <div class="description">Subtle misty effect</div>
+        </div>
+
+        <div class="example">
+            <div class="label">Medium Fog</div>
+            <div class="tile-container dimmed fog-medium">
+                <div class="tile"></div>
+            </div>
+            <div class="description">Moderate fog overlay</div>
+        </div>
+
+        <div class="example">
+            <div class="label">Heavy Fog</div>
+            <div class="tile-container dimmed fog-heavy">
+                <div class="tile"></div>
+            </div>
+            <div class="description">Strong fog effect</div>
+        </div>
+
+        <div class="example">
+            <div class="label">Dark Fog</div>
+            <div class="tile-container dimmed fog-dark">
+                <div class="tile"></div>
+            </div>
+            <div class="description">Dark mist overlay</div>
+        </div>
+    </div>
+
+    <h2>5. Sepia and Color Tints</h2>
+    <p class="section-description">Apply sepia tone or monochrome tints (blue for "cold/unexplored", amber for "old map" style).</p>
+    <div class="example-grid">
+        <div class="example">
+            <div class="label">Sepia 60%</div>
+            <div class="tile-container dimmed sepia-60">
+                <div class="tile"></div>
+            </div>
+            <div class="description">Light sepia tone (old map)</div>
+        </div>
+
+        <div class="example">
+            <div class="label">Sepia 80%</div>
+            <div class="tile-container dimmed sepia-80">
+                <div class="tile"></div>
+            </div>
+            <div class="description">Strong sepia tone</div>
+        </div>
+
+        <div class="example">
+            <div class="label">Blue Tint</div>
+            <div class="tile-container dimmed tint-blue">
+                <div class="tile"></div>
+            </div>
+            <div class="description">Cold/unexplored feel</div>
+        </div>
+
+        <div class="example">
+            <div class="label">Amber Tint</div>
+            <div class="tile-container dimmed tint-amber">
+                <div class="tile"></div>
+            </div>
+            <div class="description">Warm amber overlay</div>
+        </div>
+
+        <div class="example">
+            <div class="label">Cold Tint</div>
+            <div class="tile-container dimmed tint-cold">
+                <div class="tile"></div>
+            </div>
+            <div class="description">Icy blue-green tint</div>
+        </div>
+    </div>
+
+    <h2>6. Blur Effects</h2>
+    <p class="section-description">Slightly blur tiles to make them feel "out of focus" compared to explored areas.</p>
+    <div class="example-grid">
+        <div class="example">
+            <div class="label">Subtle Blur</div>
+            <div class="tile-container dimmed blur-subtle">
+                <div class="tile"></div>
+            </div>
+            <div class="description">0.5px blur - barely noticeable</div>
+        </div>
+
+        <div class="example">
+            <div class="label">Light Blur</div>
+            <div class="tile-container dimmed blur-light">
+                <div class="tile"></div>
+            </div>
+            <div class="description">1px blur - subtle effect</div>
+        </div>
+
+        <div class="example">
+            <div class="label">Medium Blur</div>
+            <div class="tile-container dimmed blur-medium">
+                <div class="tile"></div>
+            </div>
+            <div class="description">1.5px blur - noticeable</div>
+        </div>
+
+        <div class="example">
+            <div class="label">Heavy Blur</div>
+            <div class="tile-container dimmed blur-heavy">
+                <div class="tile"></div>
+            </div>
+            <div class="description">2px blur - strong effect</div>
+        </div>
+    </div>
+
+    <h2>7. Hover Effects</h2>
+    <p class="section-description">Make tiles respond differently on hover to reinforce their state. (Hover over these to see the effect)</p>
+    <div class="example-grid">
+        <div class="example">
+            <div class="label">Opacity Change on Hover</div>
+            <div class="tile-container dimmed hover-demo">
+                <div class="tile"></div>
+            </div>
+            <div class="description">Opacity increases to 0.75</div>
+        </div>
+
+        <div class="example">
+            <div class="label">Brighten on Hover</div>
+            <div class="tile-container dimmed hover-demo-brighten">
+                <div class="tile"></div>
+            </div>
+            <div class="description">Brightness increases</div>
+        </div>
+
+        <div class="example">
+            <div class="label">Scale on Hover</div>
+            <div class="tile-container dimmed hover-demo-scale">
+                <div class="tile"></div>
+            </div>
+            <div class="description">Tile grows slightly</div>
+        </div>
+    </div>
+
+    <h2>8. Icon Badge Indicators</h2>
+    <p class="section-description">Add a small icon or symbol to revealed-unexplored tiles.</p>
+    <div class="example-grid">
+        <div class="example">
+            <div class="label">Question Mark Badge</div>
+            <div class="tile-container dimmed icon-question">
+                <div class="tile"></div>
+            </div>
+            <div class="description">Unknown/unexplored indicator</div>
+        </div>
+
+        <div class="example">
+            <div class="label">Eye Badge</div>
+            <div class="tile-container dimmed icon-eye">
+                <div class="tile"></div>
+            </div>
+            <div class="description">Seen but not visited</div>
+        </div>
+
+        <div class="example">
+            <div class="label">Footsteps Badge</div>
+            <div class="tile-container dimmed icon-footsteps">
+                <div class="tile"></div>
+            </div>
+            <div class="description">Ready to explore</div>
+        </div>
+
+        <div class="example">
+            <div class="label">Dot Badge</div>
+            <div class="tile-container dimmed icon-dot">
+                <div class="tile"></div>
+            </div>
+            <div class="description">Simple marker indicator</div>
+        </div>
+    </div>
+
+    <h2>Recommended Combinations</h2>
+    <p class="section-description">Combining multiple techniques creates even stronger visual differentiation.</p>
+    <div class="example-grid">
+        <div class="example">
+            <div class="label">Desaturate + Diagonal Lines</div>
+            <div class="tile-container dimmed combo-desaturate-diagonal">
+                <div class="tile"></div>
+            </div>
+            <div class="description">Strong differentiation, clear pattern</div>
+        </div>
+
+        <div class="example">
+            <div class="label">Fog + Desaturation</div>
+            <div class="tile-container dimmed combo-fog-desaturate">
+                <div class="tile"></div>
+            </div>
+            <div class="description">Atmospheric "fog of war" effect</div>
+        </div>
+
+        <div class="example">
+            <div class="label">Border + Desaturation</div>
+            <div class="tile-container dimmed combo-border-desaturate">
+                <div class="tile"></div>
+            </div>
+            <div class="description">Clear boundary with color difference</div>
+        </div>
+
+        <div class="example">
+            <div class="label">Blur + Border</div>
+            <div class="tile-container dimmed combo-blur-border">
+                <div class="tile"></div>
+            </div>
+            <div class="description">Out of focus with clear marking</div>
+        </div>
+    </div>
+
+    <footer style="margin-top: 60px; padding-top: 20px; border-top: 1px solid #333; color: #666; font-size: 12px;">
+        <p>Open this file in your browser to see all visual differentiation options. All effects are shown with the current dimmed opacity (0.55).</p>
+        <p style="margin-top: 10px;"><strong>Recommendations:</strong> Desaturation provides the strongest single effect. Combining desaturation with diagonal lines or fog creates the best overall differentiation.</p>
+    </footer>
+</body>
+</html>
