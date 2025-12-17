@@ -508,11 +508,21 @@
         }
 
         .hex.revealed-unexplored {
-            opacity: 0.75;
+            opacity: 0.55;
         }
 
         .hex.revealed-unexplored .hex-content {
-            opacity: 0.9;
+            opacity: 0.7;
+        }
+
+        .hex.revealed-unexplored::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle, transparent 10%, rgba(26, 26, 37, 0.7) 100%);
+            pointer-events: none;
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            z-index: 1;
         }
 
         .hex.current-position {
@@ -974,8 +984,8 @@
         }
 
         .hex.revealed-unexplored svg image {
-            opacity: 0.7;
-            filter: brightness(0.8);
+            opacity: 0.5;
+            filter: brightness(0.6);
         }
 
         .hex svg image {
