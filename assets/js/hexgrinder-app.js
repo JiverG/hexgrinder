@@ -316,8 +316,14 @@ function buildHexTooltip(hexData, q, r) {
         tooltip += '\n\n🏘️ ' + (hexData.settlementType || 'Settlement');
     }
     
-    if (hexData.hasDungeon && hexData.dungeon) {
-        tooltip += '\n\n🚪 ' + hexData.dungeon.name;
+    // Memory optimization: Check for dungeonId instead of full dungeon object
+    if (hexData.hasDungeon || hexData.dungeonId) {
+        // Show generic "Dungeon" or loaded dungeon name if available
+        const dungeonName = (currentDungeon && currentDungeonHex &&
+                            currentDungeonHex.q === hexData.q && currentDungeonHex.r === hexData.r)
+            ? currentDungeon.name
+            : 'Dungeon';
+        tooltip += '\n\n🚪 ' + dungeonName;
     }
     
     return tooltip;
@@ -449,6 +455,206 @@ class HexCache {
     // Iterate over cache (for renderMap compatibility)
     [Symbol.iterator]() {
         return this.cache[Symbol.iterator]();
+    }
+}
+
+// =====================
+// DUNGEON DATABASE FUNCTIONS
+// =====================
+// Memory optimization: Save dungeons to database and load on-demand
+
+/**
+ * Save dungeon to database and store only dungeonId in hex
+ */
+async function saveDungeonToDatabase(q, r, dungeonData) {
+    if (!currentMapId) {
+        console.warn('Cannot save dungeon: currentMapId not set');
+        return null;
+    }
+
+    try {
+        const response = await fetch(hexgrinderData.ajaxUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: new URLSearchParams({
+                action: 'hexgrinder_save_dungeon',
+                nonce: hexgrinderData.nonce,
+                map_id: currentMapId,
+                hex_q: q,
+                hex_r: r,
+                name: dungeonData.name,
+                dungeon_data: JSON.stringify(dungeonData)
+            })
+        });
+
+        const data = await response.json();
+
+        if (data.success && data.data.dungeon_id) {
+            const dungeonId = data.data.dungeon_id;
+
+            // Store only dungeonId in hex (not full dungeon data)
+            const key = hexKey(q, r);
+            const hex = hexes.get(key);
+            if (hex) {
+                hex.dungeonId = dungeonId;
+                hex.hasDungeon = true;
+                // DO NOT store hex.dungeon to save memory
+                delete hex.dungeon; // Remove if exists
+                hex._dirty = true; // Mark for save
+
+                hexes.set(key, hex);
+            }
+
+            console.log(`Dungeon saved to database with ID ${dungeonId} for hex (${q}, ${r})`);
+            return dungeonId;
+        } else {
+            console.error('Failed to save dungeon:', data.data?.message);
+            return null;
+        }
+    } catch (error) {
+        console.error('Error saving dungeon to database:', error);
+        return null;
+    }
+}
+
+/**
+ * Load dungeon from database by hex coordinates
+ */
+async function loadDungeonFromDatabase(q, r) {
+    if (!currentMapId) {
+        console.warn('Cannot load dungeon: currentMapId not set');
+        return null;
+    }
+
+    try {
+        const response = await fetch(hexgrinderData.ajaxUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: new URLSearchParams({
+                action: 'hexgrinder_get_dungeon',
+                nonce: hexgrinderData.nonce,
+                map_id: currentMapId,
+                hex_q: q,
+                hex_r: r
+            })
+        });
+
+        const data = await response.json();
+
+        if (data.success && data.data.dungeon) {
+            const dungeonData = JSON.parse(data.data.dungeon.data);
+            dungeonData.id = data.data.dungeon.id;
+            dungeonData.currentRoom = data.data.dungeon.currentRoom;
+            dungeonData.hexQ = q;
+            dungeonData.hexR = r;
+
+            console.log(`Dungeon loaded from database: ${dungeonData.name}`);
+            return dungeonData;
+        } else {
+            console.error('Failed to load dungeon:', data.data?.message);
+            return null;
+        }
+    } catch (error) {
+        console.error('Error loading dungeon from database:', error);
+        return null;
+    }
+}
+
+/**
+ * Update dungeon state in database (for saving progress)
+ */
+async function updateDungeonInDatabase(dungeonData) {
+    if (!currentMapId || !dungeonData || !dungeonData.hexQ === undefined || !dungeonData.hexR === undefined) {
+        console.warn('Cannot update dungeon: missing required data');
+        return false;
+    }
+
+    try {
+        const response = await fetch(hexgrinderData.ajaxUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: new URLSearchParams({
+                action: 'hexgrinder_save_dungeon',
+                nonce: hexgrinderData.nonce,
+                map_id: currentMapId,
+                hex_q: dungeonData.hexQ,
+                hex_r: dungeonData.hexR,
+                name: dungeonData.name,
+                dungeon_data: JSON.stringify(dungeonData),
+                current_room: dungeonData.currentRoom
+            })
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            console.log(`Dungeon ${dungeonData.name} updated in database`);
+            return true;
+        } else {
+            console.error('Failed to update dungeon:', data.data?.message);
+            return false;
+        }
+    } catch (error) {
+        console.error('Error updating dungeon in database:', error);
+        return false;
+    }
+}
+
+/**
+ * Load dungeon from database and render it
+ * Caches dungeon in currentDungeon variable while hex is active
+ */
+let currentDungeon = null; // Cache currently displayed dungeon
+let currentDungeonHex = null; // Track which hex the dungeon belongs to
+
+async function loadAndRenderDungeon(q, r) {
+    // Check if we already have this dungeon loaded
+    if (currentDungeon && currentDungeonHex &&
+        currentDungeonHex.q === q && currentDungeonHex.r === r) {
+        // Already loaded, just render it
+        if (typeof renderDungeon === 'function') {
+            renderDungeon(currentDungeon);
+        } else if (typeof window.renderDungeon === 'function') {
+            window.renderDungeon(currentDungeon);
+        }
+        return;
+    }
+
+    // Clear previous dungeon from memory
+    if (currentDungeon) {
+        // Save changes before clearing
+        await updateDungeonInDatabase(currentDungeon);
+        currentDungeon = null;
+        currentDungeonHex = null;
+    }
+
+    // Load new dungeon from database
+    const dungeonData = await loadDungeonFromDatabase(q, r);
+
+    if (dungeonData) {
+        // Cache dungeon while it's being used
+        currentDungeon = dungeonData;
+        currentDungeonHex = { q, r };
+
+        // Render dungeon
+        if (typeof renderDungeon === 'function') {
+            renderDungeon(currentDungeon);
+        } else if (typeof window.renderDungeon === 'function') {
+            window.renderDungeon(currentDungeon);
+        }
+    } else {
+        // Failed to load, clear dungeon display
+        if (typeof renderDungeon === 'function') {
+            renderDungeon(null);
+        } else if (typeof window.renderDungeon === 'function') {
+            window.renderDungeon(null);
+        }
     }
 }
 
@@ -1137,10 +1343,12 @@ function handleHexClick(q, r) {
     updateStats();
 
     // Render dungeon if current hex has one
+    // Memory optimization: Load dungeon from database on-demand
     if (currentPosition) {
         const currentHex = hexes.get(hexKey(currentPosition.q, currentPosition.r));
-        if (currentHex && currentHex.dungeon) {
-            renderDungeon(currentHex.dungeon);
+        if (currentHex && (currentHex.dungeonId || currentHex.hasDungeon)) {
+            // Lazy load dungeon from database
+            loadAndRenderDungeon(currentPosition.q, currentPosition.r);
         } else {
             renderDungeon(null);
         }
@@ -1198,14 +1406,22 @@ function updateLocationsDisplay(hex) {
     let hasLocations = false;
     
     // Check for dungeon
-    if (hex.dungeon) {
+    // Memory optimization: Check for dungeonId instead of full dungeon object
+    if (hex.hasDungeon || hex.dungeonId) {
         hasLocations = true;
         const dungeonEl = document.createElement('div');
         dungeonEl.className = 'location-item';
-        dungeonEl.textContent = `🏰 ${hex.dungeon.name}`;
+
+        // If dungeon is currently loaded, show its name; otherwise show generic label
+        const dungeonName = (currentDungeon && currentDungeonHex &&
+                            currentDungeonHex.q === hex.q && currentDungeonHex.r === hex.r)
+            ? currentDungeon.name
+            : 'Dungeon';
+
+        dungeonEl.textContent = `🏰 ${dungeonName}`;
         dungeonEl.style.cursor = 'pointer';
         dungeonEl.addEventListener('click', () => {
-            openLocationNotes(currentPosition.q, currentPosition.r, `dungeon:${hex.dungeon.name}`);
+            openLocationNotes(currentPosition.q, currentPosition.r, `dungeon:${dungeonName}`);
         });
         locationsList.appendChild(dungeonEl);
     }
@@ -2117,21 +2333,51 @@ function revealEncounter() {
             hex.hasDungeon = true;
             // Check if generateDungeon function exists (loaded from dungeon.js)
             if (typeof generateDungeon === 'function') {
-                hex.dungeon = generateDungeon(q, r);
-                noteContent += '--- Dungeon ---\n' + hex.dungeon.name + '\n\n';
+                const dungeonData = generateDungeon(q, r);
+                noteContent += '--- Dungeon ---\n' + dungeonData.name + '\n\n';
+
+                // Memory optimization: Save dungeon to database and store only ID
+                saveDungeonToDatabase(q, r, dungeonData).catch(err => {
+                    console.error('Failed to save dungeon to database:', err);
+                });
             } else if (typeof window.generateDungeon === 'function') {
-                hex.dungeon = window.generateDungeon(q, r);
-                noteContent += '--- Dungeon ---\n' + hex.dungeon.name + '\n\n';
+                const dungeonData = window.generateDungeon(q, r);
+                noteContent += '--- Dungeon ---\n' + dungeonData.name + '\n\n';
+
+                // Memory optimization: Save dungeon to database and store only ID
+                saveDungeonToDatabase(q, r, dungeonData).catch(err => {
+                    console.error('Failed to save dungeon to database:', err);
+                });
             } else {
                 console.warn('generateDungeon function not available - dungeon.js may not be loaded');
-                hex.dungeon = { name: 'Mysterious Dungeon', rooms: [] };
+                const dungeonData = { name: 'Mysterious Dungeon', rooms: [] };
                 noteContent += '--- Dungeon ---\nMysterious Dungeon\n\n';
+
+                // Memory optimization: Save dungeon to database and store only ID
+                saveDungeonToDatabase(q, r, dungeonData).catch(err => {
+                    console.error('Failed to save dungeon to database:', err);
+                });
             }
+            // Note: hex.dungeonId will be set by saveDungeonToDatabase()
+            // hex.dungeon is NOT stored to save memory
         }
     } else {
         // Template dungeon - add info to note
-        noteContent += '--- Dungeon ---\n' + hex.dungeon.name + '\n';
-        noteContent += 'Pre-placed dungeon from map template.\n\n';
+        // For template dungeons, we still need to save to database for lazy loading
+        if (hex.dungeon) {
+            noteContent += '--- Dungeon ---\n' + hex.dungeon.name + '\n';
+            noteContent += 'Pre-placed dungeon from map template.\n\n';
+
+            // Save template dungeon to database if not already saved
+            if (!hex.dungeonId) {
+                const dungeonData = hex.dungeon;
+                saveDungeonToDatabase(q, r, dungeonData).catch(err => {
+                    console.error('Failed to save template dungeon to database:', err);
+                });
+                // Clear from memory after saving
+                delete hex.dungeon;
+            }
+        }
     }
 
     // Add your notes section at the end (preserve any existing custom notes)
@@ -2212,12 +2458,15 @@ function revealEncounter() {
     updateStats();
     
     // Render dungeon if discovered
-    if (hex.dungeon && typeof renderDungeon === 'function') {
-        renderDungeon(hex.dungeon);
-    } else if (hex.dungeon && typeof window.renderDungeon === 'function') {
-        window.renderDungeon(hex.dungeon);
-    } else if (!hex.dungeon && typeof renderDungeon === 'function') {
-        renderDungeon(null);
+    // Memory optimization: Use lazy loading
+    if (hex.hasDungeon || hex.dungeonId) {
+        loadAndRenderDungeon(q, r);
+    } else {
+        if (typeof renderDungeon === 'function') {
+            renderDungeon(null);
+        } else if (typeof window.renderDungeon === 'function') {
+            window.renderDungeon(null);
+        }
     }
     
     // Sync state to window for API access
@@ -2788,6 +3037,14 @@ window.rollEncounter = rollEncounter;
 window.openCurrentPositionNotes = openCurrentPositionNotes;
 window.switchTileSet = switchTileSet;
 window.switchBiomeSet = switchBiomeSet;
+
+// Memory optimization: Export dungeon database functions
+window.saveDungeonToDatabase = saveDungeonToDatabase;
+window.loadDungeonFromDatabase = loadDungeonFromDatabase;
+window.updateDungeonInDatabase = updateDungeonInDatabase;
+window.loadAndRenderDungeon = loadAndRenderDungeon;
+window.currentDungeon = currentDungeon;
+window.currentDungeonHex = currentDungeonHex;
 
 // These functions are defined in dungeon.js - only export if they exist
 if (typeof enterDungeon === 'function') window.enterDungeon = enterDungeon;
