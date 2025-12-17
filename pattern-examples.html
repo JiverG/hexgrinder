@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tile Pattern Examples</title>
+    <style>
+        body {
+            background: #1a1a25;
+            color: #e0e0e0;
+            font-family: Arial, sans-serif;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        h1 {
+            color: #d4af37;
+            margin-bottom: 10px;
+        }
+
+        .example-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .example {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .label {
+            font-weight: bold;
+            color: #d4af37;
+            font-size: 14px;
+        }
+
+        .tile-container {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin: 0 auto;
+        }
+
+        .tile {
+            width: 100%;
+            height: 100%;
+            background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect fill="%237a9f4e" width="200" height="200"/><path fill="%235a7f3e" d="M0,100 Q50,80 100,100 T200,100 L200,200 L0,200 Z"/><circle fill="%234a6f2e" cx="60" cy="60" r="20"/><circle fill="%234a6f2e" cx="140" cy="120" r="15"/></svg>');
+            background-size: cover;
+            border-radius: 8px;
+        }
+
+        /* Pattern overlays */
+        .diagonal-lines::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 8px,
+                rgba(0, 0, 0, 0.4) 8px,
+                rgba(0, 0, 0, 0.4) 10px
+            );
+            pointer-events: none;
+            border-radius: 8px;
+        }
+
+        .diagonal-lines-thin::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 10px,
+                rgba(0, 0, 0, 0.3) 10px,
+                rgba(0, 0, 0, 0.3) 11px
+            );
+            pointer-events: none;
+            border-radius: 8px;
+        }
+
+        .diagonal-lines-sparse::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 15px,
+                rgba(0, 0, 0, 0.35) 15px,
+                rgba(0, 0, 0, 0.35) 17px
+            );
+            pointer-events: none;
+            border-radius: 8px;
+        }
+
+        .crosshatch::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                repeating-linear-gradient(
+                    45deg,
+                    transparent,
+                    transparent 10px,
+                    rgba(0, 0, 0, 0.25) 10px,
+                    rgba(0, 0, 0, 0.25) 11px
+                ),
+                repeating-linear-gradient(
+                    -45deg,
+                    transparent,
+                    transparent 10px,
+                    rgba(0, 0, 0, 0.25) 10px,
+                    rgba(0, 0, 0, 0.25) 11px
+                );
+            pointer-events: none;
+            border-radius: 8px;
+        }
+
+        .dots::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(circle, rgba(0, 0, 0, 0.4) 1.5px, transparent 1.5px);
+            background-size: 12px 12px;
+            pointer-events: none;
+            border-radius: 8px;
+        }
+
+        .dots-sparse::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(circle, rgba(0, 0, 0, 0.35) 2px, transparent 2px);
+            background-size: 20px 20px;
+            pointer-events: none;
+            border-radius: 8px;
+        }
+
+        .dots-dense::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(circle, rgba(0, 0, 0, 0.3) 1px, transparent 1px);
+            background-size: 8px 8px;
+            pointer-events: none;
+            border-radius: 8px;
+        }
+
+        .grid-pattern::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(0, 0, 0, 0.2) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 0, 0, 0.2) 1px, transparent 1px);
+            background-size: 15px 15px;
+            pointer-events: none;
+            border-radius: 8px;
+        }
+
+        .vertical-lines::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(
+                90deg,
+                transparent,
+                transparent 8px,
+                rgba(0, 0, 0, 0.3) 8px,
+                rgba(0, 0, 0, 0.3) 9px
+            );
+            pointer-events: none;
+            border-radius: 8px;
+        }
+
+        .horizontal-lines::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 8px,
+                rgba(0, 0, 0, 0.3) 8px,
+                rgba(0, 0, 0, 0.3) 9px
+            );
+            pointer-events: none;
+            border-radius: 8px;
+        }
+
+        .reference {
+            opacity: 1;
+        }
+
+        .dimmed {
+            opacity: 0.55;
+        }
+
+        .description {
+            font-size: 12px;
+            color: #999;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <h1>Pattern Overlay Examples for Revealed-Unexplored Tiles</h1>
+    <p style="color: #999; max-width: 800px;">
+        These examples show different pattern overlays that could be applied to revealed-unexplored tiles.
+        All patterns are shown with the current dimmed opacity (0.55) to match how they would appear in-game.
+    </p>
+
+    <h2 style="color: #d4af37; margin-top: 40px;">Reference</h2>
+    <div class="example-grid">
+        <div class="example">
+            <div class="label">Explored (Full Brightness)</div>
+            <div class="tile-container reference">
+                <div class="tile"></div>
+            </div>
+            <div class="description">No pattern, full opacity</div>
+        </div>
+
+        <div class="example">
+            <div class="label">Revealed-Unexplored (Current)</div>
+            <div class="tile-container dimmed">
+                <div class="tile"></div>
+            </div>
+            <div class="description">Dimmed only, no pattern</div>
+        </div>
+    </div>
+
+    <h2 style="color: #d4af37; margin-top: 40px;">Diagonal Lines</h2>
+    <div class="example-grid">
+        <div class="example">
+            <div class="label">Diagonal Lines (Regular)</div>
+            <div class="tile-container dimmed diagonal-lines">
+                <div class="tile"></div>
+            </div>
+            <div class="description">45° angle, medium spacing</div>
+        </div>
+
+        <div class="example">
+            <div class="label">Diagonal Lines (Thin)</div>
+            <div class="tile-container dimmed diagonal-lines-thin">
+                <div class="tile"></div>
+            </div>
+            <div class="description">45° angle, thinner lines</div>
+        </div>
+
+        <div class="example">
+            <div class="label">Diagonal Lines (Sparse)</div>
+            <div class="tile-container dimmed diagonal-lines-sparse">
+                <div class="tile"></div>
+            </div>
+            <div class="description">45° angle, wider spacing</div>
+        </div>
+    </div>
+
+    <h2 style="color: #d4af37; margin-top: 40px;">Crosshatch</h2>
+    <div class="example-grid">
+        <div class="example">
+            <div class="label">Crosshatch Pattern</div>
+            <div class="tile-container dimmed crosshatch">
+                <div class="tile"></div>
+            </div>
+            <div class="description">Diagonal lines both directions</div>
+        </div>
+    </div>
+
+    <h2 style="color: #d4af37; margin-top: 40px;">Dots</h2>
+    <div class="example-grid">
+        <div class="example">
+            <div class="label">Dots (Regular)</div>
+            <div class="tile-container dimmed dots">
+                <div class="tile"></div>
+            </div>
+            <div class="description">Medium dot size and spacing</div>
+        </div>
+
+        <div class="example">
+            <div class="label">Dots (Sparse)</div>
+            <div class="tile-container dimmed dots-sparse">
+                <div class="tile"></div>
+            </div>
+            <div class="description">Larger dots, wider spacing</div>
+        </div>
+
+        <div class="example">
+            <div class="label">Dots (Dense)</div>
+            <div class="tile-container dimmed dots-dense">
+                <div class="tile"></div>
+            </div>
+            <div class="description">Smaller dots, tighter spacing</div>
+        </div>
+    </div>
+
+    <h2 style="color: #d4af37; margin-top: 40px;">Grid & Lines</h2>
+    <div class="example-grid">
+        <div class="example">
+            <div class="label">Grid Pattern</div>
+            <div class="tile-container dimmed grid-pattern">
+                <div class="tile"></div>
+            </div>
+            <div class="description">Square grid overlay</div>
+        </div>
+
+        <div class="example">
+            <div class="label">Vertical Lines</div>
+            <div class="tile-container dimmed vertical-lines">
+                <div class="tile"></div>
+            </div>
+            <div class="description">Vertical striping</div>
+        </div>
+
+        <div class="example">
+            <div class="label">Horizontal Lines</div>
+            <div class="tile-container dimmed horizontal-lines">
+                <div class="tile"></div>
+            </div>
+            <div class="description">Horizontal striping</div>
+        </div>
+    </div>
+
+    <footer style="margin-top: 60px; padding-top: 20px; border-top: 1px solid #333; color: #666; font-size: 12px;">
+        <p>Open this file in your browser to see the pattern examples. Each pattern is shown with the current dimmed opacity (0.55) to match the actual game appearance.</p>
+    </footer>
+</body>
+</html>
