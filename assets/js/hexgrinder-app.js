@@ -337,12 +337,220 @@ const HEX_DIRECTIONS = [
 ];
 
 // =====================
+// HEX CACHE (LRU)
+// =====================
+// Memory optimization: LRU cache for hex data
+// Only keeps most recently accessed hexes in memory (default 200)
+class HexCache {
+    constructor(maxSize = 200) {
+        this.maxSize = maxSize;
+        this.cache = new Map();
+        this.accessOrder = new Map(); // Track access time
+        this.accessCounter = 0;
+    }
+
+    get(key) {
+        if (this.cache.has(key)) {
+            // Update access time
+            this.accessOrder.set(key, ++this.accessCounter);
+            return this.cache.get(key);
+        }
+        return null;
+    }
+
+    set(key, value) {
+        // If key exists, update it
+        if (this.cache.has(key)) {
+            this.cache.set(key, value);
+            this.accessOrder.set(key, ++this.accessCounter);
+            return;
+        }
+
+        // If cache is full, evict least recently used
+        if (this.cache.size >= this.maxSize) {
+            this.evictLRU();
+        }
+
+        // Add new entry
+        this.cache.set(key, value);
+        this.accessOrder.set(key, ++this.accessCounter);
+    }
+
+    has(key) {
+        return this.cache.has(key);
+    }
+
+    delete(key) {
+        this.cache.delete(key);
+        this.accessOrder.delete(key);
+    }
+
+    clear() {
+        this.cache.clear();
+        this.accessOrder.clear();
+        this.accessCounter = 0;
+    }
+
+    evictLRU() {
+        // Find the least recently used item
+        let lruKey = null;
+        let lruTime = Infinity;
+
+        for (const [key, time] of this.accessOrder) {
+            if (time < lruTime) {
+                lruTime = time;
+                lruKey = key;
+            }
+        }
+
+        if (lruKey !== null) {
+            // Before evicting, save to database if dirty
+            const hex = this.cache.get(lruKey);
+            if (hex && hex._dirty && currentMapId) {
+                this.saveHexToDatabase(lruKey, hex);
+            }
+            this.cache.delete(lruKey);
+            this.accessOrder.delete(lruKey);
+        }
+    }
+
+    async saveHexToDatabase(key, hex) {
+        // Save hex to database via AJAX
+        try {
+            await fetch(hexgrinderData.ajaxUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: new URLSearchParams({
+                    action: 'hexgrinder_save_hex',
+                    nonce: hexgrinderData.nonce,
+                    map_id: currentMapId,
+                    hex_q: hex.q,
+                    hex_r: hex.r,
+                    hex_data: JSON.stringify(hex)
+                })
+            });
+        } catch (error) {
+            console.error('Failed to save evicted hex to database:', error);
+        }
+    }
+
+    // Get all hexes as array (for saving)
+    values() {
+        return Array.from(this.cache.values());
+    }
+
+    // Get cache size
+    size() {
+        return this.cache.size;
+    }
+
+    // Iterate over cache (for renderMap compatibility)
+    [Symbol.iterator]() {
+        return this.cache[Symbol.iterator]();
+    }
+}
+
+// =====================
+// VIEWPORT-BASED HEX LOADING
+// =====================
+// Memory optimization: Load only hexes visible in viewport
+
+// Calculate viewport bounds in hex coordinates
+function getViewportHexBounds() {
+    const wrapper = document.getElementById('mapWrapper');
+    if (!wrapper) return null;
+
+    const viewportWidth = wrapper.clientWidth;
+    const viewportHeight = wrapper.clientHeight;
+
+    // Account for current pan and zoom
+    const minX = -mapPan.x / mapZoom;
+    const maxX = (viewportWidth - mapPan.x) / mapZoom;
+    const minY = -mapPan.y / mapZoom;
+    const maxY = (viewportHeight - mapPan.y) / mapZoom;
+
+    // Convert pixel bounds to hex coordinates (approximate)
+    // Add buffer to load hexes slightly outside viewport
+    const buffer = 5;
+    const minQ = Math.floor(minX / HEX_HORIZ_SPACING) - buffer;
+    const maxQ = Math.ceil(maxX / HEX_HORIZ_SPACING) + buffer;
+    const minR = Math.floor(minY / HEX_VERT_SPACING) - buffer;
+    const maxR = Math.ceil(maxY / HEX_VERT_SPACING) + buffer;
+
+    return { minQ, maxQ, minR, maxR };
+}
+
+// Load hexes in viewport from database
+async function loadHexesInViewport() {
+    if (!currentMapId) return;
+
+    const bounds = getViewportHexBounds();
+    if (!bounds) return;
+
+    try {
+        const response = await fetch(hexgrinderData.ajaxUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: new URLSearchParams({
+                action: 'hexgrinder_get_hexes_in_range',
+                nonce: hexgrinderData.nonce,
+                map_id: currentMapId,
+                min_q: bounds.minQ,
+                max_q: bounds.maxQ,
+                min_r: bounds.minR,
+                max_r: bounds.maxR
+            })
+        });
+
+        const data = await response.json();
+
+        if (data.success && data.data.hexes) {
+            // Add hexes to cache
+            for (const hex of data.data.hexes) {
+                const key = hexKey(hex.q, hex.r);
+                // Don't overwrite if already in cache (may have newer data)
+                if (!hexes.has(key)) {
+                    hexes.set(key, hex);
+                }
+            }
+            console.log(`Loaded ${data.data.count} hexes from database for viewport`);
+        }
+    } catch (error) {
+        console.error('Error loading hexes in viewport:', error);
+    }
+}
+
+// Debounce helper
+function debounce(func, wait) {
+    let timeout;
+    return function executedFunction(...args) {
+        const later = () => {
+            clearTimeout(timeout);
+            func(...args);
+        };
+        clearTimeout(timeout);
+        timeout = setTimeout(later, wait);
+    };
+}
+
+// Debounced viewport loader
+const debouncedLoadViewport = debounce(async () => {
+    await loadHexesInViewport();
+    renderMap();
+}, 500);
+
+// =====================
 // STATE
 // =====================
 // Hex states:
 // - revealed: terrain has been determined (visible on map)
 // - explored: PC has actually traveled to this hex
-let hexes = new Map(); // key: "q,r" -> { q, r, terrain, revealed, explored }
+let hexes = new HexCache(200); // LRU cache with max 200 hexes in memory
+let currentMapId = null; // Track current map ID for database operations
 let currentPosition = null;
 let travelLog = [];
 let hexesRevealed = 0;
@@ -1121,31 +1329,36 @@ function centerMap() {
         renderMap();
         return;
     }
-    
+
     // Get the map wrapper to determine actual viewport dimensions
     const wrapper = document.getElementById('mapWrapper');
     const viewportWidth = wrapper.clientWidth;
     const viewportHeight = wrapper.clientHeight;
-    
+
     // Calculate the actual center of the viewport
     const viewportCenterX = viewportWidth / 2;
     const viewportCenterY = viewportHeight / 2;
-    
+
     // Get the pixel position of the current hex (top-left corner)
     const hexPos = hexToPixel(currentPosition.q, currentPosition.r);
-    
+
     // Calculate the center of the hex
     const hexCenterX = hexPos.x + HEX_WIDTH / 2;
     const hexCenterY = hexPos.y + HEX_HEIGHT / 2;
-    
+
     // Set mapPan to position the hex center at the viewport center
     // The renderMap function applies: translate(mapPan + autoOffset)
     // The autoOffset centers around (viewportCenterX, viewportCenterY)
     // So we want: mapPan = (viewportCenterX - hexCenterX, viewportCenterY - hexCenterY)
     mapPan.x = viewportCenterX - hexCenterX;
     mapPan.y = viewportCenterY - hexCenterY;
-    
+
     renderMap();
+
+    // Load hexes in new viewport after centering
+    if (currentMapId) {
+        debouncedLoadViewport();
+    }
 }
 
 function setupMapDragging() {
@@ -1177,6 +1390,10 @@ function setupMapDragging() {
     document.addEventListener('mouseup', () => {
         isDragging = false;
         document.getElementById('mapWrapper').style.cursor = 'grab';
+        // Load hexes in new viewport after dragging stops
+        if (currentMapId) {
+            debouncedLoadViewport();
+        }
     });
 
     // Prevent context menu on right-click
