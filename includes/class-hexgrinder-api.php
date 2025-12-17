@@ -551,6 +551,7 @@ class HexGrinder_API {
     /**
      * Generate random encounter for a terrain (server-side)
      * Memory optimization: Encounter tables no longer loaded client-side
+     * Checks for active custom encounter tables first, then falls back to defaults
      */
     public static function generate_encounter() {
         if (!self::verify_request(false)) { // No login required
@@ -564,10 +565,51 @@ class HexGrinder_API {
             return;
         }
 
-        // Load encounter table from JSON file
-        $encounter_file = HEXGRINDER_PLUGIN_DIR . 'encounters/' . $terrain . '.json';
+        $encounters_data = null;
+        $is_custom = false;
 
-        if (!file_exists($encounter_file)) {
+        // Check if logged-in user has active custom table for this terrain
+        if (is_user_logged_in()) {
+            $user_id = get_current_user_id();
+            $custom_table = HexGrinder_DB::get_active_custom_encounters($user_id, $terrain);
+
+            if ($custom_table) {
+                $encounters_data = json_decode($custom_table->encounters_data, true);
+                $is_custom = true;
+            }
+        }
+
+        // Fallback to default encounter file if no custom table
+        if (!$encounters_data) {
+            $encounter_file = HEXGRINDER_PLUGIN_DIR . 'encounters/' . $terrain . '.json';
+
+            if (!file_exists($encounter_file)) {
+                wp_send_json_success(array(
+                    'encounter' => array(
+                        'type' => 'none',
+                        'text' => 'No encounter - the area is quiet'
+                    )
+                ));
+                return;
+            }
+
+            $json_content = file_get_contents($encounter_file);
+            $data = json_decode($json_content, true);
+
+            if (!$data || !isset($data['encounters']) || empty($data['encounters'])) {
+                wp_send_json_success(array(
+                    'encounter' => array(
+                        'type' => 'none',
+                        'text' => 'No encounter - the area is quiet'
+                    )
+                ));
+                return;
+            }
+
+            $encounters_data = $data['encounters'];
+        }
+
+        if (empty($encounters_data)) {
             wp_send_json_success(array(
                 'encounter' => array(
                     'type' => 'none',
@@ -577,26 +619,14 @@ class HexGrinder_API {
             return;
         }
 
-        $json_content = file_get_contents($encounter_file);
-        $data = json_decode($json_content, true);
-
-        if (!$data || !isset($data['encounters']) || empty($data['encounters'])) {
-            wp_send_json_success(array(
-                'encounter' => array(
-                    'type' => 'none',
-                    'text' => 'No encounter - the area is quiet'
-                )
-            ));
-            return;
-        }
-
-        $encounters = $data['encounters'];
-        $index = rand(0, count($encounters) - 1);
-        $encounter = $encounters[$index];
+        // Select random encounter
+        $index = rand(0, count($encounters_data) - 1);
+        $encounter = $encounters_data[$index];
 
         // Add roll information
         $encounter['roll'] = $index + 1;
-        $encounter['maxRoll'] = count($encounters);
+        $encounter['maxRoll'] = count($encounters_data);
+        $encounter['isCustom'] = $is_custom;
 
         wp_send_json_success(array(
             'encounter' => $encounter
@@ -1075,6 +1105,268 @@ class HexGrinder_API {
                 'data' => $dungeon->dungeon_data,
                 'currentRoom' => intval($dungeon->current_room)
             )
+        ));
+    }
+
+    // =====================
+    // CUSTOM ENCOUNTER TABLE ENDPOINTS
+    // =====================
+
+    /**
+     * Save custom encounter table
+     */
+    public static function save_custom_encounter_table() {
+        if (!self::verify_request()) {
+            return;
+        }
+
+        $user_id = get_current_user_id();
+        $name = isset($_POST['name']) ? sanitize_text_field($_POST['name']) : '';
+        $terrain = isset($_POST['terrain']) ? sanitize_text_field($_POST['terrain']) : '';
+        $encounters_data = isset($_POST['encounters_data']) ? wp_unslash($_POST['encounters_data']) : '';
+        $description = isset($_POST['description']) ? sanitize_textarea_field($_POST['description']) : '';
+        $is_public = isset($_POST['is_public']) ? (bool) $_POST['is_public'] : false;
+        $table_id = isset($_POST['table_id']) ? intval($_POST['table_id']) : null;
+
+        // Validate
+        if (empty($name)) {
+            wp_send_json_error(array('message' => 'Table name is required.'), 400);
+            return;
+        }
+
+        if (empty($terrain)) {
+            wp_send_json_error(array('message' => 'Terrain type is required.'), 400);
+            return;
+        }
+
+        if (empty($encounters_data)) {
+            wp_send_json_error(array('message' => 'Encounters data is required.'), 400);
+            return;
+        }
+
+        // Validate terrain type
+        $valid_terrains = array('plains', 'forest', 'hills', 'mountains', 'swamp', 'desert', 'water', 'tundra', 'jungle', 'wasteland');
+        if (!in_array($terrain, $valid_terrains)) {
+            wp_send_json_error(array('message' => 'Invalid terrain type.'), 400);
+            return;
+        }
+
+        // Save to database
+        $result = HexGrinder_DB::save_custom_encounters($user_id, $name, $terrain, $encounters_data, $description, $is_public, $table_id);
+
+        if (is_wp_error($result)) {
+            wp_send_json_error(array('message' => $result->get_error_message()), 500);
+            return;
+        }
+
+        wp_send_json_success(array(
+            'message' => 'Encounter table saved successfully!',
+            'table_id' => $result
+        ));
+    }
+
+    /**
+     * Delete custom encounter table
+     */
+    public static function delete_custom_encounter_table() {
+        if (!self::verify_request()) {
+            return;
+        }
+
+        $user_id = get_current_user_id();
+        $table_id = isset($_POST['table_id']) ? intval($_POST['table_id']) : 0;
+
+        if (!$table_id) {
+            wp_send_json_error(array('message' => 'Table ID is required.'), 400);
+            return;
+        }
+
+        $result = HexGrinder_DB::delete_custom_encounter_table($table_id, $user_id);
+
+        if (is_wp_error($result)) {
+            wp_send_json_error(array('message' => $result->get_error_message()), 500);
+            return;
+        }
+
+        wp_send_json_success(array(
+            'message' => 'Encounter table deleted successfully!'
+        ));
+    }
+
+    /**
+     * List user's custom encounter tables
+     */
+    public static function list_custom_encounter_tables() {
+        if (!self::verify_request()) {
+            return;
+        }
+
+        $user_id = get_current_user_id();
+        $terrain = isset($_POST['terrain']) ? sanitize_text_field($_POST['terrain']) : null;
+
+        $tables = HexGrinder_DB::get_user_custom_encounters($user_id, $terrain);
+
+        wp_send_json_success(array(
+            'tables' => $tables
+        ));
+    }
+
+    /**
+     * Set active encounter table
+     */
+    public static function set_active_encounter_table() {
+        if (!self::verify_request()) {
+            return;
+        }
+
+        $user_id = get_current_user_id();
+        $table_id = isset($_POST['table_id']) ? intval($_POST['table_id']) : 0;
+        $active = isset($_POST['active']) ? (bool) $_POST['active'] : false;
+
+        if (!$table_id) {
+            wp_send_json_error(array('message' => 'Table ID is required.'), 400);
+            return;
+        }
+
+        $result = HexGrinder_DB::set_active_custom_encounters($user_id, $table_id, $active);
+
+        if (is_wp_error($result)) {
+            wp_send_json_error(array('message' => $result->get_error_message()), 500);
+            return;
+        }
+
+        wp_send_json_success(array(
+            'message' => $active ? 'Encounter table activated!' : 'Encounter table deactivated!'
+        ));
+    }
+
+    /**
+     * Get a single custom encounter table
+     */
+    public static function get_custom_encounter_table() {
+        if (!self::verify_request()) {
+            return;
+        }
+
+        $user_id = get_current_user_id();
+        $table_id = isset($_POST['table_id']) ? intval($_POST['table_id']) : 0;
+
+        if (!$table_id) {
+            wp_send_json_error(array('message' => 'Table ID is required.'), 400);
+            return;
+        }
+
+        $table = HexGrinder_DB::get_custom_encounter_table($table_id);
+
+        if (!$table) {
+            wp_send_json_error(array('message' => 'Encounter table not found.'), 404);
+            return;
+        }
+
+        // Verify ownership or public status
+        if ($table->user_id != $user_id && !$table->is_public) {
+            wp_send_json_error(array('message' => 'Permission denied.'), 403);
+            return;
+        }
+
+        wp_send_json_success(array(
+            'table' => array(
+                'id' => $table->id,
+                'name' => $table->name,
+                'terrain' => $table->terrain,
+                'description' => $table->description,
+                'is_active' => (bool) $table->is_active,
+                'is_public' => (bool) $table->is_public,
+                'encounters_data' => $table->encounters_data,
+                'created_at' => $table->created_at,
+                'updated_at' => $table->updated_at
+            )
+        ));
+    }
+
+    /**
+     * Copy default encounters as starting template
+     */
+    public static function copy_default_encounters() {
+        if (!self::verify_request()) {
+            return;
+        }
+
+        $terrain = isset($_POST['terrain']) ? sanitize_text_field($_POST['terrain']) : '';
+
+        if (empty($terrain)) {
+            wp_send_json_error(array('message' => 'Terrain type is required.'), 400);
+            return;
+        }
+
+        $encounter_file = HEXGRINDER_PLUGIN_DIR . 'encounters/' . $terrain . '.json';
+
+        if (!file_exists($encounter_file)) {
+            wp_send_json_error(array('message' => 'Default encounter file not found for this terrain.'), 404);
+            return;
+        }
+
+        $json_content = file_get_contents($encounter_file);
+        $data = json_decode($json_content, true);
+
+        if (!$data || !isset($data['encounters'])) {
+            wp_send_json_error(array('message' => 'Invalid encounter file format.'), 500);
+            return;
+        }
+
+        wp_send_json_success(array(
+            'encounters' => $data['encounters'],
+            'terrain_info' => array(
+                'terrain' => $data['terrain'],
+                'name' => $data['name'],
+                'icon' => $data['icon']
+            )
+        ));
+    }
+
+    /**
+     * Get public encounter tables (no auth required)
+     */
+    public static function get_public_encounter_tables() {
+        // No verify_request - public endpoint
+        $terrain = isset($_POST['terrain']) ? sanitize_text_field($_POST['terrain']) : null;
+        $limit = isset($_POST['limit']) ? intval($_POST['limit']) : 50;
+        $offset = isset($_POST['offset']) ? intval($_POST['offset']) : 0;
+
+        $tables = HexGrinder_DB::get_public_custom_encounters($terrain, $limit, $offset);
+
+        wp_send_json_success(array(
+            'tables' => $tables
+        ));
+    }
+
+    /**
+     * Copy another user's encounter table
+     */
+    public static function copy_encounter_table() {
+        if (!self::verify_request()) {
+            return;
+        }
+
+        $user_id = get_current_user_id();
+        $source_table_id = isset($_POST['source_table_id']) ? intval($_POST['source_table_id']) : 0;
+        $new_name = isset($_POST['new_name']) ? sanitize_text_field($_POST['new_name']) : null;
+
+        if (!$source_table_id) {
+            wp_send_json_error(array('message' => 'Source table ID is required.'), 400);
+            return;
+        }
+
+        $result = HexGrinder_DB::copy_encounter_table($source_table_id, $user_id, $new_name);
+
+        if (is_wp_error($result)) {
+            wp_send_json_error(array('message' => $result->get_error_message()), 500);
+            return;
+        }
+
+        wp_send_json_success(array(
+            'message' => 'Encounter table copied successfully!',
+            'table_id' => $result
         ));
     }
 }

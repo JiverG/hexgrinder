@@ -537,11 +537,262 @@ class HexGrinder_DB {
     public static function get_party_notes($map_id, $user_id) {
         global $wpdb;
         $table = self::get_notes_table();
-        
+
         return $wpdb->get_var($wpdb->prepare(
             "SELECT notes FROM $table WHERE map_id = %d AND user_id = %d",
             $map_id,
             $user_id
         ));
+    }
+
+    // =====================
+    // CUSTOM ENCOUNTER OPERATIONS
+    // =====================
+
+    /**
+     * Get custom encounters table name
+     */
+    public static function get_custom_encounters_table() {
+        global $wpdb;
+        return $wpdb->prefix . 'hexgrinder_custom_encounters';
+    }
+
+    /**
+     * Save custom encounter table
+     */
+    public static function save_custom_encounters($user_id, $name, $terrain, $encounters_data, $description = '', $is_public = false, $table_id = null) {
+        global $wpdb;
+        $table = self::get_custom_encounters_table();
+
+        // Validate encounters data
+        $encounters = json_decode($encounters_data, true);
+        if (!$encounters || !is_array($encounters)) {
+            return new WP_Error('invalid_data', 'Invalid encounters data format.');
+        }
+
+        // Validate each encounter has required fields
+        foreach ($encounters as $encounter) {
+            if (!isset($encounter['type']) || !isset($encounter['text'])) {
+                return new WP_Error('invalid_data', 'Each encounter must have type and text fields.');
+            }
+        }
+
+        // Validate minimum encounters
+        if (count($encounters) < 10) {
+            return new WP_Error('invalid_data', 'Encounter table must have at least 10 encounters.');
+        }
+
+        $data = array(
+            'user_id' => $user_id,
+            'name' => $name,
+            'terrain' => $terrain,
+            'description' => $description,
+            'encounters_data' => $encounters_data,
+            'is_public' => $is_public ? 1 : 0,
+            'updated_at' => current_time('mysql')
+        );
+
+        if ($table_id) {
+            // Update existing
+            $existing = $wpdb->get_row($wpdb->prepare(
+                "SELECT * FROM $table WHERE id = %d", $table_id
+            ));
+
+            if (!$existing || $existing->user_id != $user_id) {
+                return new WP_Error('unauthorized', 'Permission denied.');
+            }
+
+            $result = $wpdb->update(
+                $table,
+                $data,
+                array('id' => $table_id),
+                array('%d', '%s', '%s', '%s', '%s', '%d', '%s'),
+                array('%d')
+            );
+
+            return $result !== false ? $table_id : new WP_Error('db_error', 'Update failed.');
+        } else {
+            // Insert new
+            $data['created_at'] = current_time('mysql');
+            $result = $wpdb->insert(
+                $table,
+                $data,
+                array('%d', '%s', '%s', '%s', '%s', '%d', '%s', '%s')
+            );
+
+            return $result !== false ? $wpdb->insert_id : new WP_Error('db_error', 'Insert failed.');
+        }
+    }
+
+    /**
+     * Get user's custom encounter tables
+     */
+    public static function get_user_custom_encounters($user_id, $terrain = null) {
+        global $wpdb;
+        $table = self::get_custom_encounters_table();
+
+        $sql = "SELECT id, name, terrain, description, is_active, is_public,
+                JSON_LENGTH(encounters_data) as encounter_count,
+                created_at, updated_at
+                FROM $table WHERE user_id = %d";
+
+        $params = array($user_id);
+
+        if ($terrain) {
+            $sql .= " AND terrain = %s";
+            $params[] = $terrain;
+        }
+
+        $sql .= " ORDER BY terrain ASC, updated_at DESC";
+
+        return $wpdb->get_results($wpdb->prepare($sql, $params));
+    }
+
+    /**
+     * Get a single custom encounter table by ID
+     */
+    public static function get_custom_encounter_table($table_id) {
+        global $wpdb;
+        $table = self::get_custom_encounters_table();
+
+        return $wpdb->get_row($wpdb->prepare(
+            "SELECT * FROM $table WHERE id = %d",
+            $table_id
+        ));
+    }
+
+    /**
+     * Set active encounter table
+     */
+    public static function set_active_custom_encounters($user_id, $table_id, $active) {
+        global $wpdb;
+        $table_name = self::get_custom_encounters_table();
+
+        $encounter_table = $wpdb->get_row($wpdb->prepare(
+            "SELECT * FROM $table_name WHERE id = %d", $table_id
+        ));
+
+        if (!$encounter_table || $encounter_table->user_id != $user_id) {
+            return new WP_Error('unauthorized', 'Permission denied.');
+        }
+
+        if ($active) {
+            // Deactivate other tables for same terrain
+            $wpdb->update(
+                $table_name,
+                array('is_active' => 0),
+                array('user_id' => $user_id, 'terrain' => $encounter_table->terrain),
+                array('%d'),
+                array('%d', '%s')
+            );
+        }
+
+        $result = $wpdb->update(
+            $table_name,
+            array('is_active' => $active ? 1 : 0),
+            array('id' => $table_id),
+            array('%d'),
+            array('%d')
+        );
+
+        return $result !== false;
+    }
+
+    /**
+     * Get active custom encounter table for user and terrain
+     */
+    public static function get_active_custom_encounters($user_id, $terrain) {
+        global $wpdb;
+        $table = self::get_custom_encounters_table();
+
+        return $wpdb->get_row($wpdb->prepare(
+            "SELECT * FROM $table WHERE user_id = %d AND terrain = %s AND is_active = 1 LIMIT 1",
+            $user_id,
+            $terrain
+        ));
+    }
+
+    /**
+     * Delete custom encounter table
+     */
+    public static function delete_custom_encounter_table($table_id, $user_id) {
+        global $wpdb;
+        $table = self::get_custom_encounters_table();
+
+        // Verify ownership
+        $encounter_table = self::get_custom_encounter_table($table_id);
+        if (!$encounter_table || $encounter_table->user_id != $user_id) {
+            return new WP_Error('unauthorized', 'Permission denied.');
+        }
+
+        $result = $wpdb->delete(
+            $table,
+            array('id' => $table_id),
+            array('%d')
+        );
+
+        return $result !== false;
+    }
+
+    /**
+     * Get public custom encounter tables
+     */
+    public static function get_public_custom_encounters($terrain = null, $limit = 50, $offset = 0) {
+        global $wpdb;
+        $table = self::get_custom_encounters_table();
+
+        $sql = "SELECT e.id, e.name, e.terrain, e.description, e.user_id,
+                JSON_LENGTH(e.encounters_data) as encounter_count,
+                e.created_at, e.updated_at, u.display_name as author_name
+                FROM $table e
+                LEFT JOIN {$wpdb->users} u ON e.user_id = u.ID
+                WHERE e.is_public = 1";
+
+        $params = array();
+
+        if ($terrain) {
+            $sql .= " AND e.terrain = %s";
+            $params[] = $terrain;
+        }
+
+        $sql .= " ORDER BY e.updated_at DESC LIMIT %d OFFSET %d";
+        $params[] = $limit;
+        $params[] = $offset;
+
+        if (empty($params)) {
+            return $wpdb->get_results($sql);
+        }
+
+        return $wpdb->get_results($wpdb->prepare($sql, $params));
+    }
+
+    /**
+     * Copy encounter table (for copying public tables)
+     */
+    public static function copy_encounter_table($source_table_id, $user_id, $new_name = null) {
+        global $wpdb;
+
+        $source = self::get_custom_encounter_table($source_table_id);
+
+        if (!$source) {
+            return new WP_Error('not_found', 'Source encounter table not found.');
+        }
+
+        // Can only copy public tables or own tables
+        if ($source->is_public != 1 && $source->user_id != $user_id) {
+            return new WP_Error('unauthorized', 'Cannot copy private encounter table.');
+        }
+
+        $name = $new_name ? $new_name : 'Copy of ' . $source->name;
+
+        return self::save_custom_encounters(
+            $user_id,
+            $name,
+            $source->terrain,
+            $source->encounters_data,
+            $source->description,
+            false, // Don't make copies public by default
+            null // New table
+        );
     }
 }
