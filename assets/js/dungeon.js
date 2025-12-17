@@ -602,8 +602,15 @@ function exploreDungeonRoom(dungeon, roomId) {
             }
         }
     }
-    
+
     renderDungeon(dungeon);
+
+    // Memory optimization: Auto-save dungeon changes to database
+    if (typeof window.updateDungeonInDatabase === 'function' && window.currentDungeon) {
+        window.updateDungeonInDatabase(window.currentDungeon).catch(err => {
+            console.error('Failed to auto-save dungeon:', err);
+        });
+    }
 }
 
 // Show dungeon encounter modal
@@ -733,35 +740,49 @@ function closeRoomNoteModal() {
 // Save room note
 function saveRoomNote() {
     if (currentRoomNoteId === null || !currentDungeonRef) return;
-    
+
     const room = currentDungeonRef.rooms[currentRoomNoteId];
     if (!room) return;
-    
+
     const textarea = document.getElementById('roomNoteTextarea');
     if (textarea) {
         room.note = textarea.value;
     }
-    
+
     renderDungeon(currentDungeonRef);
     closeRoomNoteModal();
+
+    // Memory optimization: Auto-save dungeon changes to database
+    if (typeof window.updateDungeonInDatabase === 'function' && window.currentDungeon) {
+        window.updateDungeonInDatabase(window.currentDungeon).catch(err => {
+            console.error('Failed to auto-save dungeon:', err);
+        });
+    }
 }
 
 // Delete room note
 function deleteRoomNote() {
     if (currentRoomNoteId === null || !currentDungeonRef) return;
-    
+
     const room = currentDungeonRef.rooms[currentRoomNoteId];
     if (!room) return;
-    
+
     // Reset to just the description template
     room.note = '--- Room Description ---\n' + (room.description || '') + '\n\n';
     if (room.encounter) {
         room.note += '--- Encounter ---\n' + room.encounter.text + '\n\n';
     }
     room.note += '--- Your Notes ---\n';
-    
+
     renderDungeon(currentDungeonRef);
     closeRoomNoteModal();
+
+    // Memory optimization: Auto-save dungeon changes to database
+    if (typeof window.updateDungeonInDatabase === 'function' && window.currentDungeon) {
+        window.updateDungeonInDatabase(window.currentDungeon).catch(err => {
+            console.error('Failed to auto-save dungeon:', err);
+        });
+    }
 }
 
 // Initialize dungeon data on load

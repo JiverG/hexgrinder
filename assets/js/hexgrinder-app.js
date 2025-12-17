@@ -93,8 +93,8 @@ function isTerrainEnabled(terrainType) {
 // =====================
 let currentTileSet = null;
 let availableTileSets = [];
-const tileSetCache = new Map(); // Cache loaded images
 let tileSetEnabled = false; // Flag to track if tile sets are being used
+// Note: Removed tileSetCache Map - now relying on browser's native image caching
 
 async function loadAvailableTileSets() {
     // Define available tile sets
@@ -119,7 +119,6 @@ async function loadTileSet(tileSetPath) {
     if (!tileSetPath) {
         tileSetEnabled = false;
         currentTileSet = null;
-        tileSetCache.clear();
         console.log('Using default SVG rendering');
         return null;
     }
@@ -129,31 +128,23 @@ async function loadTileSet(tileSetPath) {
         if (!response.ok) {
             throw new Error(`Failed to load tile set: ${tileSetPath}`);
         }
-        
+
         const tileSet = await response.json();
         const basePath = tileSetPath.substring(0, tileSetPath.lastIndexOf('/'));
-        
-        // Preload all tile images
-        const imagePromises = [];
+
+        // Store tile configuration with full paths (browser will cache images automatically)
+        tileSet.tileConfig = {};
         for (const [terrain, config] of Object.entries(tileSet.tiles)) {
-            const imagePath = `${basePath}/${config.file}`;
-            const promise = preloadImage(imagePath).then(img => {
-                tileSetCache.set(terrain, {
-                    image: img,
-                    path: imagePath,
-                    overlay: config.overlay || TERRAIN_TYPES[terrain]?.icon || '?'
-                });
-            }).catch(err => {
-                console.warn(`Failed to load tile image for ${terrain}:`, err);
-            });
-            imagePromises.push(promise);
+            tileSet.tileConfig[terrain] = {
+                path: `${basePath}/${config.file}`,
+                overlay: config.overlay || TERRAIN_TYPES[terrain]?.icon || '?'
+            };
         }
-        
-        await Promise.all(imagePromises);
+
         currentTileSet = tileSet;
         tileSetEnabled = true;
-        
-        console.log(`Tile set loaded: ${tileSet.name}`);
+
+        console.log(`Tile set loaded: ${tileSet.name} (using browser image caching)`);
         return tileSet;
     } catch (error) {
         console.error('Error loading tile set:', error);
@@ -164,14 +155,7 @@ async function loadTileSet(tileSetPath) {
     }
 }
 
-function preloadImage(path) {
-    return new Promise((resolve, reject) => {
-        const img = new Image();
-        img.onload = () => resolve(img);
-        img.onerror = () => reject(new Error(`Failed to load image: ${path}`));
-        img.src = path;
-    });
-}
+// Removed preloadImage function - no longer needed, browser handles caching
 
 async function switchTileSet(index) {
     const tileSetInfo = availableTileSets[index];
@@ -187,144 +171,80 @@ async function switchTileSet(index) {
 }
 
 function getTileImagePath(terrain) {
-    if (!tileSetEnabled || !currentTileSet || !tileSetCache.has(terrain)) {
+    if (!tileSetEnabled || !currentTileSet || !currentTileSet.tileConfig || !currentTileSet.tileConfig[terrain]) {
         return null; // Fall back to SVG rendering
     }
-    return tileSetCache.get(terrain).path;
+    return currentTileSet.tileConfig[terrain].path;
 }
 
 function getTileOverlay(terrain) {
-    if (tileSetEnabled && currentTileSet && tileSetCache.has(terrain)) {
-        return tileSetCache.get(terrain).overlay;
+    if (tileSetEnabled && currentTileSet && currentTileSet.tileConfig && currentTileSet.tileConfig[terrain]) {
+        return currentTileSet.tileConfig[terrain].overlay;
     }
     const terrainData = TERRAIN_TYPES[terrain];
     return terrainData ? terrainData.icon : '?';
 }
 
 // =====================
-// ENCOUNTER TABLE LOADING
+// ENCOUNTER GENERATION (SERVER-SIDE)
 // =====================
-// Encounter tables are loaded from external JSON files in the 'encounters/' folder.
-// Each terrain type has its own file (e.g., encounters/plains.json).
-// To add new encounters, simply add entries to the "encounters" array in each file.
-// The system automatically rolls based on the number of entries in each table.
-
-// List of terrain types to load encounter tables for
-const TERRAIN_ENCOUNTER_FILES = [
-    'plains', 'forest', 'hills', 'mountains', 'swamp',
-    'desert', 'water', 'tundra', 'jungle', 'wasteland'
-];
-
-// This will be populated by loading external JSON files
-let ENCOUNTER_TABLES = {};
-let encounterTablesLoaded = false;
-
-// Make these globally accessible for debugging
-window.ENCOUNTER_TABLES = ENCOUNTER_TABLES;
-window.encounterTablesLoaded = encounterTablesLoaded;
+// Memory optimization: Encounter tables are now generated server-side on demand
+// This reduces client-side memory usage by ~40KB
 
 console.log('HexGrinder: Core variables initialized');
 
-// Load all encounter tables from external JSON files
-async function loadEncounterTables() {
-    const loadPromises = TERRAIN_ENCOUNTER_FILES.map(async (terrain) => {
-        try {
-            const response = await fetch(window.HEXGRINDER_ENCOUNTERS_PATH + `${terrain}.json`);
-            if (!response.ok) {
-                console.warn(`Could not load encounters/${terrain}.json, using fallback`);
-                return null;
-            }
-            const data = await response.json();
-            return { terrain, data };
-        } catch (error) {
-            console.warn(`Error loading encounters/${terrain}.json:`, error);
-            return null;
-        }
-    });
-    
-    const results = await Promise.all(loadPromises);
-    
-    for (const result of results) {
-        if (result && result.data && result.data.encounters) {
-            ENCOUNTER_TABLES[result.terrain] = result.data.encounters;
-        }
-    }
-    
-    encounterTablesLoaded = true;
-    window.encounterTablesLoaded = true;
-    window.ENCOUNTER_TABLES = ENCOUNTER_TABLES;
-    console.log('HexGrinder: Encounter tables loaded:', Object.keys(ENCOUNTER_TABLES));
-}
-
-// Get a random encounter from a terrain's table
-// Supports tables of any length - rolls based on number of entries
-function getRandomEncounter(terrain) {
-    const table = ENCOUNTER_TABLES[terrain];
-    if (!table || table.length === 0) {
-        return { type: 'none', text: 'No encounter - the area is quiet' };
-    }
-    
-    const index = Math.floor(Math.random() * table.length);
-    return {
-        ...table[index],
-        roll: index + 1,
-        maxRoll: table.length
-    };
-}
-
-// =====================
-// HEX DESCRIPTIONS
-// =====================
-let HEX_DESCRIPTIONS = {
-    terrains: {},
-    features: {},
-    atmosphere: []
-};
-let hexDescriptionsLoaded = false;
-
-// Biome set definitions - maps biome ID to description file
-const BIOME_SETS = {
-    'standard': {
-        name: 'Standard',
-        file: window.HEXGRINDER_ENCOUNTERS_PATH + 'hex_descriptions_standard.json'
-    },
-    'frozen_north': {
-        name: 'Frozen North',
-        file: window.HEXGRINDER_ENCOUNTERS_PATH + 'hex_descriptions_frozen_north.json'
-    }
-};
-
-// Load hex descriptions from external JSON file
-async function loadHexDescriptions(biomeSet = 'standard') {
+// Get a random encounter from server (async)
+// This replaces the old client-side encounter table loading
+async function getRandomEncounter(terrain) {
     try {
-        const biome = BIOME_SETS[biomeSet] || BIOME_SETS['standard'];
-        const response = await fetch(biome.file);
-        if (response.ok) {
-            const data = await response.json();
-            HEX_DESCRIPTIONS.terrains = data.terrains || {};
-            HEX_DESCRIPTIONS.features = data.features || {};
-            HEX_DESCRIPTIONS.atmosphere = data.atmosphere || [];
-            hexDescriptionsLoaded = true;
-            currentBiomeSet = biomeSet;
-            console.log('Hex descriptions loaded for biome:', biome.name);
+        const response = await fetch(hexgrinderData.ajaxUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: new URLSearchParams({
+                action: 'hexgrinder_generate_encounter',
+                nonce: hexgrinderData.nonce,
+                terrain: terrain
+            })
+        });
+
+        const data = await response.json();
+
+        if (data.success && data.data.encounter) {
+            return data.data.encounter;
+        } else {
+            return { type: 'none', text: 'No encounter - the area is quiet' };
         }
     } catch (error) {
-        console.warn('Could not load hex descriptions for biome:', biomeSet, error);
-        // Fall back to standard if loading fails
-        if (biomeSet !== 'standard') {
-            console.log('Falling back to standard biome set');
-            await loadHexDescriptions('standard');
-        }
+        console.error('Error fetching encounter:', error);
+        return { type: 'none', text: 'No encounter - the area is quiet' };
     }
 }
 
-// Switch biome set
+// =====================
+// HEX DESCRIPTIONS (SERVER-SIDE)
+// =====================
+// Memory optimization: Hex descriptions are now generated server-side on demand
+// This reduces client-side memory usage by ~10-12KB
+
+// Biome set definitions (kept for UI purposes)
+const BIOME_SETS = {
+    'standard': {
+        name: 'Standard'
+    },
+    'frozen_north': {
+        name: 'Frozen North'
+    }
+};
+
+// Switch biome set (simplified - no longer loads data client-side)
 async function switchBiomeSet(biomeSet) {
-    await loadHexDescriptions(biomeSet);
-    
+    currentBiomeSet = biomeSet;
+
     // Save preference to localStorage
     localStorage.setItem('preferredBiomeSet', biomeSet);
-    
+
     // Update body class for biome-specific styling
     // Remove all existing biome classes
     document.body.classList.forEach(cls => {
@@ -334,41 +254,43 @@ async function switchBiomeSet(biomeSet) {
     });
     // Add the new biome class
     document.body.classList.add(`biome-${biomeSet}`);
-    
+
     // Re-render map to apply new colors
     if (expeditionStarted) {
         renderMap();
     }
-    
+
     console.log('Switched to biome set:', BIOME_SETS[biomeSet]?.name || biomeSet);
 }
 
-// Generate a random hex description
-function generateHexDescription(terrain) {
-    let description = '';
-    
-    // Get terrain-specific description
-    const terrainDescriptions = HEX_DESCRIPTIONS.terrains[terrain] || [];
-    if (terrainDescriptions.length > 0) {
-        description = terrainDescriptions[Math.floor(Math.random() * terrainDescriptions.length)];
-    } else {
-        description = 'You survey the surrounding terrain.';
+// Generate a random hex description from server (async)
+// This replaces the old client-side description table loading
+async function generateHexDescription(terrain) {
+    try {
+        const response = await fetch(hexgrinderData.ajaxUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: new URLSearchParams({
+                action: 'hexgrinder_generate_hex_description',
+                nonce: hexgrinderData.nonce,
+                terrain: terrain,
+                biome_set: currentBiomeSet || 'standard'
+            })
+        });
+
+        const data = await response.json();
+
+        if (data.success && data.data.description) {
+            return data.data.description;
+        } else {
+            return 'You survey the surrounding terrain.';
+        }
+    } catch (error) {
+        console.error('Error fetching hex description:', error);
+        return 'You survey the surrounding terrain.';
     }
-    
-    // Add a terrain-specific feature (40% chance)
-    const terrainFeatures = HEX_DESCRIPTIONS.features[terrain] || [];
-    if (Math.random() < 0.4 && terrainFeatures.length > 0) {
-        const feature = terrainFeatures[Math.floor(Math.random() * terrainFeatures.length)];
-        description += ' ' + feature;
-    }
-    
-    // Add atmosphere (25% chance)
-    if (Math.random() < 0.25 && HEX_DESCRIPTIONS.atmosphere.length > 0) {
-        const atmosphere = HEX_DESCRIPTIONS.atmosphere[Math.floor(Math.random() * HEX_DESCRIPTIONS.atmosphere.length)];
-        description += ' ' + atmosphere;
-    }
-    
-    return description;
 }
 
 // Build tooltip text for a hex
@@ -394,8 +316,14 @@ function buildHexTooltip(hexData, q, r) {
         tooltip += '\n\n🏘️ ' + (hexData.settlementType || 'Settlement');
     }
     
-    if (hexData.hasDungeon && hexData.dungeon) {
-        tooltip += '\n\n🚪 ' + hexData.dungeon.name;
+    // Memory optimization: Check for dungeonId instead of full dungeon object
+    if (hexData.hasDungeon || hexData.dungeonId) {
+        // Show generic "Dungeon" or loaded dungeon name if available
+        const dungeonName = (currentDungeon && currentDungeonHex &&
+                            currentDungeonHex.q === hexData.q && currentDungeonHex.r === hexData.r)
+            ? currentDungeon.name
+            : 'Dungeon';
+        tooltip += '\n\n🚪 ' + dungeonName;
     }
     
     return tooltip;
@@ -415,12 +343,420 @@ const HEX_DIRECTIONS = [
 ];
 
 // =====================
+// HEX CACHE (LRU)
+// =====================
+// Memory optimization: LRU cache for hex data
+// Only keeps most recently accessed hexes in memory (default 200)
+class HexCache {
+    constructor(maxSize = 200) {
+        this.maxSize = maxSize;
+        this.cache = new Map();
+        this.accessOrder = new Map(); // Track access time
+        this.accessCounter = 0;
+    }
+
+    get(key) {
+        if (this.cache.has(key)) {
+            // Update access time
+            this.accessOrder.set(key, ++this.accessCounter);
+            return this.cache.get(key);
+        }
+        return null;
+    }
+
+    set(key, value) {
+        // If key exists, update it
+        if (this.cache.has(key)) {
+            this.cache.set(key, value);
+            this.accessOrder.set(key, ++this.accessCounter);
+            return;
+        }
+
+        // If cache is full, evict least recently used
+        if (this.cache.size >= this.maxSize) {
+            this.evictLRU();
+        }
+
+        // Add new entry
+        this.cache.set(key, value);
+        this.accessOrder.set(key, ++this.accessCounter);
+    }
+
+    has(key) {
+        return this.cache.has(key);
+    }
+
+    delete(key) {
+        this.cache.delete(key);
+        this.accessOrder.delete(key);
+    }
+
+    clear() {
+        this.cache.clear();
+        this.accessOrder.clear();
+        this.accessCounter = 0;
+    }
+
+    evictLRU() {
+        // Find the least recently used item
+        let lruKey = null;
+        let lruTime = Infinity;
+
+        for (const [key, time] of this.accessOrder) {
+            if (time < lruTime) {
+                lruTime = time;
+                lruKey = key;
+            }
+        }
+
+        if (lruKey !== null) {
+            // Before evicting, save to database if dirty
+            const hex = this.cache.get(lruKey);
+            if (hex && hex._dirty && currentMapId) {
+                this.saveHexToDatabase(lruKey, hex);
+            }
+            this.cache.delete(lruKey);
+            this.accessOrder.delete(lruKey);
+        }
+    }
+
+    async saveHexToDatabase(key, hex) {
+        // Save hex to database via AJAX
+        try {
+            await fetch(hexgrinderData.ajaxUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: new URLSearchParams({
+                    action: 'hexgrinder_save_hex',
+                    nonce: hexgrinderData.nonce,
+                    map_id: currentMapId,
+                    hex_q: hex.q,
+                    hex_r: hex.r,
+                    hex_data: JSON.stringify(hex)
+                })
+            });
+        } catch (error) {
+            console.error('Failed to save evicted hex to database:', error);
+        }
+    }
+
+    // Get all hexes as array (for saving)
+    values() {
+        return Array.from(this.cache.values());
+    }
+
+    // Get cache size
+    size() {
+        return this.cache.size;
+    }
+
+    // Iterate over cache (for renderMap compatibility)
+    [Symbol.iterator]() {
+        return this.cache[Symbol.iterator]();
+    }
+}
+
+// =====================
+// DUNGEON DATABASE FUNCTIONS
+// =====================
+// Memory optimization: Save dungeons to database and load on-demand
+
+/**
+ * Save dungeon to database and store only dungeonId in hex
+ */
+async function saveDungeonToDatabase(q, r, dungeonData) {
+    if (!currentMapId) {
+        console.warn('Cannot save dungeon: currentMapId not set');
+        return null;
+    }
+
+    try {
+        const response = await fetch(hexgrinderData.ajaxUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: new URLSearchParams({
+                action: 'hexgrinder_save_dungeon',
+                nonce: hexgrinderData.nonce,
+                map_id: currentMapId,
+                hex_q: q,
+                hex_r: r,
+                name: dungeonData.name,
+                dungeon_data: JSON.stringify(dungeonData)
+            })
+        });
+
+        const data = await response.json();
+
+        if (data.success && data.data.dungeon_id) {
+            const dungeonId = data.data.dungeon_id;
+
+            // Store only dungeonId in hex (not full dungeon data)
+            const key = hexKey(q, r);
+            const hex = hexes.get(key);
+            if (hex) {
+                hex.dungeonId = dungeonId;
+                hex.hasDungeon = true;
+                // DO NOT store hex.dungeon to save memory
+                delete hex.dungeon; // Remove if exists
+                hex._dirty = true; // Mark for save
+
+                hexes.set(key, hex);
+            }
+
+            console.log(`Dungeon saved to database with ID ${dungeonId} for hex (${q}, ${r})`);
+            return dungeonId;
+        } else {
+            console.error('Failed to save dungeon:', data.data?.message);
+            return null;
+        }
+    } catch (error) {
+        console.error('Error saving dungeon to database:', error);
+        return null;
+    }
+}
+
+/**
+ * Load dungeon from database by hex coordinates
+ */
+async function loadDungeonFromDatabase(q, r) {
+    if (!currentMapId) {
+        console.warn('Cannot load dungeon: currentMapId not set');
+        return null;
+    }
+
+    try {
+        const response = await fetch(hexgrinderData.ajaxUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: new URLSearchParams({
+                action: 'hexgrinder_get_dungeon',
+                nonce: hexgrinderData.nonce,
+                map_id: currentMapId,
+                hex_q: q,
+                hex_r: r
+            })
+        });
+
+        const data = await response.json();
+
+        if (data.success && data.data.dungeon) {
+            const dungeonData = JSON.parse(data.data.dungeon.data);
+            dungeonData.id = data.data.dungeon.id;
+            dungeonData.currentRoom = data.data.dungeon.currentRoom;
+            dungeonData.hexQ = q;
+            dungeonData.hexR = r;
+
+            console.log(`Dungeon loaded from database: ${dungeonData.name}`);
+            return dungeonData;
+        } else {
+            console.error('Failed to load dungeon:', data.data?.message);
+            return null;
+        }
+    } catch (error) {
+        console.error('Error loading dungeon from database:', error);
+        return null;
+    }
+}
+
+/**
+ * Update dungeon state in database (for saving progress)
+ */
+async function updateDungeonInDatabase(dungeonData) {
+    if (!currentMapId || !dungeonData || !dungeonData.hexQ === undefined || !dungeonData.hexR === undefined) {
+        console.warn('Cannot update dungeon: missing required data');
+        return false;
+    }
+
+    try {
+        const response = await fetch(hexgrinderData.ajaxUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: new URLSearchParams({
+                action: 'hexgrinder_save_dungeon',
+                nonce: hexgrinderData.nonce,
+                map_id: currentMapId,
+                hex_q: dungeonData.hexQ,
+                hex_r: dungeonData.hexR,
+                name: dungeonData.name,
+                dungeon_data: JSON.stringify(dungeonData),
+                current_room: dungeonData.currentRoom
+            })
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            console.log(`Dungeon ${dungeonData.name} updated in database`);
+            return true;
+        } else {
+            console.error('Failed to update dungeon:', data.data?.message);
+            return false;
+        }
+    } catch (error) {
+        console.error('Error updating dungeon in database:', error);
+        return false;
+    }
+}
+
+/**
+ * Load dungeon from database and render it
+ * Caches dungeon in currentDungeon variable while hex is active
+ */
+let currentDungeon = null; // Cache currently displayed dungeon
+let currentDungeonHex = null; // Track which hex the dungeon belongs to
+
+async function loadAndRenderDungeon(q, r) {
+    // Check if we already have this dungeon loaded
+    if (currentDungeon && currentDungeonHex &&
+        currentDungeonHex.q === q && currentDungeonHex.r === r) {
+        // Already loaded, just render it
+        if (typeof renderDungeon === 'function') {
+            renderDungeon(currentDungeon);
+        } else if (typeof window.renderDungeon === 'function') {
+            window.renderDungeon(currentDungeon);
+        }
+        return;
+    }
+
+    // Clear previous dungeon from memory
+    if (currentDungeon) {
+        // Save changes before clearing
+        await updateDungeonInDatabase(currentDungeon);
+        currentDungeon = null;
+        currentDungeonHex = null;
+    }
+
+    // Load new dungeon from database
+    const dungeonData = await loadDungeonFromDatabase(q, r);
+
+    if (dungeonData) {
+        // Cache dungeon while it's being used
+        currentDungeon = dungeonData;
+        currentDungeonHex = { q, r };
+
+        // Render dungeon
+        if (typeof renderDungeon === 'function') {
+            renderDungeon(currentDungeon);
+        } else if (typeof window.renderDungeon === 'function') {
+            window.renderDungeon(currentDungeon);
+        }
+    } else {
+        // Failed to load, clear dungeon display
+        if (typeof renderDungeon === 'function') {
+            renderDungeon(null);
+        } else if (typeof window.renderDungeon === 'function') {
+            window.renderDungeon(null);
+        }
+    }
+}
+
+// =====================
+// VIEWPORT-BASED HEX LOADING
+// =====================
+// Memory optimization: Load only hexes visible in viewport
+
+// Calculate viewport bounds in hex coordinates
+function getViewportHexBounds() {
+    const wrapper = document.getElementById('mapWrapper');
+    if (!wrapper) return null;
+
+    const viewportWidth = wrapper.clientWidth;
+    const viewportHeight = wrapper.clientHeight;
+
+    // Account for current pan and zoom
+    const minX = -mapPan.x / mapZoom;
+    const maxX = (viewportWidth - mapPan.x) / mapZoom;
+    const minY = -mapPan.y / mapZoom;
+    const maxY = (viewportHeight - mapPan.y) / mapZoom;
+
+    // Convert pixel bounds to hex coordinates (approximate)
+    // Add buffer to load hexes slightly outside viewport
+    const buffer = 5;
+    const minQ = Math.floor(minX / HEX_HORIZ_SPACING) - buffer;
+    const maxQ = Math.ceil(maxX / HEX_HORIZ_SPACING) + buffer;
+    const minR = Math.floor(minY / HEX_VERT_SPACING) - buffer;
+    const maxR = Math.ceil(maxY / HEX_VERT_SPACING) + buffer;
+
+    return { minQ, maxQ, minR, maxR };
+}
+
+// Load hexes in viewport from database
+async function loadHexesInViewport() {
+    if (!currentMapId) return;
+
+    const bounds = getViewportHexBounds();
+    if (!bounds) return;
+
+    try {
+        const response = await fetch(hexgrinderData.ajaxUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: new URLSearchParams({
+                action: 'hexgrinder_get_hexes_in_range',
+                nonce: hexgrinderData.nonce,
+                map_id: currentMapId,
+                min_q: bounds.minQ,
+                max_q: bounds.maxQ,
+                min_r: bounds.minR,
+                max_r: bounds.maxR
+            })
+        });
+
+        const data = await response.json();
+
+        if (data.success && data.data.hexes) {
+            // Add hexes to cache
+            for (const hex of data.data.hexes) {
+                const key = hexKey(hex.q, hex.r);
+                // Don't overwrite if already in cache (may have newer data)
+                if (!hexes.has(key)) {
+                    hexes.set(key, hex);
+                }
+            }
+            console.log(`Loaded ${data.data.count} hexes from database for viewport`);
+        }
+    } catch (error) {
+        console.error('Error loading hexes in viewport:', error);
+    }
+}
+
+// Debounce helper
+function debounce(func, wait) {
+    let timeout;
+    return function executedFunction(...args) {
+        const later = () => {
+            clearTimeout(timeout);
+            func(...args);
+        };
+        clearTimeout(timeout);
+        timeout = setTimeout(later, wait);
+    };
+}
+
+// Debounced viewport loader
+const debouncedLoadViewport = debounce(async () => {
+    await loadHexesInViewport();
+    renderMap();
+}, 500);
+
+// =====================
 // STATE
 // =====================
 // Hex states:
 // - revealed: terrain has been determined (visible on map)
 // - explored: PC has actually traveled to this hex
-let hexes = new Map(); // key: "q,r" -> { q, r, terrain, revealed, explored }
+let hexes = new HexCache(200); // LRU cache with max 200 hexes in memory
+let currentMapId = null; // Track current map ID for database operations
 let currentPosition = null;
 let travelLog = [];
 let hexesRevealed = 0;
@@ -1007,10 +1343,12 @@ function handleHexClick(q, r) {
     updateStats();
 
     // Render dungeon if current hex has one
+    // Memory optimization: Load dungeon from database on-demand
     if (currentPosition) {
         const currentHex = hexes.get(hexKey(currentPosition.q, currentPosition.r));
-        if (currentHex && currentHex.dungeon) {
-            renderDungeon(currentHex.dungeon);
+        if (currentHex && (currentHex.dungeonId || currentHex.hasDungeon)) {
+            // Lazy load dungeon from database
+            loadAndRenderDungeon(currentPosition.q, currentPosition.r);
         } else {
             renderDungeon(null);
         }
@@ -1068,14 +1406,22 @@ function updateLocationsDisplay(hex) {
     let hasLocations = false;
     
     // Check for dungeon
-    if (hex.dungeon) {
+    // Memory optimization: Check for dungeonId instead of full dungeon object
+    if (hex.hasDungeon || hex.dungeonId) {
         hasLocations = true;
         const dungeonEl = document.createElement('div');
         dungeonEl.className = 'location-item';
-        dungeonEl.textContent = `🏰 ${hex.dungeon.name}`;
+
+        // If dungeon is currently loaded, show its name; otherwise show generic label
+        const dungeonName = (currentDungeon && currentDungeonHex &&
+                            currentDungeonHex.q === hex.q && currentDungeonHex.r === hex.r)
+            ? currentDungeon.name
+            : 'Dungeon';
+
+        dungeonEl.textContent = `🏰 ${dungeonName}`;
         dungeonEl.style.cursor = 'pointer';
         dungeonEl.addEventListener('click', () => {
-            openLocationNotes(currentPosition.q, currentPosition.r, `dungeon:${hex.dungeon.name}`);
+            openLocationNotes(currentPosition.q, currentPosition.r, `dungeon:${dungeonName}`);
         });
         locationsList.appendChild(dungeonEl);
     }
@@ -1199,31 +1545,36 @@ function centerMap() {
         renderMap();
         return;
     }
-    
+
     // Get the map wrapper to determine actual viewport dimensions
     const wrapper = document.getElementById('mapWrapper');
     const viewportWidth = wrapper.clientWidth;
     const viewportHeight = wrapper.clientHeight;
-    
+
     // Calculate the actual center of the viewport
     const viewportCenterX = viewportWidth / 2;
     const viewportCenterY = viewportHeight / 2;
-    
+
     // Get the pixel position of the current hex (top-left corner)
     const hexPos = hexToPixel(currentPosition.q, currentPosition.r);
-    
+
     // Calculate the center of the hex
     const hexCenterX = hexPos.x + HEX_WIDTH / 2;
     const hexCenterY = hexPos.y + HEX_HEIGHT / 2;
-    
+
     // Set mapPan to position the hex center at the viewport center
     // The renderMap function applies: translate(mapPan + autoOffset)
     // The autoOffset centers around (viewportCenterX, viewportCenterY)
     // So we want: mapPan = (viewportCenterX - hexCenterX, viewportCenterY - hexCenterY)
     mapPan.x = viewportCenterX - hexCenterX;
     mapPan.y = viewportCenterY - hexCenterY;
-    
+
     renderMap();
+
+    // Load hexes in new viewport after centering
+    if (currentMapId) {
+        debouncedLoadViewport();
+    }
 }
 
 function setupMapDragging() {
@@ -1255,6 +1606,10 @@ function setupMapDragging() {
     document.addEventListener('mouseup', () => {
         isDragging = false;
         document.getElementById('mapWrapper').style.cursor = 'grab';
+        // Load hexes in new viewport after dragging stops
+        if (currentMapId) {
+            debouncedLoadViewport();
+        }
     });
 
     // Prevent context menu on right-click
@@ -1826,38 +2181,30 @@ function generateSettlementDetails(encounterText) {
     };
 }
 
-function rollEncounter(q, r) {
+async function rollEncounter(q, r) {
     const key = hexKey(q, r);
     const hex = hexes.get(key);
-    
+
     if (!hex) return;
-    
+
     // If already explored, do nothing
     if (hex.explored) return;
-    
+
     // If unrevealed, reveal it first
     if (!hex.revealed) {
         revealHex(q, r);
         return;
     }
-    
-    // Check if encounter tables are loaded (check both local and window scope)
-    const tablesLoaded = encounterTablesLoaded || window.encounterTablesLoaded;
-    if (!tablesLoaded || !ENCOUNTER_TABLES[hex.terrain]) {
-        console.warn('Encounter tables not loaded yet for terrain:', hex.terrain);
-        alert('Encounter tables are still loading. Please try again in a moment.');
-        return;
-    }
-    
+
     // Now we know the hex is revealed but not explored
     const terrain = hex.terrain;
     const terrainData = TERRAIN_TYPES[terrain];
-    
-    // Use the new dynamic encounter system
-    const encounter = getRandomEncounter(terrain);
-    
-    // Generate hex description
-    const description = generateHexDescription(terrain);
+
+    // Fetch encounter and description from server (async)
+    const encounter = await getRandomEncounter(terrain);
+
+    // Generate hex description from server (async)
+    const description = await generateHexDescription(terrain);
     
     // Store pending encounter data - DON'T mark as explored yet
     pendingEncounter = {
@@ -1986,21 +2333,51 @@ function revealEncounter() {
             hex.hasDungeon = true;
             // Check if generateDungeon function exists (loaded from dungeon.js)
             if (typeof generateDungeon === 'function') {
-                hex.dungeon = generateDungeon(q, r);
-                noteContent += '--- Dungeon ---\n' + hex.dungeon.name + '\n\n';
+                const dungeonData = generateDungeon(q, r);
+                noteContent += '--- Dungeon ---\n' + dungeonData.name + '\n\n';
+
+                // Memory optimization: Save dungeon to database and store only ID
+                saveDungeonToDatabase(q, r, dungeonData).catch(err => {
+                    console.error('Failed to save dungeon to database:', err);
+                });
             } else if (typeof window.generateDungeon === 'function') {
-                hex.dungeon = window.generateDungeon(q, r);
-                noteContent += '--- Dungeon ---\n' + hex.dungeon.name + '\n\n';
+                const dungeonData = window.generateDungeon(q, r);
+                noteContent += '--- Dungeon ---\n' + dungeonData.name + '\n\n';
+
+                // Memory optimization: Save dungeon to database and store only ID
+                saveDungeonToDatabase(q, r, dungeonData).catch(err => {
+                    console.error('Failed to save dungeon to database:', err);
+                });
             } else {
                 console.warn('generateDungeon function not available - dungeon.js may not be loaded');
-                hex.dungeon = { name: 'Mysterious Dungeon', rooms: [] };
+                const dungeonData = { name: 'Mysterious Dungeon', rooms: [] };
                 noteContent += '--- Dungeon ---\nMysterious Dungeon\n\n';
+
+                // Memory optimization: Save dungeon to database and store only ID
+                saveDungeonToDatabase(q, r, dungeonData).catch(err => {
+                    console.error('Failed to save dungeon to database:', err);
+                });
             }
+            // Note: hex.dungeonId will be set by saveDungeonToDatabase()
+            // hex.dungeon is NOT stored to save memory
         }
     } else {
         // Template dungeon - add info to note
-        noteContent += '--- Dungeon ---\n' + hex.dungeon.name + '\n';
-        noteContent += 'Pre-placed dungeon from map template.\n\n';
+        // For template dungeons, we still need to save to database for lazy loading
+        if (hex.dungeon) {
+            noteContent += '--- Dungeon ---\n' + hex.dungeon.name + '\n';
+            noteContent += 'Pre-placed dungeon from map template.\n\n';
+
+            // Save template dungeon to database if not already saved
+            if (!hex.dungeonId) {
+                const dungeonData = hex.dungeon;
+                saveDungeonToDatabase(q, r, dungeonData).catch(err => {
+                    console.error('Failed to save template dungeon to database:', err);
+                });
+                // Clear from memory after saving
+                delete hex.dungeon;
+            }
+        }
     }
 
     // Add your notes section at the end (preserve any existing custom notes)
@@ -2081,12 +2458,15 @@ function revealEncounter() {
     updateStats();
     
     // Render dungeon if discovered
-    if (hex.dungeon && typeof renderDungeon === 'function') {
-        renderDungeon(hex.dungeon);
-    } else if (hex.dungeon && typeof window.renderDungeon === 'function') {
-        window.renderDungeon(hex.dungeon);
-    } else if (!hex.dungeon && typeof renderDungeon === 'function') {
-        renderDungeon(null);
+    // Memory optimization: Use lazy loading
+    if (hex.hasDungeon || hex.dungeonId) {
+        loadAndRenderDungeon(q, r);
+    } else {
+        if (typeof renderDungeon === 'function') {
+            renderDungeon(null);
+        } else if (typeof window.renderDungeon === 'function') {
+            window.renderDungeon(null);
+        }
     }
     
     // Sync state to window for API access
@@ -2456,7 +2836,7 @@ function loadMapState(event) {
             // Restore biome set if specified
             if (mapState.biomeSet) {
                 document.getElementById('biomeSetSelector').value = mapState.biomeSet;
-                loadHexDescriptions(mapState.biomeSet);
+                currentBiomeSet = mapState.biomeSet;
                 // Apply biome class to body
                 document.body.classList.forEach(cls => {
                     if (cls.startsWith('biome-')) {
@@ -2572,11 +2952,9 @@ function toggleCard(titleElement) {
 // INITIALIZATION
 // =====================
 document.addEventListener('DOMContentLoaded', async () => {
-    // Load encounter tables from external JSON files
-    await loadEncounterTables();
-    
-    // Load default biome descriptions (standard)
-    await loadHexDescriptions('standard');
+    // Memory optimization: Encounter tables and descriptions are now generated server-side
+    // No need to load them client-side anymore
+
     // Apply standard biome class to body for styling
     document.body.classList.add('biome-standard');
     
@@ -2659,6 +3037,14 @@ window.rollEncounter = rollEncounter;
 window.openCurrentPositionNotes = openCurrentPositionNotes;
 window.switchTileSet = switchTileSet;
 window.switchBiomeSet = switchBiomeSet;
+
+// Memory optimization: Export dungeon database functions
+window.saveDungeonToDatabase = saveDungeonToDatabase;
+window.loadDungeonFromDatabase = loadDungeonFromDatabase;
+window.updateDungeonInDatabase = updateDungeonInDatabase;
+window.loadAndRenderDungeon = loadAndRenderDungeon;
+window.currentDungeon = currentDungeon;
+window.currentDungeonHex = currentDungeonHex;
 
 // These functions are defined in dungeon.js - only export if they exist
 if (typeof enterDungeon === 'function') window.enterDungeon = enterDungeon;

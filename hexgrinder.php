@@ -137,12 +137,78 @@ class HexGrinder {
             settings_json longtext,
             PRIMARY KEY (user_id)
         ) $charset_collate;";
-        
+
+        // Travel log table - stores exploration history per map
+        $table_travel_log = $wpdb->prefix . 'hexgrinder_travel_log';
+        $sql_travel_log = "CREATE TABLE $table_travel_log (
+            id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+            map_id bigint(20) unsigned NOT NULL,
+            hex_q int(11) NOT NULL,
+            hex_r int(11) NOT NULL,
+            event_type varchar(50) DEFAULT 'exploration',
+            event_data text,
+            created_at datetime DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (id),
+            KEY map_id (map_id),
+            KEY created_at (created_at),
+            KEY hex_coords (map_id, hex_q, hex_r)
+        ) $charset_collate;";
+
+        // Hexes table - stores individual hex data for lazy loading
+        // This is the primary memory optimization - only visible hexes loaded client-side
+        $table_hexes = $wpdb->prefix . 'hexgrinder_hexes';
+        $sql_hexes = "CREATE TABLE $table_hexes (
+            id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+            map_id bigint(20) unsigned NOT NULL,
+            hex_q int(11) NOT NULL,
+            hex_r int(11) NOT NULL,
+            terrain varchar(20),
+            revealed tinyint(1) DEFAULT 0,
+            explored tinyint(1) DEFAULT 0,
+            description text,
+            note text,
+            has_settlement tinyint(1) DEFAULT 0,
+            settlement_type varchar(100),
+            settlement_icon varchar(10),
+            settlement_data text,
+            dungeon_id bigint(20) unsigned,
+            from_template tinyint(1) DEFAULT 0,
+            created_at datetime DEFAULT CURRENT_TIMESTAMP,
+            updated_at datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            PRIMARY KEY (id),
+            UNIQUE KEY unique_hex (map_id, hex_q, hex_r),
+            KEY map_id (map_id),
+            KEY hex_coords (hex_q, hex_r),
+            KEY terrain (terrain),
+            KEY explored (explored)
+        ) $charset_collate;";
+
+        // Dungeons table - stores dungeon data separately from hexes
+        $table_dungeons = $wpdb->prefix . 'hexgrinder_dungeons';
+        $sql_dungeons = "CREATE TABLE $table_dungeons (
+            id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+            map_id bigint(20) unsigned NOT NULL,
+            hex_q int(11) NOT NULL,
+            hex_r int(11) NOT NULL,
+            name varchar(255),
+            dungeon_data longtext,
+            current_room int(11) DEFAULT 0,
+            created_at datetime DEFAULT CURRENT_TIMESTAMP,
+            updated_at datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            PRIMARY KEY (id),
+            UNIQUE KEY unique_dungeon (map_id, hex_q, hex_r),
+            KEY map_id (map_id),
+            KEY hex_location (hex_q, hex_r)
+        ) $charset_collate;";
+
         require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
         dbDelta($sql_maps);
         dbDelta($sql_notes);
         dbDelta($sql_shares);
         dbDelta($sql_settings);
+        dbDelta($sql_travel_log);
+        dbDelta($sql_hexes);
+        dbDelta($sql_dungeons);
         
         update_option('hexgrinder_db_version', HEXGRINDER_DB_VERSION);
     }
@@ -272,9 +338,20 @@ class HexGrinder {
         add_action('wp_ajax_hexgrinder_auto_save', array('HexGrinder_API', 'auto_save'));
         add_action('wp_ajax_hexgrinder_save_template', array('HexGrinder_API', 'save_template'));
         add_action('wp_ajax_hexgrinder_use_template', array('HexGrinder_API', 'use_template'));
-        
+        add_action('wp_ajax_hexgrinder_generate_encounter', array('HexGrinder_API', 'generate_encounter'));
+        add_action('wp_ajax_hexgrinder_generate_hex_description', array('HexGrinder_API', 'generate_hex_description'));
+        add_action('wp_ajax_hexgrinder_add_travel_log_entry', array('HexGrinder_API', 'add_travel_log_entry'));
+        add_action('wp_ajax_hexgrinder_get_travel_log', array('HexGrinder_API', 'get_travel_log'));
+        add_action('wp_ajax_hexgrinder_save_hex', array('HexGrinder_API', 'save_hex'));
+        add_action('wp_ajax_hexgrinder_save_hexes_bulk', array('HexGrinder_API', 'save_hexes_bulk'));
+        add_action('wp_ajax_hexgrinder_get_hexes_in_range', array('HexGrinder_API', 'get_hexes_in_range'));
+        add_action('wp_ajax_hexgrinder_save_dungeon', array('HexGrinder_API', 'save_dungeon'));
+        add_action('wp_ajax_hexgrinder_get_dungeon', array('HexGrinder_API', 'get_dungeon'));
+
         // Non-logged in users - limited access
         add_action('wp_ajax_nopriv_hexgrinder_get_public_maps', array('HexGrinder_API', 'get_public_maps'));
+        add_action('wp_ajax_nopriv_hexgrinder_generate_encounter', array('HexGrinder_API', 'generate_encounter'));
+        add_action('wp_ajax_nopriv_hexgrinder_generate_hex_description', array('HexGrinder_API', 'generate_hex_description'));
         
         // Initialize shortcodes
         HexGrinder_Shortcodes::init();

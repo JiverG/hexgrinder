@@ -213,6 +213,8 @@
 
         /**
          * Get current map state as JSON string
+         * Memory optimization: Hexes NO LONGER stored in map_data JSON
+         * They are stored separately in wp_hexgrinder_hexes table
          */
         getMapState: function() {
             // Check if the main app's saveMapState function exists
@@ -221,13 +223,12 @@
             }
 
             try {
-                // Convert Map to array for JSON serialization
-                const hexesArray = Array.from(window.hexes.entries()).map(([key, hex]) => [key, hex]);
-
+                // Memory optimization: DO NOT include hexes in map_data
+                // Hexes are stored separately in database table
                 const mapState = {
-                    version: '2.0-wp',
+                    version: '3.0-optimized', // Updated version for new storage format
                     timestamp: new Date().toISOString(),
-                    hexes: hexesArray,
+                    // hexes: REMOVED - now in wp_hexgrinder_hexes table
                     currentPosition: window.currentPosition,
                     travelLog: window.travelLog || [],
                     hexesRevealed: window.hexesRevealed || 0,
@@ -336,19 +337,20 @@
 
         /**
          * Perform the actual save
+         * Memory optimization: Now saves hexes separately to database
          */
-        doSave: function(mapId, mapName, isPublic) {
+        doSave: async function(mapId, mapName, isPublic) {
             console.log('HexGrinder API: doSave called', { mapId, mapName, isPublic });
-            
+
             const mapData = this.getMapState();
-            
+
             if (!mapData) {
                 console.error('HexGrinder API: Could not get map data');
                 alert('Error: Could not get map data. Make sure you have started an expedition.');
                 return;
             }
-            
-            console.log('HexGrinder API: Map data retrieved, length:', mapData.length);
+
+            console.log('HexGrinder API: Map metadata retrieved (hexes stored separately)');
 
             // Get name from input if not provided
             if (!mapName) {
@@ -365,58 +367,76 @@
                 saveBtn.textContent = '💾 Saving...';
             }
 
-            console.log('HexGrinder API: Sending save request', { 
-                action: 'hexgrinder_save_map',
-                map_id: mapId || '',
-                map_name: mapName,
-                is_public: isPublic ? 1 : 0
-            });
+            try {
+                // Step 1: Save map metadata (without hexes)
+                console.log('HexGrinder API: Step 1 - Saving map metadata');
+                const metaResponse = await jQuery.post(hexgrinderData.ajaxUrl, {
+                    action: 'hexgrinder_save_map',
+                    nonce: hexgrinderData.nonce,
+                    map_id: mapId || '',
+                    map_name: mapName,
+                    map_data: mapData,
+                    is_public: isPublic ? 1 : 0
+                });
 
-            jQuery.post(hexgrinderData.ajaxUrl, {
-                action: 'hexgrinder_save_map',
-                nonce: hexgrinderData.nonce,
-                map_id: mapId || '',
-                map_name: mapName,
-                map_data: mapData,
-                is_public: isPublic ? 1 : 0
-            })
-            .done((response) => {
-                if (response.success) {
-                    this.currentMapId = response.data.map_id;
-                    this.hasUnsavedChanges = false;
-                    
-                    // Update URL with map ID if new map
-                    if (!mapId) {
-                        const newUrl = new URL(window.location);
-                        newUrl.searchParams.set('map_id', this.currentMapId);
-                        window.history.replaceState({}, '', newUrl);
-                    }
-
-                    // Update map name display
-                    const nameEl = document.getElementById('currentMapName');
-                    if (nameEl) {
-                        nameEl.textContent = mapName;
-                    }
-
-                    // Set up auto-save for newly saved map
-                    this.setupAutoSave();
-
-                    alert(hexgrinderData.strings.saveSuccess);
-                    this.closeSaveModal();
-                } else {
-                    alert(response.data.message || hexgrinderData.strings.saveError);
+                if (!metaResponse.success) {
+                    throw new Error(metaResponse.data.message || 'Failed to save map metadata');
                 }
-            })
-            .fail((error) => {
+
+                const savedMapId = metaResponse.data.map_id;
+                this.currentMapId = savedMapId;
+                window.currentMapId = savedMapId; // Set global for viewport loading
+
+                console.log('HexGrinder API: Map metadata saved, ID:', savedMapId);
+
+                // Step 2: Save all hexes to database (bulk operation)
+                console.log('HexGrinder API: Step 2 - Saving hexes to database');
+                const hexesArray = window.hexes.values(); // Get from HexCache
+
+                const hexSaveResponse = await jQuery.post(hexgrinderData.ajaxUrl, {
+                    action: 'hexgrinder_save_hexes_bulk',
+                    nonce: hexgrinderData.nonce,
+                    map_id: savedMapId,
+                    hexes: JSON.stringify(hexesArray)
+                });
+
+                if (!hexSaveResponse.success) {
+                    console.warn('Hexes save had issues, but map metadata saved');
+                }
+
+                console.log(`HexGrinder API: Saved ${hexSaveResponse.data?.total || 0} hexes to database`);
+
+                // Success!
+                this.hasUnsavedChanges = false;
+
+                // Update URL with map ID if new map
+                if (!mapId) {
+                    const newUrl = new URL(window.location);
+                    newUrl.searchParams.set('map_id', this.currentMapId);
+                    window.history.replaceState({}, '', newUrl);
+                }
+
+                // Update map name display
+                const nameEl = document.getElementById('currentMapName');
+                if (nameEl) {
+                    nameEl.textContent = mapName;
+                }
+
+                // Set up auto-save for newly saved map
+                this.setupAutoSave();
+
+                alert(hexgrinderData.strings.saveSuccess || 'Map saved successfully!');
+                this.closeSaveModal();
+
+            } catch (error) {
                 console.error('Save failed:', error);
-                alert(hexgrinderData.strings.saveError);
-            })
-            .always(() => {
+                alert(hexgrinderData.strings.saveError || 'Error saving map. Please try again.');
+            } finally {
                 if (saveBtn) {
                     saveBtn.disabled = false;
                     saveBtn.textContent = '💾 Save';
                 }
-            });
+            }
         },
 
         /**
@@ -484,21 +504,42 @@
 
         /**
          * Apply map state to the application
+         * Memory optimization: Now supports version 3.0-optimized format
+         * where hexes are stored in database instead of map_data JSON
          */
-        applyMapState: function(mapState) {
-            if (!mapState || !mapState.hexes) {
+        applyMapState: async function(mapState) {
+            if (!mapState) {
                 console.error('Invalid map state');
                 return;
             }
 
             try {
-                // Restore hexes from array back to Map
-                window.hexes.clear();
-                for (const [key, hex] of mapState.hexes) {
-                    window.hexes.set(key, hex);
+                // Check if this is new optimized format (version 3.0+) or old format
+                const isOptimizedFormat = mapState.version && mapState.version.startsWith('3.0');
+
+                if (isOptimizedFormat) {
+                    console.log('Loading map in optimized format (hexes in database)');
+
+                    // Clear hex cache - hexes will be loaded from database
+                    window.hexes.clear();
+
+                    // Set currentMapId for viewport loading system
+                    window.currentMapId = this.currentMapId;
+
+                } else {
+                    console.log('Loading map in legacy format (hexes in JSON)');
+
+                    // Legacy format: Restore hexes from array back to Map
+                    if (mapState.hexes) {
+                        window.hexes.clear();
+                        for (const [key, hex] of mapState.hexes) {
+                            window.hexes.set(key, hex);
+                        }
+                        console.log(`Restored ${mapState.hexes.length} hexes from legacy format`);
+                    }
                 }
 
-                // Restore all state
+                // Restore all state (same for both formats)
                 window.currentPosition = mapState.currentPosition;
                 window.travelLog = mapState.travelLog || [];
                 window.hexesRevealed = mapState.hexesRevealed || 0;
@@ -537,7 +578,7 @@
                         biomeSelector.value = mapState.biomeSet;
                     }
                     loadHexDescriptions(mapState.biomeSet);
-                    
+
                     // Apply biome class to body
                     document.body.classList.forEach(cls => {
                         if (cls.startsWith('biome-')) {
@@ -572,6 +613,17 @@
                 // Sync window state back to local variables in hexgrinder-app.js
                 if (typeof window.syncStateFromWindow === 'function') {
                     window.syncStateFromWindow();
+                }
+
+                // For optimized format, load hexes from database for current viewport
+                if (isOptimizedFormat) {
+                    console.log('Loading hexes from database for viewport');
+                    if (typeof window.loadHexesInViewport === 'function') {
+                        await window.loadHexesInViewport();
+                        console.log('Viewport hexes loaded from database');
+                    } else {
+                        console.warn('loadHexesInViewport function not found - hexes not loaded');
+                    }
                 }
 
                 // Re-render everything

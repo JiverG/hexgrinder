@@ -547,4 +547,534 @@ class HexGrinder_API {
             )
         ));
     }
+
+    /**
+     * Generate random encounter for a terrain (server-side)
+     * Memory optimization: Encounter tables no longer loaded client-side
+     */
+    public static function generate_encounter() {
+        if (!self::verify_request(false)) { // No login required
+            return;
+        }
+
+        $terrain = isset($_POST['terrain']) ? sanitize_text_field($_POST['terrain']) : '';
+
+        if (empty($terrain)) {
+            wp_send_json_error(array('message' => 'Terrain type is required.'), 400);
+            return;
+        }
+
+        // Load encounter table from JSON file
+        $encounter_file = HEXGRINDER_PLUGIN_DIR . 'encounters/' . $terrain . '.json';
+
+        if (!file_exists($encounter_file)) {
+            wp_send_json_success(array(
+                'encounter' => array(
+                    'type' => 'none',
+                    'text' => 'No encounter - the area is quiet'
+                )
+            ));
+            return;
+        }
+
+        $json_content = file_get_contents($encounter_file);
+        $data = json_decode($json_content, true);
+
+        if (!$data || !isset($data['encounters']) || empty($data['encounters'])) {
+            wp_send_json_success(array(
+                'encounter' => array(
+                    'type' => 'none',
+                    'text' => 'No encounter - the area is quiet'
+                )
+            ));
+            return;
+        }
+
+        $encounters = $data['encounters'];
+        $index = rand(0, count($encounters) - 1);
+        $encounter = $encounters[$index];
+
+        // Add roll information
+        $encounter['roll'] = $index + 1;
+        $encounter['maxRoll'] = count($encounters);
+
+        wp_send_json_success(array(
+            'encounter' => $encounter
+        ));
+    }
+
+    /**
+     * Generate random hex description (server-side)
+     * Memory optimization: Description tables no longer loaded client-side
+     */
+    public static function generate_hex_description() {
+        if (!self::verify_request(false)) { // No login required
+            return;
+        }
+
+        $terrain = isset($_POST['terrain']) ? sanitize_text_field($_POST['terrain']) : '';
+        $biome_set = isset($_POST['biome_set']) ? sanitize_text_field($_POST['biome_set']) : 'standard';
+
+        if (empty($terrain)) {
+            wp_send_json_error(array('message' => 'Terrain type is required.'), 400);
+            return;
+        }
+
+        // Determine biome file
+        $biome_files = array(
+            'standard' => 'hex_descriptions_standard.json',
+            'frozen_north' => 'hex_descriptions_frozen_north.json'
+        );
+
+        $biome_file = isset($biome_files[$biome_set]) ? $biome_files[$biome_set] : $biome_files['standard'];
+        $description_file = HEXGRINDER_PLUGIN_DIR . 'encounters/' . $biome_file;
+
+        if (!file_exists($description_file)) {
+            wp_send_json_success(array(
+                'description' => 'You survey the surrounding terrain.'
+            ));
+            return;
+        }
+
+        $json_content = file_get_contents($description_file);
+        $data = json_decode($json_content, true);
+
+        if (!$data) {
+            wp_send_json_success(array(
+                'description' => 'You survey the surrounding terrain.'
+            ));
+            return;
+        }
+
+        $description = '';
+
+        // Get terrain-specific description
+        if (isset($data['terrains'][$terrain]) && !empty($data['terrains'][$terrain])) {
+            $terrain_descriptions = $data['terrains'][$terrain];
+            $description = $terrain_descriptions[array_rand($terrain_descriptions)];
+        } else {
+            $description = 'You survey the surrounding terrain.';
+        }
+
+        // Add terrain-specific feature (40% chance)
+        if (isset($data['features'][$terrain]) && !empty($data['features'][$terrain]) && rand(1, 100) <= 40) {
+            $terrain_features = $data['features'][$terrain];
+            $feature = $terrain_features[array_rand($terrain_features)];
+            $description .= ' ' . $feature;
+        }
+
+        // Add atmosphere (25% chance)
+        if (isset($data['atmosphere']) && !empty($data['atmosphere']) && rand(1, 100) <= 25) {
+            $atmosphere = $data['atmosphere'][array_rand($data['atmosphere'])];
+            $description .= ' ' . $atmosphere;
+        }
+
+        wp_send_json_success(array(
+            'description' => $description
+        ));
+    }
+
+    /**
+     * Add travel log entry
+     * Memory optimization: Travel log stored server-side instead of in client memory
+     */
+    public static function add_travel_log_entry() {
+        if (!self::verify_request()) {
+            return;
+        }
+
+        $map_id = isset($_POST['map_id']) ? intval($_POST['map_id']) : 0;
+        $hex_q = isset($_POST['hex_q']) ? intval($_POST['hex_q']) : 0;
+        $hex_r = isset($_POST['hex_r']) ? intval($_POST['hex_r']) : 0;
+        $event_type = isset($_POST['event_type']) ? sanitize_text_field($_POST['event_type']) : 'exploration';
+        $event_data = isset($_POST['event_data']) ? sanitize_textarea_field($_POST['event_data']) : '';
+
+        if (!$map_id) {
+            wp_send_json_error(array('message' => 'Map ID is required.'), 400);
+            return;
+        }
+
+        global $wpdb;
+        $table = $wpdb->prefix . 'hexgrinder_travel_log';
+
+        $result = $wpdb->insert(
+            $table,
+            array(
+                'map_id' => $map_id,
+                'hex_q' => $hex_q,
+                'hex_r' => $hex_r,
+                'event_type' => $event_type,
+                'event_data' => $event_data,
+                'created_at' => current_time('mysql')
+            ),
+            array('%d', '%d', '%d', '%s', '%s', '%s')
+        );
+
+        if ($result === false) {
+            wp_send_json_error(array('message' => 'Failed to save travel log entry.'), 500);
+            return;
+        }
+
+        wp_send_json_success(array(
+            'message' => 'Travel log entry saved.',
+            'entry_id' => $wpdb->insert_id
+        ));
+    }
+
+    /**
+     * Get travel log entries (paginated)
+     * Memory optimization: Only loads recent entries, not entire log
+     */
+    public static function get_travel_log() {
+        if (!self::verify_request()) {
+            return;
+        }
+
+        $map_id = isset($_POST['map_id']) ? intval($_POST['map_id']) : 0;
+        $limit = isset($_POST['limit']) ? intval($_POST['limit']) : 50;
+        $offset = isset($_POST['offset']) ? intval($_POST['offset']) : 0;
+
+        if (!$map_id) {
+            wp_send_json_error(array('message' => 'Map ID is required.'), 400);
+            return;
+        }
+
+        global $wpdb;
+        $table = $wpdb->prefix . 'hexgrinder_travel_log';
+
+        // Get total count
+        $total = $wpdb->get_var($wpdb->prepare(
+            "SELECT COUNT(*) FROM $table WHERE map_id = %d",
+            $map_id
+        ));
+
+        // Get paginated entries (most recent first)
+        $entries = $wpdb->get_results($wpdb->prepare(
+            "SELECT * FROM $table
+             WHERE map_id = %d
+             ORDER BY created_at DESC
+             LIMIT %d OFFSET %d",
+            $map_id,
+            $limit,
+            $offset
+        ));
+
+        wp_send_json_success(array(
+            'entries' => $entries,
+            'total' => intval($total),
+            'limit' => $limit,
+            'offset' => $offset
+        ));
+    }
+
+    /**
+     * Save or update a single hex
+     * Memory optimization: Hexes stored server-side, only visible ones loaded client-side
+     */
+    public static function save_hex() {
+        if (!self::verify_request()) {
+            return;
+        }
+
+        $map_id = isset($_POST['map_id']) ? intval($_POST['map_id']) : 0;
+        $hex_q = isset($_POST['hex_q']) ? intval($_POST['hex_q']) : 0;
+        $hex_r = isset($_POST['hex_r']) ? intval($_POST['hex_r']) : 0;
+        $hex_data = isset($_POST['hex_data']) ? $_POST['hex_data'] : array();
+
+        if (!$map_id) {
+            wp_send_json_error(array('message' => 'Map ID is required.'), 400);
+            return;
+        }
+
+        global $wpdb;
+        $table = $wpdb->prefix . 'hexgrinder_hexes';
+
+        // Prepare hex data
+        $data = array(
+            'map_id' => $map_id,
+            'hex_q' => $hex_q,
+            'hex_r' => $hex_r,
+            'terrain' => isset($hex_data['terrain']) ? sanitize_text_field($hex_data['terrain']) : null,
+            'revealed' => isset($hex_data['revealed']) ? intval($hex_data['revealed']) : 0,
+            'explored' => isset($hex_data['explored']) ? intval($hex_data['explored']) : 0,
+            'description' => isset($hex_data['description']) ? sanitize_textarea_field($hex_data['description']) : '',
+            'note' => isset($hex_data['note']) ? sanitize_textarea_field($hex_data['note']) : '',
+            'has_settlement' => isset($hex_data['hasSettlement']) ? intval($hex_data['hasSettlement']) : 0,
+            'settlement_type' => isset($hex_data['settlementType']) ? sanitize_text_field($hex_data['settlementType']) : null,
+            'settlement_icon' => isset($hex_data['settlementIcon']) ? sanitize_text_field($hex_data['settlementIcon']) : null,
+            'settlement_data' => isset($hex_data['settlementData']) ? wp_json_encode($hex_data['settlementData']) : null,
+            'dungeon_id' => isset($hex_data['dungeonId']) ? intval($hex_data['dungeonId']) : null,
+            'from_template' => isset($hex_data['fromTemplate']) ? intval($hex_data['fromTemplate']) : 0
+        );
+
+        // Try to update existing hex first
+        $existing = $wpdb->get_row($wpdb->prepare(
+            "SELECT id FROM $table WHERE map_id = %d AND hex_q = %d AND hex_r = %d",
+            $map_id, $hex_q, $hex_r
+        ));
+
+        if ($existing) {
+            $result = $wpdb->update(
+                $table,
+                $data,
+                array('id' => $existing->id),
+                array('%d', '%d', '%d', '%s', '%d', '%d', '%s', '%s', '%d', '%s', '%s', '%s', '%d', '%d'),
+                array('%d')
+            );
+        } else {
+            $result = $wpdb->insert(
+                $table,
+                $data,
+                array('%d', '%d', '%d', '%s', '%d', '%d', '%s', '%s', '%d', '%s', '%s', '%s', '%d', '%d')
+            );
+        }
+
+        if ($result === false) {
+            wp_send_json_error(array('message' => 'Failed to save hex.'), 500);
+            return;
+        }
+
+        wp_send_json_success(array(
+            'message' => 'Hex saved successfully.',
+            'hex_id' => $existing ? $existing->id : $wpdb->insert_id
+        ));
+    }
+
+    /**
+     * Save multiple hexes in bulk (for map save)
+     */
+    public static function save_hexes_bulk() {
+        if (!self::verify_request()) {
+            return;
+        }
+
+        $map_id = isset($_POST['map_id']) ? intval($_POST['map_id']) : 0;
+        $hexes_data = isset($_POST['hexes']) ? $_POST['hexes'] : array();
+
+        if (!$map_id) {
+            wp_send_json_error(array('message' => 'Map ID is required.'), 400);
+            return;
+        }
+
+        if (empty($hexes_data) || !is_array($hexes_data)) {
+            wp_send_json_error(array('message' => 'Hexes data is required.'), 400);
+            return;
+        }
+
+        global $wpdb;
+        $table = $wpdb->prefix . 'hexgrinder_hexes';
+        $saved_count = 0;
+        $updated_count = 0;
+
+        foreach ($hexes_data as $hex) {
+            if (!isset($hex['q']) || !isset($hex['r'])) {
+                continue;
+            }
+
+            $hex_q = intval($hex['q']);
+            $hex_r = intval($hex['r']);
+
+            $data = array(
+                'map_id' => $map_id,
+                'hex_q' => $hex_q,
+                'hex_r' => $hex_r,
+                'terrain' => isset($hex['terrain']) ? sanitize_text_field($hex['terrain']) : null,
+                'revealed' => isset($hex['revealed']) ? intval($hex['revealed']) : 0,
+                'explored' => isset($hex['explored']) ? intval($hex['explored']) : 0,
+                'description' => isset($hex['description']) ? sanitize_textarea_field($hex['description']) : '',
+                'note' => isset($hex['note']) ? sanitize_textarea_field($hex['note']) : '',
+                'has_settlement' => isset($hex['hasSettlement']) ? intval($hex['hasSettlement']) : 0,
+                'settlement_type' => isset($hex['settlementType']) ? sanitize_text_field($hex['settlementType']) : null,
+                'settlement_icon' => isset($hex['settlementIcon']) ? sanitize_text_field($hex['settlementIcon']) : null,
+                'settlement_data' => isset($hex['settlementData']) ? wp_json_encode($hex['settlementData']) : null,
+                'dungeon_id' => isset($hex['dungeonId']) ? intval($hex['dungeonId']) : null,
+                'from_template' => isset($hex['fromTemplate']) ? intval($hex['fromTemplate']) : 0
+            );
+
+            $existing = $wpdb->get_row($wpdb->prepare(
+                "SELECT id FROM $table WHERE map_id = %d AND hex_q = %d AND hex_r = %d",
+                $map_id, $hex_q, $hex_r
+            ));
+
+            if ($existing) {
+                $wpdb->update(
+                    $table,
+                    $data,
+                    array('id' => $existing->id),
+                    array('%d', '%d', '%d', '%s', '%d', '%d', '%s', '%s', '%d', '%s', '%s', '%s', '%d', '%d'),
+                    array('%d')
+                );
+                $updated_count++;
+            } else {
+                $wpdb->insert(
+                    $table,
+                    $data,
+                    array('%d', '%d', '%d', '%s', '%d', '%d', '%s', '%s', '%d', '%s', '%s', '%s', '%d', '%d')
+                );
+                $saved_count++;
+            }
+        }
+
+        wp_send_json_success(array(
+            'message' => 'Hexes saved successfully.',
+            'saved' => $saved_count,
+            'updated' => $updated_count,
+            'total' => $saved_count + $updated_count
+        ));
+    }
+
+    /**
+     * Get hexes in viewport range
+     */
+    public static function get_hexes_in_range() {
+        if (!self::verify_request()) {
+            return;
+        }
+
+        $map_id = isset($_POST['map_id']) ? intval($_POST['map_id']) : 0;
+        $min_q = isset($_POST['min_q']) ? intval($_POST['min_q']) : -50;
+        $max_q = isset($_POST['max_q']) ? intval($_POST['max_q']) : 50;
+        $min_r = isset($_POST['min_r']) ? intval($_POST['min_r']) : -50;
+        $max_r = isset($_POST['max_r']) ? intval($_POST['max_r']) : 50;
+
+        if (!$map_id) {
+            wp_send_json_error(array('message' => 'Map ID is required.'), 400);
+            return;
+        }
+
+        global $wpdb;
+        $table = $wpdb->prefix . 'hexgrinder_hexes';
+
+        $hexes = $wpdb->get_results($wpdb->prepare(
+            "SELECT * FROM $table
+             WHERE map_id = %d
+             AND hex_q >= %d AND hex_q <= %d
+             AND hex_r >= %d AND hex_r <= %d",
+            $map_id, $min_q, $max_q, $min_r, $max_r
+        ));
+
+        $formatted_hexes = array();
+        foreach ($hexes as $hex) {
+            $formatted_hexes[] = array(
+                'q' => intval($hex->hex_q),
+                'r' => intval($hex->hex_r),
+                'terrain' => $hex->terrain,
+                'revealed' => (bool)$hex->revealed,
+                'explored' => (bool)$hex->explored,
+                'description' => $hex->description,
+                'note' => $hex->note,
+                'hasSettlement' => (bool)$hex->has_settlement,
+                'settlementType' => $hex->settlement_type,
+                'settlementIcon' => $hex->settlement_icon,
+                'dungeonId' => $hex->dungeon_id ? intval($hex->dungeon_id) : null,
+                'fromTemplate' => (bool)$hex->from_template
+            );
+        }
+
+        wp_send_json_success(array(
+            'hexes' => $formatted_hexes,
+            'count' => count($formatted_hexes)
+        ));
+    }
+
+    /**
+     * Save dungeon
+     */
+    public static function save_dungeon() {
+        if (!self::verify_request()) {
+            return;
+        }
+
+        $map_id = isset($_POST['map_id']) ? intval($_POST['map_id']) : 0;
+        $hex_q = isset($_POST['hex_q']) ? intval($_POST['hex_q']) : 0;
+        $hex_r = isset($_POST['hex_r']) ? intval($_POST['hex_r']) : 0;
+        $dungeon_data = isset($_POST['dungeon_data']) ? wp_unslash($_POST['dungeon_data']) : '';
+        $name = isset($_POST['name']) ? sanitize_text_field($_POST['name']) : 'Unnamed Dungeon';
+        $current_room = isset($_POST['current_room']) ? intval($_POST['current_room']) : 0;
+
+        if (!$map_id) {
+            wp_send_json_error(array('message' => 'Map ID is required.'), 400);
+            return;
+        }
+
+        global $wpdb;
+        $table = $wpdb->prefix . 'hexgrinder_dungeons';
+
+        $data = array(
+            'map_id' => $map_id,
+            'hex_q' => $hex_q,
+            'hex_r' => $hex_r,
+            'name' => $name,
+            'dungeon_data' => $dungeon_data,
+            'current_room' => $current_room
+        );
+
+        $existing = $wpdb->get_row($wpdb->prepare(
+            "SELECT id FROM $table WHERE map_id = %d AND hex_q = %d AND hex_r = %d",
+            $map_id, $hex_q, $hex_r
+        ));
+
+        if ($existing) {
+            $wpdb->update(
+                $table,
+                $data,
+                array('id' => $existing->id),
+                array('%d', '%d', '%d', '%s', '%s', '%d'),
+                array('%d')
+            );
+            $dungeon_id = $existing->id;
+        } else {
+            $wpdb->insert(
+                $table,
+                $data,
+                array('%d', '%d', '%d', '%s', '%s', '%d')
+            );
+            $dungeon_id = $wpdb->insert_id;
+        }
+
+        wp_send_json_success(array(
+            'message' => 'Dungeon saved.',
+            'dungeon_id' => $dungeon_id
+        ));
+    }
+
+    /**
+     * Get dungeon
+     */
+    public static function get_dungeon() {
+        if (!self::verify_request()) {
+            return;
+        }
+
+        $map_id = isset($_POST['map_id']) ? intval($_POST['map_id']) : 0;
+        $hex_q = isset($_POST['hex_q']) ? intval($_POST['hex_q']) : 0;
+        $hex_r = isset($_POST['hex_r']) ? intval($_POST['hex_r']) : 0;
+
+        if (!$map_id) {
+            wp_send_json_error(array('message' => 'Map ID is required.'), 400);
+            return;
+        }
+
+        global $wpdb;
+        $table = $wpdb->prefix . 'hexgrinder_dungeons';
+
+        $dungeon = $wpdb->get_row($wpdb->prepare(
+            "SELECT * FROM $table WHERE map_id = %d AND hex_q = %d AND hex_r = %d",
+            $map_id, $hex_q, $hex_r
+        ));
+
+        if (!$dungeon) {
+            wp_send_json_error(array('message' => 'Dungeon not found.'), 404);
+            return;
+        }
+
+        wp_send_json_success(array(
+            'dungeon' => array(
+                'id' => intval($dungeon->id),
+                'name' => $dungeon->name,
+                'data' => $dungeon->dungeon_data,
+                'currentRoom' => intval($dungeon->current_room)
+            )
+        ));
+    }
 }
