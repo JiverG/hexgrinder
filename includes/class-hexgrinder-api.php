@@ -673,4 +673,97 @@ class HexGrinder_API {
             'description' => $description
         ));
     }
+
+    /**
+     * Add travel log entry
+     * Memory optimization: Travel log stored server-side instead of in client memory
+     */
+    public static function add_travel_log_entry() {
+        if (!self::verify_request()) {
+            return;
+        }
+
+        $map_id = isset($_POST['map_id']) ? intval($_POST['map_id']) : 0;
+        $hex_q = isset($_POST['hex_q']) ? intval($_POST['hex_q']) : 0;
+        $hex_r = isset($_POST['hex_r']) ? intval($_POST['hex_r']) : 0;
+        $event_type = isset($_POST['event_type']) ? sanitize_text_field($_POST['event_type']) : 'exploration';
+        $event_data = isset($_POST['event_data']) ? sanitize_textarea_field($_POST['event_data']) : '';
+
+        if (!$map_id) {
+            wp_send_json_error(array('message' => 'Map ID is required.'), 400);
+            return;
+        }
+
+        global $wpdb;
+        $table = $wpdb->prefix . 'hexgrinder_travel_log';
+
+        $result = $wpdb->insert(
+            $table,
+            array(
+                'map_id' => $map_id,
+                'hex_q' => $hex_q,
+                'hex_r' => $hex_r,
+                'event_type' => $event_type,
+                'event_data' => $event_data,
+                'created_at' => current_time('mysql')
+            ),
+            array('%d', '%d', '%d', '%s', '%s', '%s')
+        );
+
+        if ($result === false) {
+            wp_send_json_error(array('message' => 'Failed to save travel log entry.'), 500);
+            return;
+        }
+
+        wp_send_json_success(array(
+            'message' => 'Travel log entry saved.',
+            'entry_id' => $wpdb->insert_id
+        ));
+    }
+
+    /**
+     * Get travel log entries (paginated)
+     * Memory optimization: Only loads recent entries, not entire log
+     */
+    public static function get_travel_log() {
+        if (!self::verify_request()) {
+            return;
+        }
+
+        $map_id = isset($_POST['map_id']) ? intval($_POST['map_id']) : 0;
+        $limit = isset($_POST['limit']) ? intval($_POST['limit']) : 50;
+        $offset = isset($_POST['offset']) ? intval($_POST['offset']) : 0;
+
+        if (!$map_id) {
+            wp_send_json_error(array('message' => 'Map ID is required.'), 400);
+            return;
+        }
+
+        global $wpdb;
+        $table = $wpdb->prefix . 'hexgrinder_travel_log';
+
+        // Get total count
+        $total = $wpdb->get_var($wpdb->prepare(
+            "SELECT COUNT(*) FROM $table WHERE map_id = %d",
+            $map_id
+        ));
+
+        // Get paginated entries (most recent first)
+        $entries = $wpdb->get_results($wpdb->prepare(
+            "SELECT * FROM $table
+             WHERE map_id = %d
+             ORDER BY created_at DESC
+             LIMIT %d OFFSET %d",
+            $map_id,
+            $limit,
+            $offset
+        ));
+
+        wp_send_json_success(array(
+            'entries' => $entries,
+            'total' => intval($total),
+            'limit' => $limit,
+            'offset' => $offset
+        ));
+    }
 }

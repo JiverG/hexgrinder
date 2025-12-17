@@ -137,12 +137,29 @@ class HexGrinder {
             settings_json longtext,
             PRIMARY KEY (user_id)
         ) $charset_collate;";
-        
+
+        // Travel log table - stores exploration history per map
+        $table_travel_log = $wpdb->prefix . 'hexgrinder_travel_log';
+        $sql_travel_log = "CREATE TABLE $table_travel_log (
+            id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+            map_id bigint(20) unsigned NOT NULL,
+            hex_q int(11) NOT NULL,
+            hex_r int(11) NOT NULL,
+            event_type varchar(50) DEFAULT 'exploration',
+            event_data text,
+            created_at datetime DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (id),
+            KEY map_id (map_id),
+            KEY created_at (created_at),
+            KEY hex_coords (map_id, hex_q, hex_r)
+        ) $charset_collate;";
+
         require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
         dbDelta($sql_maps);
         dbDelta($sql_notes);
         dbDelta($sql_shares);
         dbDelta($sql_settings);
+        dbDelta($sql_travel_log);
         
         update_option('hexgrinder_db_version', HEXGRINDER_DB_VERSION);
     }
@@ -274,6 +291,8 @@ class HexGrinder {
         add_action('wp_ajax_hexgrinder_use_template', array('HexGrinder_API', 'use_template'));
         add_action('wp_ajax_hexgrinder_generate_encounter', array('HexGrinder_API', 'generate_encounter'));
         add_action('wp_ajax_hexgrinder_generate_hex_description', array('HexGrinder_API', 'generate_hex_description'));
+        add_action('wp_ajax_hexgrinder_add_travel_log_entry', array('HexGrinder_API', 'add_travel_log_entry'));
+        add_action('wp_ajax_hexgrinder_get_travel_log', array('HexGrinder_API', 'get_travel_log'));
 
         // Non-logged in users - limited access
         add_action('wp_ajax_nopriv_hexgrinder_get_public_maps', array('HexGrinder_API', 'get_public_maps'));
