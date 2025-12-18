@@ -142,6 +142,35 @@
             transform: scaleX(1);
         }
 
+        /* Site Navigation Bar */
+        .hexgrinder-site-nav {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 2rem;
+            padding: 1rem 1.5rem;
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-subtle);
+            margin-bottom: 1rem;
+        }
+
+        .hexgrinder-site-nav .hexgrinder-nav-link {
+            font-size: 0.9rem;
+            padding: 0.5rem 0;
+        }
+
+        @media (max-width: 768px) {
+            .hexgrinder-site-nav {
+                gap: 1rem;
+                flex-wrap: wrap;
+                padding: 0.75rem 1rem;
+            }
+
+            .hexgrinder-site-nav .hexgrinder-nav-link {
+                font-size: 0.8rem;
+            }
+        }
+
         h1 {
             font-family: 'Cinzel', serif;
             font-size: clamp(2rem, 5vw, 3.5rem);
