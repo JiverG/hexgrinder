@@ -195,20 +195,28 @@ console.log('HexGrinder: Core variables initialized');
 
 // Get a random encounter from server (async)
 // This replaces the old client-side encounter table loading
-// Now supports biome-specific encounter tables
+// Now supports biome-specific encounter tables and chaos factor bonus
 async function getRandomEncounter(terrain) {
     try {
+        // Build request parameters
+        const params = {
+            action: 'hexgrinder_generate_encounter',
+            nonce: hexgrinderData.nonce,
+            terrain: terrain,
+            biome_set: currentBiomeSet || 'standard'
+        };
+
+        // Add chaos factor bonus if setting is enabled
+        if (useChaosFactorForEncounters) {
+            params.chaos_bonus = getChaosFactor();
+        }
+
         const response = await fetch(hexgrinderData.ajaxUrl, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/x-www-form-urlencoded',
             },
-            body: new URLSearchParams({
-                action: 'hexgrinder_generate_encounter',
-                nonce: hexgrinderData.nonce,
-                terrain: terrain,
-                biome_set: currentBiomeSet || 'standard'
-            })
+            body: new URLSearchParams(params)
         });
 
         const data = await response.json();
@@ -1532,6 +1540,26 @@ function updateDungeonChanceDisplay() {
     if (slider && valueDisplay) {
         valueDisplay.textContent = `${slider.value}%`;
     }
+}
+
+// =====================
+// CHAOS FACTOR SETTINGS
+// =====================
+let useChaosFactorForEncounters = false;
+
+function updateChaosFactorSetting() {
+    const toggle = document.getElementById('useChaosFactorToggle');
+    if (toggle) {
+        useChaosFactorForEncounters = toggle.checked;
+    }
+}
+
+function getChaosFactor() {
+    const slider = document.getElementById('chaosSlider');
+    if (slider) {
+        return parseInt(slider.value) || 5;
+    }
+    return 5; // Default chaos factor
 }
 
 // =====================

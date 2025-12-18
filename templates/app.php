@@ -238,16 +238,32 @@ if ($use_template && $is_logged_in) {
                     </div>
                 </div>
 
-                <!-- Terrain Settings -->
+                <!-- Settings -->
                 <div class="card collapsible collapsed">
                     <h2 class="card-title" onclick="toggleCard(this)">
-                        <span class="icon">⚖️</span>
-                        Terrain Settings
+                        <span class="icon">⚙️</span>
+                        Settings
                         <span class="collapse-icon">▼</span>
                     </h2>
                     <div class="card-body">
+                        <!-- Use Chaos Factor -->
+                        <div class="setting-control">
+                            <div class="setting-row">
+                                <div class="setting-label-group">
+                                    <span class="setting-label">Use Chaos Factor</span>
+                                    <span class="tooltip info-icon">?
+                                        <span class="tooltip-text">When enabled, the Oracle's Chaos Factor (1-9) is added as a bonus to encounter rolls. Higher chaos means encounters skew toward later entries in the encounter table, typically yielding more intense or unusual results.</span>
+                                    </span>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="useChaosFactorToggle" onchange="updateChaosFactorSetting()">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+
                         <!-- Adjacency Weight -->
-                        <div class="adjacency-control">
+                        <div class="adjacency-control" style="margin-top: 1rem;">
                             <div class="adjacency-label">
                                 <span>Adjacency Weight</span>
                                 <span class="adjacency-value" id="adjacencyValue">3x</span>

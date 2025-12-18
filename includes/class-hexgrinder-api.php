@@ -552,6 +552,7 @@ class HexGrinder_API {
      * Generate random encounter for a terrain (server-side)
      * Memory optimization: Encounter tables no longer loaded client-side
      * Checks for active custom encounter tables first, then biome-specific tables, then falls back to defaults
+     * Supports optional chaos_bonus parameter (1-9) that shifts encounter selection toward higher entries
      */
     public static function generate_encounter() {
         if (!self::verify_request(false)) { // No login required
@@ -560,6 +561,10 @@ class HexGrinder_API {
 
         $terrain = isset($_POST['terrain']) ? sanitize_text_field($_POST['terrain']) : '';
         $biome_set = isset($_POST['biome_set']) ? sanitize_text_field($_POST['biome_set']) : 'standard';
+        $chaos_bonus = isset($_POST['chaos_bonus']) ? intval($_POST['chaos_bonus']) : 0;
+
+        // Clamp chaos bonus to valid range (0-9)
+        $chaos_bonus = max(0, min(9, $chaos_bonus));
 
         if (empty($terrain)) {
             wp_send_json_error(array('message' => 'Terrain type is required.'), 400);
@@ -627,14 +632,26 @@ class HexGrinder_API {
             return;
         }
 
-        // Select random encounter
-        $index = rand(0, count($encounters_data) - 1);
+        // Select random encounter with optional chaos bonus
+        $max_index = count($encounters_data) - 1;
+        $base_roll = rand(0, $max_index);
+
+        // Apply chaos bonus if provided (shifts toward higher entries)
+        $index = $base_roll + $chaos_bonus;
+
+        // Clamp to valid range
+        $index = min($index, $max_index);
+
         $encounter = $encounters_data[$index];
 
         // Add roll information
         $encounter['roll'] = $index + 1;
         $encounter['maxRoll'] = count($encounters_data);
         $encounter['isCustom'] = $is_custom;
+        if ($chaos_bonus > 0) {
+            $encounter['chaosBonus'] = $chaos_bonus;
+            $encounter['baseRoll'] = $base_roll + 1;
+        }
 
         wp_send_json_success(array(
             'encounter' => $encounter
