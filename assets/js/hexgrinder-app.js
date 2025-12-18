@@ -235,6 +235,9 @@ const BIOME_SETS = {
     },
     'frozen_north': {
         name: 'Frozen North'
+    },
+    'deep_dark': {
+        name: 'Deep Dark'
     }
 };
 

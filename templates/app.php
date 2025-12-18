@@ -113,6 +113,7 @@ if ($use_template && $is_logged_in) {
                                 <select class="terrain-select" id="biomeSetSelector">
                                     <option value="standard">🌍 Standard</option>
                                     <option value="frozen_north">❄️ Frozen North</option>
+                                    <option value="deep_dark">🕳️ Deep Dark</option>
                                 </select>
                             </div>
                             <div class="starting-terrain">

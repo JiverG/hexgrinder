@@ -1,0 +1,190 @@
+{
+  "name": "Deep Dark Terrain Descriptions",
+  "description": "Random descriptions for underground and subterranean terrain types",
+  "terrains": {
+    "plains": [
+      "A vast cavern opens before you, its ceiling lost in darkness. The floor is smooth stone worn by ancient waters.",
+      "An underground expanse stretches out, dotted with stalagmites rising like silent sentinels from the cave floor.",
+      "A flat cavern floor of compressed sediment. Faint echoes suggest the space continues far beyond your torchlight.",
+      "A great subterranean hall where pale cave moss creates patches of soft ground amid the stone.",
+      "An open grotto where the ceiling drips steadily. Mineral deposits have created rippled patterns on the floor.",
+      "A broad cave passage with worn stone underfoot. Ancient cart tracks are carved into the rock.",
+      "A cathedral-like cavern where massive pillars of merged stalactites and stalagmites support the distant ceiling.",
+      "An underground meadow of pale fungi covers the cavern floor, swaying gently in unfelt air currents."
+    ],
+    "forest": [
+      "Towering mushroom forests rise in the darkness, their caps glowing with soft bioluminescence.",
+      "Giant fungal growths cluster together, their stalks thick as ancient oaks. Spores drift lazily in the still air.",
+      "A forest of crystalline formations branches upward like frozen trees, catching and refracting what little light exists.",
+      "Massive shelf fungi create layered canopies along the cavern walls. Strange insects click in the shadows.",
+      "Luminescent lichen covers everything, casting an ethereal blue-green glow over the fungal undergrowth.",
+      "A grove of petrified trees stands preserved in stone, remnants of a surface world long consumed by the depths.",
+      "Rope-like root systems hang from above where surface trees have sent tendrils seeking water in the depths.",
+      "Pallid cave vegetation clusters around a dripping water source, adapted to eternal darkness."
+    ],
+    "hills": [
+      "Rounded formations of flowstone create rolling terrain in this vast cavern. Calcite deposits gleam faintly.",
+      "Collapsed sections of cave ceiling have created a tumbled landscape of boulders and debris.",
+      "Natural stone terraces step upward through the cavern, formed by millennia of mineral deposits.",
+      "Mounds of bat guano have accumulated over centuries, creating an uneven, pungent landscape.",
+      "Pressure ridges in the cave floor create waves of solid stone, evidence of ancient geological forces.",
+      "Eroded limestone creates a karst landscape underground, with sinkholes and sudden drops hidden in shadows.",
+      "Mineral veins push through the cave floor creating ridges that gleam with metallic ore.",
+      "A series of raised platforms formed by dried underground lake beds, now hard as stone."
+    ],
+    "mountains": [
+      "Massive crystal formations jut from the cavern floor like frozen mountains, some reaching dozens of feet high.",
+      "A towering stalagmite formation dominates the cavern, its peak lost in the darkness above.",
+      "Jagged rock spires rise from ancient lava flows, their obsidian surfaces dangerously sharp.",
+      "A collapsed ceiling has created an underground mountain of debris, difficult and dangerous to climb.",
+      "Enormous crystal clusters grow from the walls and floor, creating a glittering maze of sharp edges.",
+      "Volcanic vents have pushed molten rock upward, now cooled into twisted stone towers.",
+      "A massive column where stalactite met stalagmite over eons, as wide as a castle tower.",
+      "Tilted stone slabs lean against each other like a giant's abandoned game, creating treacherous peaks."
+    ],
+    "swamp": [
+      "An underground lake has created a marshy shore of pale sediment and strange aquatic fungi.",
+      "Dripping water has pooled in this low cavern, creating a stagnant morass thick with cave slime.",
+      "Thermal vents warm this section, and moisture hangs heavy. Bizarre organisms thrive in the humid darkness.",
+      "A flooded passage forces wading through waist-deep water of unknown depth. Things move beneath the surface.",
+      "Decomposing organic matter from above has filtered down, creating a fetid underground bog.",
+      "Hot springs bubble up through the cave floor, surrounding pools of mineral-rich mud.",
+      "A subterranean river has overflowed its banks, creating treacherous mud flats in this section.",
+      "Gelatinous colonies of cave organisms carpet the wet floor, squishing unpleasantly underfoot."
+    ],
+    "desert": [
+      "A dry cavern where fine mineral dust covers everything. Each step raises clouds that hang in the still air.",
+      "Salt deposits have created a crystalline wasteland, blindingly white even in dim light.",
+      "An ancient lakebed has left behind cracked, dry sediment stretching across the cavern floor.",
+      "Wind from distant passages has scoured this cave clean, leaving only bare, polished stone.",
+      "Gypsum sand has accumulated in dunes within this massive cavern, deposited by long-gone waters.",
+      "The air here is parched and still. Desiccated remains of cave creatures litter the dusty floor.",
+      "Mineral efflorescence has created a frosted appearance on all surfaces, like eternal winter underground.",
+      "A barren stretch where even cave fungi cannot survive. The stone itself seems thirsty."
+    ],
+    "water": [
+      "An underground lake stretches into darkness, its still surface like black glass. No telling how deep it goes.",
+      "A subterranean river roars through this passage, its waters cold and swift from glacial melt far above.",
+      "Crystal-clear water fills this flooded chamber, revealing ancient formations beneath the surface.",
+      "A siphon pool blocks passage - the water disappears into an underwater tunnel of unknown length.",
+      "Hot springs create a steaming underground pool, minerals painting the surrounding rock in vivid colors.",
+      "An underground waterfall cascades from a crack in the ceiling, filling the cavern with thunderous echoes.",
+      "A vast underground sea extends beyond sight, waves lapping gently at the stone shore.",
+      "Bioluminescent organisms light this underground lake from within, creating an otherworldly blue glow."
+    ],
+    "tundra": [
+      "Ice has formed on every surface in this frigid section of the caves. Your breath crystallizes instantly.",
+      "A frozen underground lake creates a treacherous floor of black ice. Ancient things are visible beneath.",
+      "Permafrost has pushed into the cavern, creating formations of frozen soil and embedded ice.",
+      "Ice stalactites hang like frozen daggers, and ice stalagmites rise to meet them in this glacial grotto.",
+      "A glacier has pushed into the cave system, its blue-white mass slowly grinding through stone.",
+      "Frost flowers bloom on every surface, delicate ice crystals formed in the supernatural cold.",
+      "Frozen condensation coats the walls in rime ice, and the cold here burns exposed skin.",
+      "An ice cave has formed within the cavern, its walls glowing blue where light penetrates."
+    ],
+    "jungle": [
+      "Bioluminescent life explodes in this section - glowing fungi, luminous insects, and phosphorescent slimes.",
+      "A thriving underground ecosystem surrounds a thermal vent, warmth supporting impossible diversity.",
+      "Massive fungal blooms in every color imaginable crowd this cavern, fed by rich organic deposits.",
+      "Life has found a way here - blind fish in pools, albino insects, and fungi that seem almost aware.",
+      "A riot of cave coral and tubeworms cluster around mineral-rich seeps, creating an alien reef.",
+      "Spore clouds from countless fungal varieties create a hazy, dreamlike atmosphere in this grotto.",
+      "The cavern pulses with life - clicking, chittering, and strange calls echo from every direction.",
+      "Underground vines have somehow found purchase here, their pale leaves reaching toward nothing."
+    ],
+    "wasteland": [
+      "Something terrible happened here. The stone is scorched, and nothing grows - not even hardy cave fungi.",
+      "Ancient magical contamination has warped this section. The rock flows in impossible directions.",
+      "A collapsed civilization's ruins fill this cavern - crumbled towers of worked stone and scattered bones.",
+      "Toxic gases seep from cracks in the floor. The air burns the lungs and stings the eyes.",
+      "This section has been deliberately destroyed - blast marks and scattered rubble tell of ancient conflict.",
+      "A failed mining operation left this area unstable and poisoned. Rusted equipment lies abandoned.",
+      "Something moves in the corrupted darkness here. The stone itself seems diseased.",
+      "An underground battlefield from a forgotten war. Skeletal remains in rotted armor still clutch weapons."
+    ]
+  },
+  "features": {
+    "plains": [
+      "A perfectly circular pool reflects the ceiling like a dark mirror.",
+      "Ancient dwarven road markers are carved into the cave floor.",
+      "A massive fossilized creature is embedded in the cavern wall.",
+      "Discarded mining equipment suggests this area was once worked.",
+      "Strange scratches on the stone hint at something large passing through."
+    ],
+    "forest": [
+      "A fairy ring of luminescent mushrooms pulses with soft light.",
+      "Harvested fungus stalks suggest intelligent inhabitants.",
+      "A massive shelf fungus could serve as a natural platform or shelter.",
+      "Silk webbing stretches between the fungal growths - something spins here.",
+      "Carved symbols mark several of the larger mushroom trunks."
+    ],
+    "hills": [
+      "A cave-in has exposed a seam of precious gems.",
+      "A natural chimney leads upward into darkness - or possibly to the surface.",
+      "Worked steps have been carved into the steepest section.",
+      "A small shrine to forgotten gods sits atop the highest point.",
+      "Bones are piled suspiciously in one of the hollows."
+    ],
+    "mountains": [
+      "A narrow path has been carved around the largest formation.",
+      "Crystal growths hum at certain frequencies - possibly magical.",
+      "A rope bridge spans between two towering formations.",
+      "Something has made a nest atop one of the peaks.",
+      "Handholds have been chipped into the stone for climbing."
+    ],
+    "swamp": [
+      "Bubbles rising suggest something breathes beneath the surface.",
+      "A makeshift raft has been abandoned at the water's edge.",
+      "Phosphorescent algae traces patterns in the water.",
+      "Warning markers in an unknown language line the approach.",
+      "The remains of an unfortunate explorer lie half-submerged."
+    ],
+    "desert": [
+      "Wind-carved passages lead deeper into the earth.",
+      "Ancient footprints are preserved in the dried sediment.",
+      "A buried structure is partially exposed by erosion.",
+      "Crystalline formations grow in impossible patterns.",
+      "A sealed door is set into the cave wall, covered in dust."
+    ],
+    "water": [
+      "A small island rises from the underground lake.",
+      "Something large moves beneath the surface.",
+      "A submerged structure is visible in the clear water.",
+      "Blind cave fish school in massive numbers.",
+      "An ancient boat lies rotting at the water's edge."
+    ],
+    "tundra": [
+      "Something is frozen in the ice - something large.",
+      "A perfectly preserved body lies in the frost.",
+      "Heat sources might be found nearby - survival depends on it.",
+      "Claw marks score the ice from something trying to escape.",
+      "An ice-locked door suggests chambers beyond."
+    ],
+    "jungle": [
+      "A bioluminescent display seems almost purposeful - a signal?",
+      "Cultivated fungus plots suggest intelligent farming.",
+      "A natural amphitheater is formed by the fungal growth.",
+      "Symbiotic organisms have created a living shelter.",
+      "The remains of a feast - something hunts here successfully."
+    ],
+    "wasteland": [
+      "Magical residue still crackles in the corrupted air.",
+      "A survivor's journal lies amid the destruction.",
+      "Warning glyphs are carved deep into the stone.",
+      "Something valuable might remain amid the ruins.",
+      "The corruption seems to be slowly spreading."
+    ]
+  },
+  "atmosphere": [
+    "The silence here is absolute - oppressive and hungry.",
+    "Distant echoes suggest vast spaces beyond your light's reach.",
+    "The air is thick with moisture and the smell of ancient stone.",
+    "Something watches from the darkness. You can feel it.",
+    "Your torchlight seems feeble against the pressing dark.",
+    "Strange sounds echo - dripping water, or something else?",
+    "The weight of the earth above feels crushing.",
+    "Bioluminescent spores drift lazily through the air.",
+    "The temperature drops suddenly - something is wrong.",
+    "You've lost all sense of direction. Every tunnel looks the same."
+  ]
+}

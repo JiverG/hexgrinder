@@ -48,6 +48,23 @@
             --terrain-unexplored: #1a2030;  /* Dark frozen unknown */
         }
 
+        /* Deep Dark Biome Color Overrides */
+        body.biome-deep_dark {
+            /* Underground cavern palette - dark, mysterious, bioluminescent accents */
+            --terrain-plains: #3a3a4a;      /* Cavern floor - dark slate gray */
+            --terrain-forest: #4a3a5a;      /* Fungal forest - deep purple-gray */
+            --terrain-hills: #4a4038;       /* Stone formations - dark umber */
+            --terrain-mountains: #5a4a6a;   /* Crystal peaks - deep violet */
+            --terrain-swamp: #2a4a4a;       /* Underground pools - dark murky teal */
+            --terrain-desert: #5a5048;      /* Dry caverns - dusty brown */
+            --terrain-water: #1a2a4a;       /* Subterranean lakes - very deep blue */
+            --terrain-water-deep: #0a1a3a;  /* Deep underground water - near black blue */
+            --terrain-tundra: #4a5a6a;      /* Frozen caves - cold gray-blue */
+            --terrain-jungle: #20a0a0;      /* Bioluminescent zone - SPECIAL: glowing cyan (stands out!) */
+            --terrain-wasteland: #50a030;   /* Toxic/corrupted - SPECIAL: sickly green (stands out!) */
+            --terrain-unexplored: #0a0a12;  /* Absolute darkness */
+        }
+
         * {
             margin: 0;
             padding: 0;
@@ -1334,20 +1351,41 @@
             stroke: #6a8aaa;
             stroke-width: 1;
         }
-        
+
         body.biome-frozen_north .hex.current-position polygon {
             stroke: #a0d0ff;
             stroke-width: 2;
             filter: drop-shadow(0 0 4px rgba(160, 208, 255, 0.5));
         }
-        
+
         /* Special terrain pop colors in frozen biome */
         body.biome-frozen_north .hex-fill-jungle {
             filter: drop-shadow(0 0 3px rgba(232, 80, 48, 0.6));
         }
-        
+
         body.biome-frozen_north .hex-fill-wasteland {
             filter: drop-shadow(0 0 3px rgba(128, 96, 160, 0.6));
+        }
+
+        /* Deep Dark biome hex styling */
+        body.biome-deep_dark .hex polygon {
+            stroke: #2a2a3a;
+            stroke-width: 1;
+        }
+
+        body.biome-deep_dark .hex.current-position polygon {
+            stroke: #7060a0;
+            stroke-width: 2;
+            filter: drop-shadow(0 0 4px rgba(112, 96, 160, 0.6));
+        }
+
+        /* Special terrain pop colors in deep dark biome - bioluminescent glow */
+        body.biome-deep_dark .hex-fill-jungle {
+            filter: drop-shadow(0 0 5px rgba(32, 160, 160, 0.8));
+        }
+
+        body.biome-deep_dark .hex-fill-wasteland {
+            filter: drop-shadow(0 0 4px rgba(80, 160, 48, 0.7));
         }
 
         /* Map Controls */
