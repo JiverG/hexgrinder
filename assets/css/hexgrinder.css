@@ -110,6 +110,50 @@
             letter-spacing: 0.3em;
         }
 
+        /* Site Header */
+        .site-header {
+            text-align: center;
+            padding: 2rem 1.5rem 1.5rem;
+            border-bottom: 1px solid var(--border-subtle);
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .site-header::after {
+            content: '⬡ ⬡ ⬡';
+            position: absolute;
+            bottom: -1.2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--bg-deep);
+            padding: 0 1rem;
+            color: var(--accent-gold);
+            font-size: 1rem;
+            letter-spacing: 0.3em;
+        }
+
+        .site-header h1 {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent-gold) 50%, var(--text-primary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .site-header .subtitle {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            font-style: italic;
+            letter-spacing: 0.1em;
+            margin: 0;
+        }
+
         /* Navigation - Encounter Tables Link */
         .hexgrinder-nav-link {
             color: var(--accent-gold) !important;

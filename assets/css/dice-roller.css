@@ -119,6 +119,54 @@
     transform: translateY(0);
 }
 
+/* Dice Shape Buttons */
+.dice-btn.dice-shape {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem 0.25rem;
+    gap: 0.25rem;
+    min-height: 70px;
+}
+
+.dice-icon {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+}
+
+.dice-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    opacity: 0.8;
+}
+
+.dice-btn.dice-shape:hover .dice-label {
+    opacity: 1;
+}
+
+/* d100 special styling - spans full width with two dice */
+.dice-btn.dice-d100 {
+    grid-column: span 3;
+    flex-direction: row;
+    gap: 0.5rem;
+    min-height: auto;
+    padding: 0.5rem;
+}
+
+.dice-d100 .dice-icon {
+    width: 63px;
+    height: 36px;
+}
+
+.dice-d100 .dice-label {
+    font-size: 0.8rem;
+}
+
 .dice-pool-controls {
     display: flex;
     align-items: center;
@@ -200,7 +248,7 @@
     border: 2px solid var(--accent-gold);
     border-radius: 4px;
     padding: 1rem;
-    margin-top: 1rem;
+    margin-bottom: 1rem;
     text-align: center;
 }
 

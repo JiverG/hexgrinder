@@ -46,6 +46,17 @@ if ($use_template && $is_logged_in) {
     include HEXGRINDER_PLUGIN_DIR . 'templates/global-tabs.php';
     ?>
 
+    <!-- Site Header -->
+    <header class="site-header">
+        <h1><?php echo esc_html(get_bloginfo('name')); ?></h1>
+        <?php
+        $tagline = get_bloginfo('description');
+        if (!empty($tagline)) :
+        ?>
+            <p class="subtitle"><?php echo esc_html($tagline); ?></p>
+        <?php endif; ?>
+    </header>
+
     <div class="container">
         <!-- Main Grid -->
         <div class="main-grid">
