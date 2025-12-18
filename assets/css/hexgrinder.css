@@ -145,8 +145,7 @@
             margin-bottom: 0.5rem;
         }
 
-        .site-header .subtitle,
-        .site-header .site-description {
+        .site-header .subtitle {
             font-family: 'Cormorant Garamond', Georgia, serif;
             font-size: 1.1rem;
             color: var(--text-secondary);
