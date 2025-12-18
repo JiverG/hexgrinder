@@ -2016,7 +2016,7 @@
     position: fixed;
     right: 0;
     top: 50%;
-    transform: translateY(calc(-50% - 200px)) translateX(280px);
+    transform: translateY(-100%) translateX(280px);
     z-index: 99999;
     display: flex;
     flex-direction: row-reverse;
@@ -2026,7 +2026,7 @@
 }
 
 .menu-tab.open {
-    transform: translateY(calc(-50% - 200px)) translateX(0);
+    transform: translateY(-100%) translateX(0);
 }
 
 /* WordPress admin bar adjustments removed - now using vertical positioning */
