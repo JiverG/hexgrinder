@@ -644,6 +644,7 @@ class HexGrinder_API {
     /**
      * Generate random hex description (server-side)
      * Memory optimization: Description tables no longer loaded client-side
+     * Checks for active custom hex description tables first, then falls back to defaults
      */
     public static function generate_hex_description() {
         if (!self::verify_request(false)) { // No login required
@@ -658,31 +659,59 @@ class HexGrinder_API {
             return;
         }
 
-        // Determine biome file
-        $biome_files = array(
-            'standard' => 'hex_descriptions_standard.json',
-            'frozen_north' => 'hex_descriptions_frozen_north.json',
-            'deep_dark' => 'hex_descriptions_deep_dark.json'
-        );
+        $custom_data = null;
+        $is_custom = false;
 
-        $biome_file = isset($biome_files[$biome_set]) ? $biome_files[$biome_set] : $biome_files['standard'];
-        $description_file = HEXGRINDER_PLUGIN_DIR . 'encounters/' . $biome_file;
+        // Check if logged-in user has active custom table for this terrain
+        if (is_user_logged_in()) {
+            $user_id = get_current_user_id();
+            $custom_table = HexGrinder_DB::get_active_custom_hex_descriptions($user_id, $terrain);
 
-        if (!file_exists($description_file)) {
-            wp_send_json_success(array(
-                'description' => 'You survey the surrounding terrain.'
-            ));
-            return;
+            if ($custom_table) {
+                $custom_data = json_decode($custom_table->descriptions_data, true);
+                $is_custom = true;
+            }
         }
 
-        $json_content = file_get_contents($description_file);
-        $data = json_decode($json_content, true);
+        // Use custom data if available, otherwise load from file
+        if ($custom_data) {
+            $data = $custom_data;
+            // Custom data structure: { terrains: [...], features: [...], atmosphere: [...] }
+            // Convert to match the file structure for unified processing
+            $data = array(
+                'terrains' => array($terrain => isset($custom_data['terrains']) ? $custom_data['terrains'] : array()),
+                'features' => array($terrain => isset($custom_data['features']) ? $custom_data['features'] : array()),
+                'atmosphere' => isset($custom_data['atmosphere']) ? $custom_data['atmosphere'] : array()
+            );
+        } else {
+            // Determine biome file
+            $biome_files = array(
+                'standard' => 'hex_descriptions_standard.json',
+                'frozen_north' => 'hex_descriptions_frozen_north.json',
+                'deep_dark' => 'hex_descriptions_deep_dark.json'
+            );
 
-        if (!$data) {
-            wp_send_json_success(array(
-                'description' => 'You survey the surrounding terrain.'
-            ));
-            return;
+            $biome_file = isset($biome_files[$biome_set]) ? $biome_files[$biome_set] : $biome_files['standard'];
+            $description_file = HEXGRINDER_PLUGIN_DIR . 'encounters/' . $biome_file;
+
+            if (!file_exists($description_file)) {
+                wp_send_json_success(array(
+                    'description' => 'You survey the surrounding terrain.',
+                    'isCustom' => false
+                ));
+                return;
+            }
+
+            $json_content = file_get_contents($description_file);
+            $data = json_decode($json_content, true);
+
+            if (!$data) {
+                wp_send_json_success(array(
+                    'description' => 'You survey the surrounding terrain.',
+                    'isCustom' => false
+                ));
+                return;
+            }
         }
 
         $description = '';
@@ -709,7 +738,8 @@ class HexGrinder_API {
         }
 
         wp_send_json_success(array(
-            'description' => $description
+            'description' => $description,
+            'isCustom' => $is_custom
         ));
     }
 
@@ -1375,6 +1405,283 @@ class HexGrinder_API {
 
         wp_send_json_success(array(
             'message' => 'Encounter table copied successfully!',
+            'table_id' => $result
+        ));
+    }
+
+    // =====================
+    // CUSTOM HEX DESCRIPTION ENDPOINTS
+    // =====================
+
+    /**
+     * Save custom hex description table
+     */
+    public static function save_custom_hex_description_table() {
+        if (!self::verify_request()) {
+            return;
+        }
+
+        $user_id = get_current_user_id();
+        $name = isset($_POST['name']) ? sanitize_text_field($_POST['name']) : '';
+        $terrain = isset($_POST['terrain']) ? sanitize_text_field($_POST['terrain']) : '';
+        $descriptions_data = isset($_POST['descriptions_data']) ? wp_unslash($_POST['descriptions_data']) : '';
+        $description = isset($_POST['description']) ? sanitize_textarea_field($_POST['description']) : '';
+        $is_public = isset($_POST['is_public']) ? (bool) $_POST['is_public'] : false;
+        $table_id = isset($_POST['table_id']) ? intval($_POST['table_id']) : null;
+
+        // Validate
+        if (empty($name)) {
+            wp_send_json_error(array('message' => 'Table name is required.'), 400);
+            return;
+        }
+
+        if (empty($terrain)) {
+            wp_send_json_error(array('message' => 'Terrain type is required.'), 400);
+            return;
+        }
+
+        if (empty($descriptions_data)) {
+            wp_send_json_error(array('message' => 'Descriptions data is required.'), 400);
+            return;
+        }
+
+        // Validate terrain type
+        $valid_terrains = array('plains', 'forest', 'hills', 'mountains', 'swamp', 'desert', 'water', 'tundra', 'jungle', 'wasteland');
+        if (!in_array($terrain, $valid_terrains)) {
+            wp_send_json_error(array('message' => 'Invalid terrain type.'), 400);
+            return;
+        }
+
+        // Save to database
+        $result = HexGrinder_DB::save_custom_hex_descriptions($user_id, $name, $terrain, $descriptions_data, $description, $is_public, $table_id);
+
+        if (is_wp_error($result)) {
+            wp_send_json_error(array('message' => $result->get_error_message()), 500);
+            return;
+        }
+
+        wp_send_json_success(array(
+            'message' => 'Hex description table saved successfully!',
+            'table_id' => $result
+        ));
+    }
+
+    /**
+     * Delete custom hex description table
+     */
+    public static function delete_custom_hex_description_table() {
+        if (!self::verify_request()) {
+            return;
+        }
+
+        $user_id = get_current_user_id();
+        $table_id = isset($_POST['table_id']) ? intval($_POST['table_id']) : 0;
+
+        if (!$table_id) {
+            wp_send_json_error(array('message' => 'Table ID is required.'), 400);
+            return;
+        }
+
+        $result = HexGrinder_DB::delete_custom_hex_description_table($table_id, $user_id);
+
+        if (is_wp_error($result)) {
+            wp_send_json_error(array('message' => $result->get_error_message()), 500);
+            return;
+        }
+
+        wp_send_json_success(array(
+            'message' => 'Hex description table deleted successfully!'
+        ));
+    }
+
+    /**
+     * List user's custom hex description tables
+     */
+    public static function list_custom_hex_description_tables() {
+        if (!self::verify_request()) {
+            return;
+        }
+
+        $user_id = get_current_user_id();
+        $terrain = isset($_POST['terrain']) ? sanitize_text_field($_POST['terrain']) : null;
+
+        $tables = HexGrinder_DB::get_user_custom_hex_descriptions($user_id, $terrain);
+
+        wp_send_json_success(array(
+            'tables' => $tables
+        ));
+    }
+
+    /**
+     * Set active hex description table
+     */
+    public static function set_active_hex_description_table() {
+        if (!self::verify_request()) {
+            return;
+        }
+
+        $user_id = get_current_user_id();
+        $table_id = isset($_POST['table_id']) ? intval($_POST['table_id']) : 0;
+        $active = isset($_POST['active']) ? (bool) $_POST['active'] : false;
+
+        if (!$table_id) {
+            wp_send_json_error(array('message' => 'Table ID is required.'), 400);
+            return;
+        }
+
+        $result = HexGrinder_DB::set_active_custom_hex_descriptions($user_id, $table_id, $active);
+
+        if (is_wp_error($result)) {
+            wp_send_json_error(array('message' => $result->get_error_message()), 500);
+            return;
+        }
+
+        wp_send_json_success(array(
+            'message' => $active ? 'Hex description table activated!' : 'Hex description table deactivated!'
+        ));
+    }
+
+    /**
+     * Get a single custom hex description table
+     */
+    public static function get_custom_hex_description_table() {
+        if (!self::verify_request()) {
+            return;
+        }
+
+        $user_id = get_current_user_id();
+        $table_id = isset($_POST['table_id']) ? intval($_POST['table_id']) : 0;
+
+        if (!$table_id) {
+            wp_send_json_error(array('message' => 'Table ID is required.'), 400);
+            return;
+        }
+
+        $table = HexGrinder_DB::get_custom_hex_description_table($table_id);
+
+        if (!$table) {
+            wp_send_json_error(array('message' => 'Hex description table not found.'), 404);
+            return;
+        }
+
+        // Verify ownership or public status
+        if ($table->user_id != $user_id && !$table->is_public) {
+            wp_send_json_error(array('message' => 'Permission denied.'), 403);
+            return;
+        }
+
+        wp_send_json_success(array(
+            'table' => array(
+                'id' => $table->id,
+                'name' => $table->name,
+                'terrain' => $table->terrain,
+                'description' => $table->description,
+                'is_active' => (bool) $table->is_active,
+                'is_public' => (bool) $table->is_public,
+                'descriptions_data' => $table->descriptions_data,
+                'created_at' => $table->created_at,
+                'updated_at' => $table->updated_at
+            )
+        ));
+    }
+
+    /**
+     * Copy default hex descriptions as starting template
+     */
+    public static function copy_default_hex_descriptions() {
+        if (!self::verify_request()) {
+            return;
+        }
+
+        $terrain = isset($_POST['terrain']) ? sanitize_text_field($_POST['terrain']) : '';
+        $biome_set = isset($_POST['biome_set']) ? sanitize_text_field($_POST['biome_set']) : 'standard';
+
+        if (empty($terrain)) {
+            wp_send_json_error(array('message' => 'Terrain type is required.'), 400);
+            return;
+        }
+
+        // Determine biome file
+        $biome_files = array(
+            'standard' => 'hex_descriptions_standard.json',
+            'frozen_north' => 'hex_descriptions_frozen_north.json',
+            'deep_dark' => 'hex_descriptions_deep_dark.json'
+        );
+
+        $biome_file = isset($biome_files[$biome_set]) ? $biome_files[$biome_set] : $biome_files['standard'];
+        $description_file = HEXGRINDER_PLUGIN_DIR . 'encounters/' . $biome_file;
+
+        if (!file_exists($description_file)) {
+            wp_send_json_error(array('message' => 'Default descriptions file not found.'), 404);
+            return;
+        }
+
+        $json_content = file_get_contents($description_file);
+        $data = json_decode($json_content, true);
+
+        if (!$data) {
+            wp_send_json_error(array('message' => 'Invalid descriptions file format.'), 500);
+            return;
+        }
+
+        // Extract terrain-specific data
+        $terrain_data = array(
+            'terrains' => isset($data['terrains'][$terrain]) ? $data['terrains'][$terrain] : array(),
+            'features' => isset($data['features'][$terrain]) ? $data['features'][$terrain] : array(),
+            'atmosphere' => isset($data['atmosphere']) ? $data['atmosphere'] : array()
+        );
+
+        wp_send_json_success(array(
+            'descriptions' => $terrain_data,
+            'biome_info' => array(
+                'name' => isset($data['name']) ? $data['name'] : 'Hex Terrain Descriptions',
+                'biome_set' => $biome_set
+            )
+        ));
+    }
+
+    /**
+     * Get public hex description tables (no auth required)
+     */
+    public static function get_public_hex_description_tables() {
+        // No verify_request - public endpoint
+        $terrain = isset($_POST['terrain']) ? sanitize_text_field($_POST['terrain']) : null;
+        $limit = isset($_POST['limit']) ? intval($_POST['limit']) : 50;
+        $offset = isset($_POST['offset']) ? intval($_POST['offset']) : 0;
+
+        $tables = HexGrinder_DB::get_public_custom_hex_descriptions($terrain, $limit, $offset);
+
+        wp_send_json_success(array(
+            'tables' => $tables
+        ));
+    }
+
+    /**
+     * Copy another user's hex description table
+     */
+    public static function copy_hex_description_table() {
+        if (!self::verify_request()) {
+            return;
+        }
+
+        $user_id = get_current_user_id();
+        $source_table_id = isset($_POST['source_table_id']) ? intval($_POST['source_table_id']) : 0;
+        $new_name = isset($_POST['new_name']) ? sanitize_text_field($_POST['new_name']) : null;
+
+        if (!$source_table_id) {
+            wp_send_json_error(array('message' => 'Source table ID is required.'), 400);
+            return;
+        }
+
+        $result = HexGrinder_DB::copy_hex_description_table($source_table_id, $user_id, $new_name);
+
+        if (is_wp_error($result)) {
+            wp_send_json_error(array('message' => $result->get_error_message()), 500);
+            return;
+        }
+
+        wp_send_json_success(array(
+            'message' => 'Hex description table copied successfully!',
             'table_id' => $result
         ));
     }
