@@ -254,13 +254,14 @@
         }
 
         .sidebar .card.collapsible .card-body {
-            overflow: hidden;
+            overflow: visible;
             transition: max-height 0.3s ease, opacity 0.3s ease, padding 0.3s ease;
             max-height: 1000px;
             opacity: 1;
         }
 
         .sidebar .card.collapsible.collapsed .card-body {
+            overflow: hidden;
             max-height: 0;
             opacity: 0;
             padding-top: 0;
@@ -1794,7 +1795,7 @@
             padding: 0.75rem;
             border-radius: 4px;
             position: absolute;
-            z-index: 100;
+            z-index: 10000;
             bottom: 125%;
             left: 50%;
             transform: translateX(-50%);
@@ -2652,6 +2653,88 @@
 .toggle-text {
     color: var(--text-secondary);
     font-size: 0.95rem;
+}
+
+/* Settings Toggle Switch */
+.setting-control {
+    margin-bottom: 0.5rem;
+}
+
+.setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.setting-label-group {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.setting-label {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    transition: color 0.2s;
+}
+
+.setting-label.active {
+    color: var(--accent-gold);
+    font-weight: bold;
+}
+
+.toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 24px;
+    flex-shrink: 0;
+}
+
+.toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.toggle-slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    transition: 0.3s;
+    border-radius: 24px;
+}
+
+.toggle-slider:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 2px;
+    bottom: 2px;
+    background-color: var(--text-muted);
+    transition: 0.3s;
+    border-radius: 50%;
+}
+
+.toggle-switch input:checked + .toggle-slider {
+    background-color: var(--accent-mystic);
+    border-color: var(--accent-mystic);
+}
+
+.toggle-switch input:checked + .toggle-slider:before {
+    transform: translateX(20px);
+    background-color: var(--bg-card);
+}
+
+.toggle-switch input:focus + .toggle-slider {
+    box-shadow: 0 0 0 2px rgba(155, 89, 182, 0.3);
 }
 
 .share-user-form {
