@@ -254,13 +254,14 @@
         }
 
         .sidebar .card.collapsible .card-body {
-            overflow: hidden;
+            overflow: visible;
             transition: max-height 0.3s ease, opacity 0.3s ease, padding 0.3s ease;
             max-height: 1000px;
             opacity: 1;
         }
 
         .sidebar .card.collapsible.collapsed .card-body {
+            overflow: hidden;
             max-height: 0;
             opacity: 0;
             padding-top: 0;
