@@ -2675,6 +2675,12 @@
 .setting-label {
     color: var(--text-secondary);
     font-size: 0.95rem;
+    transition: color 0.2s;
+}
+
+.setting-label.active {
+    color: var(--accent-gold);
+    font-weight: bold;
 }
 
 .toggle-switch {

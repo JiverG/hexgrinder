@@ -1549,8 +1549,12 @@ let useChaosFactorForEncounters = false;
 
 function updateChaosFactorSetting() {
     const toggle = document.getElementById('useChaosFactorToggle');
+    const label = document.getElementById('chaosFactorLabel');
     if (toggle) {
         useChaosFactorForEncounters = toggle.checked;
+        if (label) {
+            label.classList.toggle('active', toggle.checked);
+        }
     }
 }
 

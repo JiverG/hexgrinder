@@ -250,7 +250,7 @@ if ($use_template && $is_logged_in) {
                         <div class="setting-control">
                             <div class="setting-row">
                                 <div class="setting-label-group">
-                                    <span class="setting-label">Use Chaos Factor</span>
+                                    <span class="setting-label" id="chaosFactorLabel">Use Chaos Factor</span>
                                     <span class="tooltip info-icon">?
                                         <span class="tooltip-text">When enabled, the Oracle's Chaos Factor (1-9) is added as a bonus to encounter rolls. Higher chaos means encounters skew toward later entries in the encounter table, typically yielding more intense or unusual results.</span>
                                     </span>
