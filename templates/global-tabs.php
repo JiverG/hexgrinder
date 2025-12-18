@@ -156,13 +156,75 @@ $show_save_buttons = isset($show_save_buttons) ? $show_save_buttons : false;
         <div class="dice-section">
             <div class="dice-section-title">Quick Roll</div>
             <div class="dice-grid">
-                <button class="dice-btn" onclick="rollDice(4)">d4</button>
-                <button class="dice-btn" onclick="rollDice(6)">d6</button>
-                <button class="dice-btn" onclick="rollDice(8)">d8</button>
-                <button class="dice-btn" onclick="rollDice(10)">d10</button>
-                <button class="dice-btn" onclick="rollDice(12)">d12</button>
-                <button class="dice-btn" onclick="rollDice(20)">d20</button>
-                <button class="dice-btn" onclick="rollDice(100)" style="grid-column: span 3;">d100</button>
+                <!-- d4: Tetrahedron (triangle) -->
+                <button class="dice-btn dice-shape" onclick="rollDice(4)" title="d4 - Tetrahedron">
+                    <svg class="dice-icon" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+                        <polygon points="20,4 36,34 4,34" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                        <text x="20" y="26" text-anchor="middle" fill="currentColor" font-size="11" font-weight="bold">4</text>
+                    </svg>
+                    <span class="dice-label">d4</span>
+                </button>
+                <!-- d6: Cube (hexahedron) -->
+                <button class="dice-btn dice-shape" onclick="rollDice(6)" title="d6 - Cube">
+                    <svg class="dice-icon" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+                        <polygon points="8,12 20,6 32,12 32,28 20,34 8,28" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                        <line x1="20" y1="6" x2="20" y2="20" stroke="currentColor" stroke-width="1.5"/>
+                        <line x1="8" y1="12" x2="20" y2="20" stroke="currentColor" stroke-width="1.5"/>
+                        <line x1="32" y1="12" x2="20" y2="20" stroke="currentColor" stroke-width="1.5"/>
+                        <text x="20" y="30" text-anchor="middle" fill="currentColor" font-size="11" font-weight="bold">6</text>
+                    </svg>
+                    <span class="dice-label">d6</span>
+                </button>
+                <!-- d8: Octahedron (diamond) -->
+                <button class="dice-btn dice-shape" onclick="rollDice(8)" title="d8 - Octahedron">
+                    <svg class="dice-icon" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+                        <polygon points="20,2 36,20 20,38 4,20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                        <line x1="4" y1="20" x2="36" y2="20" stroke="currentColor" stroke-width="1.5"/>
+                        <text x="20" y="24" text-anchor="middle" fill="currentColor" font-size="11" font-weight="bold">8</text>
+                    </svg>
+                    <span class="dice-label">d8</span>
+                </button>
+                <!-- d10: Pentagonal trapezohedron -->
+                <button class="dice-btn dice-shape" onclick="rollDice(10)" title="d10 - Pentagonal Trapezohedron">
+                    <svg class="dice-icon" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+                        <polygon points="20,2 34,14 30,34 10,34 6,14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                        <line x1="20" y1="2" x2="20" y2="18" stroke="currentColor" stroke-width="1.5"/>
+                        <line x1="6" y1="14" x2="20" y2="18" stroke="currentColor" stroke-width="1.5"/>
+                        <line x1="34" y1="14" x2="20" y2="18" stroke="currentColor" stroke-width="1.5"/>
+                        <text x="20" y="30" text-anchor="middle" fill="currentColor" font-size="10" font-weight="bold">10</text>
+                    </svg>
+                    <span class="dice-label">d10</span>
+                </button>
+                <!-- d12: Dodecahedron (pentagon) -->
+                <button class="dice-btn dice-shape" onclick="rollDice(12)" title="d12 - Dodecahedron">
+                    <svg class="dice-icon" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+                        <polygon points="20,3 37,15 31,35 9,35 3,15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                        <text x="20" y="24" text-anchor="middle" fill="currentColor" font-size="10" font-weight="bold">12</text>
+                    </svg>
+                    <span class="dice-label">d12</span>
+                </button>
+                <!-- d20: Icosahedron (triangle with facets) -->
+                <button class="dice-btn dice-shape" onclick="rollDice(20)" title="d20 - Icosahedron">
+                    <svg class="dice-icon" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+                        <polygon points="20,2 38,34 2,34" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                        <line x1="20" y1="2" x2="11" y2="34" stroke="currentColor" stroke-width="1"/>
+                        <line x1="20" y1="2" x2="29" y2="34" stroke="currentColor" stroke-width="1"/>
+                        <line x1="11" y1="34" x2="29" y2="34" stroke="currentColor" stroke-width="1"/>
+                        <line x1="6.5" y1="18" x2="33.5" y2="18" stroke="currentColor" stroke-width="1"/>
+                        <text x="20" y="30" text-anchor="middle" fill="currentColor" font-size="10" font-weight="bold">20</text>
+                    </svg>
+                    <span class="dice-label">d20</span>
+                </button>
+                <!-- d100: Percentile (two d10s) -->
+                <button class="dice-btn dice-shape dice-d100" onclick="rollDice(100)" title="d100 - Percentile">
+                    <svg class="dice-icon" viewBox="0 0 60 40" xmlns="http://www.w3.org/2000/svg">
+                        <polygon points="15,2 27,12 24,32 6,32 3,12" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                        <polygon points="45,2 57,12 54,32 36,32 33,12" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                        <text x="15" y="24" text-anchor="middle" fill="currentColor" font-size="9" font-weight="bold">00</text>
+                        <text x="45" y="24" text-anchor="middle" fill="currentColor" font-size="9" font-weight="bold">0</text>
+                    </svg>
+                    <span class="dice-label">d100</span>
+                </button>
             </div>
         </div>
 
