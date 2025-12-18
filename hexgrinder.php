@@ -416,6 +416,7 @@ class HexGrinder {
         add_action('wp_ajax_hexgrinder_set_active_encounters', array('HexGrinder_API', 'set_active_encounter_table'));
         add_action('wp_ajax_hexgrinder_get_custom_encounters', array('HexGrinder_API', 'get_custom_encounter_table'));
         add_action('wp_ajax_hexgrinder_copy_default_encounters', array('HexGrinder_API', 'copy_default_encounters'));
+        add_action('wp_ajax_hexgrinder_get_public_encounters', array('HexGrinder_API', 'get_public_encounter_tables'));
         add_action('wp_ajax_hexgrinder_copy_encounter_table', array('HexGrinder_API', 'copy_encounter_table'));
 
         // Non-logged in users - limited access
