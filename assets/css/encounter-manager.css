@@ -4,6 +4,13 @@
  * Dark fantasy theme matching the main HexGrinder aesthetic
  */
 
+/* Hide WordPress/theme entry header on this page */
+.page .entry-header,
+.page-template .entry-header,
+article .entry-header {
+    display: none !important;
+}
+
 /* Container */
 .hexgrinder-encounter-manager {
     max-width: 1400px;

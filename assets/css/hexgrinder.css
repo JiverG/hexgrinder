@@ -1945,7 +1945,8 @@
 .menu-tab {
     position: fixed;
     right: 0;
-    top: 0;
+    top: 50%;
+    transform: translateY(calc(-50% - 200px));
     z-index: 99999;
     display: flex;
     flex-direction: row-reverse;
@@ -1953,16 +1954,7 @@
     pointer-events: none;
 }
 
-/* Account for WordPress admin bar */
-body.admin-bar .menu-tab {
-    top: 32px;
-}
-
-@media screen and (max-width: 782px) {
-    body.admin-bar .menu-tab {
-        top: 46px;
-    }
-}
+/* WordPress admin bar adjustments removed - now using vertical positioning */
 
 .menu-handle {
     background: linear-gradient(135deg, var(--accent-gold) 0%, #b8962c 100%);

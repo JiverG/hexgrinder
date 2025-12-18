@@ -2949,9 +2949,67 @@ function toggleCard(titleElement) {
 }
 
 // =====================
+// SITE NAVIGATION UTILITIES
+// =====================
+
+/**
+ * Add Encounter Tables link to WordPress site navigation menu
+ */
+function addEncounterTablesLinkToNav() {
+    // Only add if user is logged in
+    if (typeof hexgrinderData !== 'undefined' && hexgrinderData.isLoggedIn) {
+        // Try to find primary navigation menu
+        const navSelectors = [
+            '.site-navigation ul.menu',
+            '.primary-navigation ul.menu',
+            '#site-navigation ul.menu',
+            '.main-navigation ul.menu',
+            'nav ul.menu',
+            'nav.primary-menu ul',
+            '.menu-primary-container ul'
+        ];
+
+        let navMenu = null;
+        for (const selector of navSelectors) {
+            navMenu = document.querySelector(selector);
+            if (navMenu) break;
+        }
+
+        if (navMenu) {
+            // Check if link already exists
+            const existingLink = navMenu.querySelector('a[href*="hex-encounter-tables"]');
+            if (!existingLink) {
+                // Create new menu item
+                const menuItem = document.createElement('li');
+                menuItem.className = 'menu-item menu-item-hexgrinder-encounters';
+
+                const link = document.createElement('a');
+                // Get the URL from WordPress if available
+                if (typeof hexgrinderData !== 'undefined' && hexgrinderData.dashboardUrl) {
+                    const baseUrl = hexgrinderData.dashboardUrl.replace('/hex-explorer-dashboard', '');
+                    link.href = baseUrl + '/hex-encounter-tables';
+                } else {
+                    link.href = '/hex-encounter-tables';
+                }
+                link.textContent = '📖 Encounter Tables';
+                link.style.display = 'inline-flex';
+                link.style.alignItems = 'center';
+                link.style.gap = '0.5rem';
+
+                menuItem.appendChild(link);
+                navMenu.appendChild(menuItem);
+            }
+        }
+    }
+}
+
+// =====================
 // INITIALIZATION
 // =====================
 document.addEventListener('DOMContentLoaded', async () => {
+    // Add Encounter Tables link to site navigation
+    addEncounterTablesLinkToNav();
+
     // Memory optimization: Encounter tables and descriptions are now generated server-side
     // No need to load them client-side anymore
 
