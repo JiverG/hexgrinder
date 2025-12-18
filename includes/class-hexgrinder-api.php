@@ -551,7 +551,7 @@ class HexGrinder_API {
     /**
      * Generate random encounter for a terrain (server-side)
      * Memory optimization: Encounter tables no longer loaded client-side
-     * Checks for active custom encounter tables first, then falls back to defaults
+     * Checks for active custom encounter tables first, then biome-specific tables, then falls back to defaults
      */
     public static function generate_encounter() {
         if (!self::verify_request(false)) { // No login required
@@ -559,6 +559,7 @@ class HexGrinder_API {
         }
 
         $terrain = isset($_POST['terrain']) ? sanitize_text_field($_POST['terrain']) : '';
+        $biome_set = isset($_POST['biome_set']) ? sanitize_text_field($_POST['biome_set']) : 'standard';
 
         if (empty($terrain)) {
             wp_send_json_error(array('message' => 'Terrain type is required.'), 400);
@@ -579,9 +580,16 @@ class HexGrinder_API {
             }
         }
 
-        // Fallback to default encounter file if no custom table
+        // Fallback to biome-specific or default encounter file if no custom table
         if (!$encounters_data) {
-            $encounter_file = HEXGRINDER_PLUGIN_DIR . 'encounters/' . $terrain . '.json';
+            // Try biome-specific encounter file first (e.g., encounters/frozen_north/forest.json)
+            $biome_encounter_file = HEXGRINDER_PLUGIN_DIR . 'encounters/' . $biome_set . '/' . $terrain . '.json';
+            $default_encounter_file = HEXGRINDER_PLUGIN_DIR . 'encounters/' . $terrain . '.json';
+
+            // Use biome-specific file if it exists, otherwise fall back to default
+            $encounter_file = (file_exists($biome_encounter_file) && $biome_set !== 'standard')
+                ? $biome_encounter_file
+                : $default_encounter_file;
 
             if (!file_exists($encounter_file)) {
                 wp_send_json_success(array(
