@@ -41,7 +41,7 @@ $terrains = array(
         </div>
         <div class="dashboard-header-right">
             <a href="<?php echo esc_url($dashboard_url); ?>" class="dashboard-btn secondary">
-                🗺️ My Maps
+                My Maps
             </a>
             <button id="createTableBtn" class="dashboard-btn primary">
                 ➕ Create New Table

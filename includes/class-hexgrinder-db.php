@@ -795,4 +795,258 @@ class HexGrinder_DB {
             null // New table
         );
     }
+
+    // =====================
+    // CUSTOM HEX DESCRIPTION OPERATIONS
+    // =====================
+
+    /**
+     * Get custom hex descriptions table name
+     */
+    public static function get_custom_hex_descriptions_table() {
+        global $wpdb;
+        return $wpdb->prefix . 'hexgrinder_custom_hex_descriptions';
+    }
+
+    /**
+     * Save custom hex descriptions
+     *
+     * descriptions_data structure:
+     * {
+     *   "terrains": ["description 1", "description 2", ...],
+     *   "features": ["feature 1", "feature 2", ...],
+     *   "atmosphere": ["atmosphere 1", "atmosphere 2", ...]
+     * }
+     */
+    public static function save_custom_hex_descriptions($user_id, $name, $terrain, $descriptions_data, $description = '', $is_public = false, $table_id = null) {
+        global $wpdb;
+        $table = self::get_custom_hex_descriptions_table();
+
+        // Validate descriptions data
+        $descriptions = json_decode($descriptions_data, true);
+        if (!$descriptions || !is_array($descriptions)) {
+            return new WP_Error('invalid_data', 'Invalid descriptions data format.');
+        }
+
+        // Validate structure - must have at least terrains array
+        if (!isset($descriptions['terrains']) || !is_array($descriptions['terrains'])) {
+            return new WP_Error('invalid_data', 'Descriptions must include a terrains array.');
+        }
+
+        // Validate minimum descriptions
+        if (count($descriptions['terrains']) < 3) {
+            return new WP_Error('invalid_data', 'Descriptions table must have at least 3 terrain descriptions.');
+        }
+
+        $data = array(
+            'user_id' => $user_id,
+            'name' => $name,
+            'terrain' => $terrain,
+            'description' => $description,
+            'descriptions_data' => $descriptions_data,
+            'is_public' => $is_public ? 1 : 0,
+            'updated_at' => current_time('mysql')
+        );
+
+        if ($table_id) {
+            // Update existing
+            $existing = $wpdb->get_row($wpdb->prepare(
+                "SELECT * FROM $table WHERE id = %d", $table_id
+            ));
+
+            if (!$existing || $existing->user_id != $user_id) {
+                return new WP_Error('unauthorized', 'Permission denied.');
+            }
+
+            $result = $wpdb->update(
+                $table,
+                $data,
+                array('id' => $table_id),
+                array('%d', '%s', '%s', '%s', '%s', '%d', '%s'),
+                array('%d')
+            );
+
+            return $result !== false ? $table_id : new WP_Error('db_error', 'Update failed.');
+        } else {
+            // Insert new
+            $data['created_at'] = current_time('mysql');
+            $result = $wpdb->insert(
+                $table,
+                $data,
+                array('%d', '%s', '%s', '%s', '%s', '%d', '%s', '%s')
+            );
+
+            return $result !== false ? $wpdb->insert_id : new WP_Error('db_error', 'Insert failed.');
+        }
+    }
+
+    /**
+     * Get user's custom hex description tables
+     */
+    public static function get_user_custom_hex_descriptions($user_id, $terrain = null) {
+        global $wpdb;
+        $table = self::get_custom_hex_descriptions_table();
+
+        $sql = "SELECT id, name, terrain, description, is_active, is_public,
+                created_at, updated_at
+                FROM $table WHERE user_id = %d";
+
+        $params = array($user_id);
+
+        if ($terrain) {
+            $sql .= " AND terrain = %s";
+            $params[] = $terrain;
+        }
+
+        $sql .= " ORDER BY terrain ASC, updated_at DESC";
+
+        return $wpdb->get_results($wpdb->prepare($sql, $params));
+    }
+
+    /**
+     * Get a single custom hex description table by ID
+     */
+    public static function get_custom_hex_description_table($table_id) {
+        global $wpdb;
+        $table = self::get_custom_hex_descriptions_table();
+
+        return $wpdb->get_row($wpdb->prepare(
+            "SELECT * FROM $table WHERE id = %d",
+            $table_id
+        ));
+    }
+
+    /**
+     * Set active hex description table
+     */
+    public static function set_active_custom_hex_descriptions($user_id, $table_id, $active) {
+        global $wpdb;
+        $table_name = self::get_custom_hex_descriptions_table();
+
+        $description_table = $wpdb->get_row($wpdb->prepare(
+            "SELECT * FROM $table_name WHERE id = %d", $table_id
+        ));
+
+        if (!$description_table || $description_table->user_id != $user_id) {
+            return new WP_Error('unauthorized', 'Permission denied.');
+        }
+
+        if ($active) {
+            // Deactivate other tables for same terrain
+            $wpdb->update(
+                $table_name,
+                array('is_active' => 0),
+                array('user_id' => $user_id, 'terrain' => $description_table->terrain),
+                array('%d'),
+                array('%d', '%s')
+            );
+        }
+
+        $result = $wpdb->update(
+            $table_name,
+            array('is_active' => $active ? 1 : 0),
+            array('id' => $table_id),
+            array('%d'),
+            array('%d')
+        );
+
+        return $result !== false;
+    }
+
+    /**
+     * Get active custom hex description table for user and terrain
+     */
+    public static function get_active_custom_hex_descriptions($user_id, $terrain) {
+        global $wpdb;
+        $table = self::get_custom_hex_descriptions_table();
+
+        return $wpdb->get_row($wpdb->prepare(
+            "SELECT * FROM $table WHERE user_id = %d AND terrain = %s AND is_active = 1 LIMIT 1",
+            $user_id,
+            $terrain
+        ));
+    }
+
+    /**
+     * Delete custom hex description table
+     */
+    public static function delete_custom_hex_description_table($table_id, $user_id) {
+        global $wpdb;
+        $table = self::get_custom_hex_descriptions_table();
+
+        // Verify ownership
+        $description_table = self::get_custom_hex_description_table($table_id);
+        if (!$description_table || $description_table->user_id != $user_id) {
+            return new WP_Error('unauthorized', 'Permission denied.');
+        }
+
+        $result = $wpdb->delete(
+            $table,
+            array('id' => $table_id),
+            array('%d')
+        );
+
+        return $result !== false;
+    }
+
+    /**
+     * Get public custom hex description tables
+     */
+    public static function get_public_custom_hex_descriptions($terrain = null, $limit = 50, $offset = 0) {
+        global $wpdb;
+        $table = self::get_custom_hex_descriptions_table();
+
+        $sql = "SELECT e.id, e.name, e.terrain, e.description, e.user_id,
+                e.created_at, e.updated_at, u.display_name as author_name
+                FROM $table e
+                LEFT JOIN {$wpdb->users} u ON e.user_id = u.ID
+                WHERE e.is_public = 1";
+
+        $params = array();
+
+        if ($terrain) {
+            $sql .= " AND e.terrain = %s";
+            $params[] = $terrain;
+        }
+
+        $sql .= " ORDER BY e.updated_at DESC LIMIT %d OFFSET %d";
+        $params[] = $limit;
+        $params[] = $offset;
+
+        if (empty($params)) {
+            return $wpdb->get_results($sql);
+        }
+
+        return $wpdb->get_results($wpdb->prepare($sql, $params));
+    }
+
+    /**
+     * Copy hex description table (for copying public tables)
+     */
+    public static function copy_hex_description_table($source_table_id, $user_id, $new_name = null) {
+        global $wpdb;
+
+        $source = self::get_custom_hex_description_table($source_table_id);
+
+        if (!$source) {
+            return new WP_Error('not_found', 'Source hex description table not found.');
+        }
+
+        // Can only copy public tables or own tables
+        if ($source->is_public != 1 && $source->user_id != $user_id) {
+            return new WP_Error('unauthorized', 'Cannot copy private hex description table.');
+        }
+
+        $name = $new_name ? $new_name : 'Copy of ' . $source->name;
+
+        return self::save_custom_hex_descriptions(
+            $user_id,
+            $name,
+            $source->terrain,
+            $source->descriptions_data,
+            $source->description,
+            false, // Don't make copies public by default
+            null // New table
+        );
+    }
 }

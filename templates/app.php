@@ -39,7 +39,7 @@ if ($use_template && $is_logged_in) {
 ?>
 
 <div id="hexgrinder-app" class="hexgrinder-container" data-map-id="<?php echo esc_attr($load_map_id); ?>" data-can-edit="<?php echo $can_edit ? '1' : '0'; ?>">
-    
+
     <!-- Menu Tab (Slide-out Panel) -->
     <div class="menu-tab" id="menuTab">
         <div class="menu-handle" onclick="toggleMenu()">
@@ -57,6 +57,9 @@ if ($use_template && $is_logged_in) {
                     </a>
                     <a href="<?php echo esc_url(get_permalink(get_page_by_path('hex-encounter-tables'))); ?>" class="menu-btn">
                         📖 Encounter Tables
+                    </a>
+                    <a href="<?php echo esc_url(get_permalink(get_page_by_path('hex-description-tables'))); ?>" class="menu-btn">
+                        🏞️ Hex Descriptions
                     </a>
                     <button type="button" class="menu-btn primary" id="saveMapBtn">
                         💾 Save

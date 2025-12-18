@@ -19,6 +19,7 @@ class HexGrinder_Shortcodes {
         add_shortcode('hexgrinder_dashboard', array(__CLASS__, 'render_dashboard'));
         add_shortcode('hexgrinder_map_builder', array(__CLASS__, 'render_map_builder'));
         add_shortcode('hexgrinder_encounter_manager', array(__CLASS__, 'render_encounter_manager'));
+        add_shortcode('hexgrinder_hex_description_manager', array(__CLASS__, 'render_hex_description_manager'));
         add_shortcode('hexgrinder_login_form', array(__CLASS__, 'render_login_form'));
     }
     
@@ -92,6 +93,26 @@ class HexGrinder_Shortcodes {
 
         // Include the encounter manager template
         include HEXGRINDER_PLUGIN_DIR . 'templates/encounter-manager.php';
+
+        return ob_get_clean();
+    }
+
+    /**
+     * Render the hex description manager
+     */
+    public static function render_hex_description_manager($atts) {
+        $atts = shortcode_atts(array(
+        ), $atts, 'hexgrinder_hex_description_manager');
+
+        // Check if user is logged in
+        if (!is_user_logged_in()) {
+            return self::render_login_prompt();
+        }
+
+        ob_start();
+
+        // Include the hex description manager template
+        include HEXGRINDER_PLUGIN_DIR . 'templates/hex-description-manager.php';
 
         return ob_get_clean();
     }

@@ -21,7 +21,7 @@ if (!defined('ABSPATH')) {
 define('HEXGRINDER_VERSION', '2.1.0');
 define('HEXGRINDER_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('HEXGRINDER_PLUGIN_URL', plugin_dir_url(__FILE__));
-define('HEXGRINDER_DB_VERSION', '1.2');
+define('HEXGRINDER_DB_VERSION', '1.3');
 
 /**
  * Main Plugin Class
@@ -221,6 +221,26 @@ class HexGrinder {
             KEY user_terrain_active (user_id, terrain, is_active)
         ) $charset_collate;";
 
+        // Custom hex descriptions table - stores user-created hex description sets
+        $table_custom_hex_descriptions = $wpdb->prefix . 'hexgrinder_custom_hex_descriptions';
+        $sql_custom_hex_descriptions = "CREATE TABLE $table_custom_hex_descriptions (
+            id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+            user_id bigint(20) unsigned NOT NULL,
+            name varchar(255) NOT NULL,
+            description text,
+            terrain varchar(20) NOT NULL,
+            is_active tinyint(1) DEFAULT 0,
+            is_public tinyint(1) DEFAULT 0,
+            descriptions_data longtext NOT NULL,
+            created_at datetime DEFAULT CURRENT_TIMESTAMP,
+            updated_at datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            PRIMARY KEY (id),
+            KEY user_id (user_id),
+            KEY terrain (terrain),
+            KEY is_active (is_active),
+            KEY user_terrain_active (user_id, terrain, is_active)
+        ) $charset_collate;";
+
         require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
         dbDelta($sql_maps);
         dbDelta($sql_notes);
@@ -230,7 +250,8 @@ class HexGrinder {
         dbDelta($sql_hexes);
         dbDelta($sql_dungeons);
         dbDelta($sql_custom_encounters);
-        
+        dbDelta($sql_custom_hex_descriptions);
+
         update_option('hexgrinder_db_version', HEXGRINDER_DB_VERSION);
     }
     
@@ -243,6 +264,7 @@ class HexGrinder {
         $dashboard_page = get_page_by_path('hex-explorer-dashboard');
         $builder_page = get_page_by_path('hex-map-builder');
         $encounters_page = get_page_by_path('hex-encounter-tables');
+        $hex_descriptions_page = get_page_by_path('hex-description-tables');
 
         if (!$explorer_page) {
             wp_insert_post(array(
@@ -282,6 +304,17 @@ class HexGrinder {
                 'post_title' => 'Encounter Tables',
                 'post_name' => 'hex-encounter-tables',
                 'post_content' => '[hexgrinder_encounter_manager]',
+                'post_status' => 'publish',
+                'post_type' => 'page',
+                'comment_status' => 'closed'
+            ));
+        }
+
+        if (!$hex_descriptions_page) {
+            wp_insert_post(array(
+                'post_title' => 'Hex Descriptions',
+                'post_name' => 'hex-description-tables',
+                'post_content' => '[hexgrinder_hex_description_manager]',
                 'post_status' => 'publish',
                 'post_type' => 'page',
                 'comment_status' => 'closed'
@@ -365,6 +398,33 @@ class HexGrinder {
 
             update_option('hexgrinder_db_version', '1.2');
         }
+
+        // Upgrade to version 1.3 - Add custom hex descriptions
+        if (version_compare($from_version, '1.3', '<')) {
+            $table_custom_hex_descriptions = $wpdb->prefix . 'hexgrinder_custom_hex_descriptions';
+            $sql_custom_hex_descriptions = "CREATE TABLE $table_custom_hex_descriptions (
+                id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+                user_id bigint(20) unsigned NOT NULL,
+                name varchar(255) NOT NULL,
+                description text,
+                terrain varchar(20) NOT NULL,
+                is_active tinyint(1) DEFAULT 0,
+                is_public tinyint(1) DEFAULT 0,
+                descriptions_data longtext NOT NULL,
+                created_at datetime DEFAULT CURRENT_TIMESTAMP,
+                updated_at datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                PRIMARY KEY (id),
+                KEY user_id (user_id),
+                KEY terrain (terrain),
+                KEY is_active (is_active),
+                KEY user_terrain_active (user_id, terrain, is_active)
+            ) $charset_collate;";
+
+            require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
+            dbDelta($sql_custom_hex_descriptions);
+
+            update_option('hexgrinder_db_version', '1.3');
+        }
     }
     
     /**
@@ -419,11 +479,22 @@ class HexGrinder {
         add_action('wp_ajax_hexgrinder_get_public_encounters', array('HexGrinder_API', 'get_public_encounter_tables'));
         add_action('wp_ajax_hexgrinder_copy_encounter_table', array('HexGrinder_API', 'copy_encounter_table'));
 
+        // Custom hex description table handlers
+        add_action('wp_ajax_hexgrinder_save_custom_hex_descriptions', array('HexGrinder_API', 'save_custom_hex_description_table'));
+        add_action('wp_ajax_hexgrinder_delete_custom_hex_descriptions', array('HexGrinder_API', 'delete_custom_hex_description_table'));
+        add_action('wp_ajax_hexgrinder_list_custom_hex_descriptions', array('HexGrinder_API', 'list_custom_hex_description_tables'));
+        add_action('wp_ajax_hexgrinder_set_active_hex_descriptions', array('HexGrinder_API', 'set_active_hex_description_table'));
+        add_action('wp_ajax_hexgrinder_get_custom_hex_descriptions', array('HexGrinder_API', 'get_custom_hex_description_table'));
+        add_action('wp_ajax_hexgrinder_copy_default_hex_descriptions', array('HexGrinder_API', 'copy_default_hex_descriptions'));
+        add_action('wp_ajax_hexgrinder_get_public_hex_descriptions', array('HexGrinder_API', 'get_public_hex_description_tables'));
+        add_action('wp_ajax_hexgrinder_copy_hex_description_table', array('HexGrinder_API', 'copy_hex_description_table'));
+
         // Non-logged in users - limited access
         add_action('wp_ajax_nopriv_hexgrinder_get_public_maps', array('HexGrinder_API', 'get_public_maps'));
         add_action('wp_ajax_nopriv_hexgrinder_generate_encounter', array('HexGrinder_API', 'generate_encounter'));
         add_action('wp_ajax_nopriv_hexgrinder_generate_hex_description', array('HexGrinder_API', 'generate_hex_description'));
         add_action('wp_ajax_nopriv_hexgrinder_get_public_encounters', array('HexGrinder_API', 'get_public_encounter_tables'));
+        add_action('wp_ajax_nopriv_hexgrinder_get_public_hex_descriptions', array('HexGrinder_API', 'get_public_hex_description_tables'));
         
         // Initialize shortcodes
         HexGrinder_Shortcodes::init();
@@ -571,6 +642,17 @@ class HexGrinder {
             wp_enqueue_script(
                 'hexgrinder-encounter-manager',
                 HEXGRINDER_PLUGIN_URL . 'assets/js/encounter-manager.js',
+                array('jquery', 'hexgrinder-app'),
+                HEXGRINDER_VERSION,
+                true
+            );
+        }
+
+        // Hex Description Manager script (if on hex description manager page)
+        if (strpos($post->post_content, '[hexgrinder_hex_description_manager]') !== false) {
+            wp_enqueue_script(
+                'hexgrinder-hex-description-manager',
+                HEXGRINDER_PLUGIN_URL . 'assets/js/hex-description-manager.js',
                 array('jquery', 'hexgrinder-app'),
                 HEXGRINDER_VERSION,
                 true
