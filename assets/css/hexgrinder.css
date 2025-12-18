@@ -1946,12 +1946,17 @@
     position: fixed;
     right: 0;
     top: 50%;
-    transform: translateY(calc(-50% - 200px));
+    transform: translateY(calc(-50% - 200px)) translateX(280px);
     z-index: 99999;
     display: flex;
     flex-direction: row-reverse;
-    align-items: flex-start;
+    align-items: center;
     pointer-events: none;
+    transition: transform 0.3s ease;
+}
+
+.menu-tab.open {
+    transform: translateY(calc(-50% - 200px)) translateX(0);
 }
 
 /* WordPress admin bar adjustments removed - now using vertical positioning */
@@ -1991,14 +1996,8 @@
     overflow-y: auto;
     display: flex;
     flex-direction: column;
-    transform: translateX(280px);
-    transition: transform 0.3s ease;
     order: 1;
     pointer-events: auto;
-}
-
-.menu-tab.open .menu-panel {
-    transform: translateX(0);
 }
 
 .menu-title {
