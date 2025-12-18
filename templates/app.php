@@ -396,6 +396,88 @@ if ($use_template && $is_logged_in) {
         </div><!-- End main-grid -->
     </div><!-- End container -->
 
+    <!-- Oracle Tab (Slide-out Panel - Left Side) -->
+    <div class="oracle-tab" id="oracleTab">
+        <div class="oracle-handle" onclick="toggleOracle()">
+            🔮 Oracle
+        </div>
+        <div class="oracle-panel">
+            <div class="oracle-title">
+                <span>🔮</span>
+                <span>Mythic Oracle</span>
+            </div>
+
+            <!-- Chaos Factor -->
+            <div class="oracle-section">
+                <div class="oracle-section-title">Chaos Factor</div>
+                <div class="chaos-control">
+                    <button class="meaning-btn" onclick="adjustChaos(-1)" style="padding:0.4rem 0.6rem;min-width:32px;">−</button>
+                    <span class="chaos-value" id="chaosValue">5</span>
+                    <input type="range" class="chaos-slider" id="chaosSlider"
+                           min="1" max="9" value="5" oninput="updateChaosDisplay()">
+                    <button class="meaning-btn" onclick="adjustChaos(1)" style="padding:0.4rem 0.6rem;min-width:32px;">+</button>
+                </div>
+                <div class="chaos-hint">Higher chaos = more likely "Yes" answers and random events</div>
+            </div>
+
+            <!-- Odds Selection -->
+            <div class="oracle-section">
+                <div class="oracle-section-title">Odds</div>
+                <select class="odds-select" id="oddsSelect">
+                    <option value="0">Impossible</option>
+                    <option value="1">No Way</option>
+                    <option value="2">Very Unlikely</option>
+                    <option value="3">Unlikely</option>
+                    <option value="4" selected>50/50</option>
+                    <option value="5">Likely</option>
+                    <option value="6">Very Likely</option>
+                    <option value="7">Near Sure Thing</option>
+                    <option value="8">A Sure Thing</option>
+                </select>
+                <button class="oracle-ask-btn" onclick="askOracle()">
+                    🎲 Ask the Oracle
+                </button>
+            </div>
+
+            <!-- Result Display -->
+            <div class="oracle-result-box" id="oracleResultBox" style="display: none;">
+                <div class="oracle-result-label">The Oracle Speaks</div>
+                <div class="oracle-result-value" id="oracleResultValue">Yes</div>
+                <div class="oracle-result-details" id="oracleResultDetails"></div>
+                <div class="oracle-result-roll" id="oracleResultRoll"></div>
+            </div>
+
+            <!-- Random Event Box -->
+            <div class="oracle-event-box" id="oracleEventBox" style="display: none;">
+                <div class="oracle-event-label">⚡ Random Event!</div>
+                <div class="oracle-event-text" id="oracleEventText"></div>
+            </div>
+
+            <!-- Meaning Tables -->
+            <div class="oracle-section">
+                <div class="oracle-section-title">Meaning Tables</div>
+                <div class="meaning-grid">
+                    <button class="meaning-btn" onclick="rollMeaning('action')">Action</button>
+                    <button class="meaning-btn" onclick="rollMeaning('subject')">Subject</button>
+                    <button class="meaning-btn" onclick="rollMeaning('both')">Action + Subject</button>
+                    <button class="meaning-btn" onclick="rollMeaning('event')">Random Event</button>
+                </div>
+                <div class="meaning-result" id="meaningResult" style="display: none;">
+                    <div class="meaning-result-words" id="meaningResultWords"></div>
+                </div>
+            </div>
+
+            <!-- History -->
+            <div class="oracle-section">
+                <div class="oracle-section-title">History</div>
+                <div class="oracle-history" id="oracleHistory">
+                    <div class="empty-state">No questions yet</div>
+                </div>
+                <button class="clear-oracle-btn" onclick="clearOracleHistory()">Clear History</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Dice Roller Tab (Slide-out Panel) -->
     <div class="dice-roller-tab" id="diceRollerTab">
         <div class="dice-roller-handle" onclick="toggleDiceRoller()">

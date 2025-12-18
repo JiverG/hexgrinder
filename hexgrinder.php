@@ -535,7 +535,15 @@ class HexGrinder {
             array(),
             HEXGRINDER_VERSION
         );
-        
+
+        // Oracle styles
+        wp_enqueue_style(
+            'hexgrinder-oracle',
+            HEXGRINDER_PLUGIN_URL . 'assets/css/oracle.css',
+            array(),
+            HEXGRINDER_VERSION
+        );
+
         // Dashboard styles (if on dashboard page)
         if (strpos($post->post_content, '[hexgrinder_dashboard]') !== false) {
             wp_enqueue_style(
@@ -616,7 +624,16 @@ class HexGrinder {
             HEXGRINDER_VERSION,
             true
         );
-        
+
+        // Oracle script
+        wp_enqueue_script(
+            'hexgrinder-oracle',
+            HEXGRINDER_PLUGIN_URL . 'assets/js/oracle.js',
+            array('hexgrinder-app'),
+            HEXGRINDER_VERSION,
+            true
+        );
+
         // API handler script
         wp_enqueue_script(
             'hexgrinder-api',
