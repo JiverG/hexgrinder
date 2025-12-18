@@ -1,0 +1,441 @@
+/**
+ * Oracle CSS
+ * Styling for the HexGrinder Mythic Oracle component
+ * Version: 1.0
+ * Last Updated: December 18, 2025
+ */
+
+/* =====================
+   ORACLE TAB STYLES
+   ===================== */
+
+.oracle-tab {
+    position: fixed;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%) translateX(-320px);
+    z-index: 999;
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    transition: transform 0.3s ease;
+}
+
+.oracle-tab.open {
+    transform: translateY(-50%) translateX(0);
+}
+
+.oracle-handle {
+    background: linear-gradient(135deg, var(--accent-frost) 0%, #3a7a9f 100%);
+    color: white;
+    padding: 1rem 0.5rem;
+    cursor: pointer;
+    border-radius: 0 4px 4px 0;
+    font-family: 'Cinzel', serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    box-shadow: 2px 0 8px rgba(0, 0, 0, 0.3);
+    transition: all 0.3s;
+}
+
+.oracle-handle:hover {
+    background: linear-gradient(135deg, #6cafcf 0%, #5c9fbf 100%);
+    box-shadow: 4px 0 16px rgba(92, 159, 191, 0.3);
+}
+
+.oracle-panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border-glow);
+    border-left: none;
+    border-radius: 0 4px 4px 0;
+    width: 320px;
+    max-height: 90vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 1.5rem;
+    box-shadow: 4px 0 16px rgba(0, 0, 0, 0.5);
+}
+
+.oracle-title {
+    font-family: 'Cinzel', serif;
+    font-size: 1.3rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--accent-frost);
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.oracle-section {
+    margin-bottom: 1.5rem;
+}
+
+.oracle-section-title {
+    font-family: 'Cinzel', serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: var(--text-secondary);
+    margin-bottom: 0.75rem;
+    text-transform: uppercase;
+}
+
+/* Chaos Factor Control */
+.chaos-control {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+}
+
+.chaos-label {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    min-width: 80px;
+}
+
+.chaos-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: var(--accent-frost);
+    min-width: 30px;
+    text-align: center;
+}
+
+.chaos-slider {
+    flex: 1;
+    height: 6px;
+    -webkit-appearance: none;
+    appearance: none;
+    background: var(--bg-elevated);
+    border-radius: 3px;
+    outline: none;
+}
+
+.chaos-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    background: var(--accent-frost);
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.chaos-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+    box-shadow: 0 0 8px rgba(92, 159, 191, 0.5);
+}
+
+.chaos-slider::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    background: var(--accent-frost);
+    border-radius: 50%;
+    cursor: pointer;
+    border: none;
+}
+
+.chaos-hint {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    font-style: italic;
+    margin-top: 0.25rem;
+}
+
+/* Odds Selection */
+.odds-select {
+    width: 100%;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    padding: 0.75rem;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.odds-select:hover {
+    border-color: var(--accent-frost);
+}
+
+.odds-select:focus {
+    outline: none;
+    border-color: var(--accent-frost);
+    box-shadow: 0 0 8px rgba(92, 159, 191, 0.3);
+}
+
+/* Ask Button */
+.oracle-ask-btn {
+    width: 100%;
+    background: linear-gradient(135deg, var(--accent-frost) 0%, #3a7a9f 100%);
+    border: none;
+    color: white;
+    padding: 1rem;
+    font-family: 'Cinzel', serif;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.3s;
+    margin-top: 0.5rem;
+}
+
+.oracle-ask-btn:hover {
+    background: linear-gradient(135deg, #6cafcf 0%, #5c9fbf 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(92, 159, 191, 0.4);
+}
+
+.oracle-ask-btn:active {
+    transform: translateY(0);
+}
+
+/* Result Display */
+.oracle-result-box {
+    background: var(--bg-elevated);
+    border: 2px solid var(--accent-frost);
+    border-radius: 4px;
+    padding: 1.25rem;
+    margin-top: 1rem;
+    text-align: center;
+}
+
+.oracle-result-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    margin-bottom: 0.5rem;
+    letter-spacing: 0.05em;
+}
+
+.oracle-result-value {
+    font-family: 'Cinzel', serif;
+    font-size: 1.8rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.5rem;
+}
+
+.oracle-result-value.extreme-yes {
+    color: #4ade80;
+    text-shadow: 0 0 10px rgba(74, 222, 128, 0.5);
+}
+
+.oracle-result-value.yes {
+    color: var(--accent-jade);
+}
+
+.oracle-result-value.no {
+    color: var(--accent-ember);
+}
+
+.oracle-result-value.extreme-no {
+    color: #ef4444;
+    text-shadow: 0 0 10px rgba(239, 68, 68, 0.5);
+}
+
+.oracle-result-details {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin-top: 0.5rem;
+}
+
+.oracle-result-roll {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    margin-top: 0.25rem;
+}
+
+/* Random Event Alert */
+.oracle-event-box {
+    background: linear-gradient(135deg, rgba(201, 168, 76, 0.1) 0%, rgba(201, 168, 76, 0.05) 100%);
+    border: 1px solid var(--accent-gold);
+    border-radius: 4px;
+    padding: 1rem;
+    margin-top: 0.75rem;
+    text-align: center;
+}
+
+.oracle-event-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    color: var(--accent-gold);
+    letter-spacing: 0.05em;
+    margin-bottom: 0.5rem;
+}
+
+.oracle-event-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem;
+    color: var(--text-primary);
+    font-style: italic;
+}
+
+/* History */
+.oracle-history {
+    max-height: 200px;
+    overflow-y: auto;
+    background: var(--bg-elevated);
+    border-radius: 4px;
+    padding: 0.75rem;
+}
+
+.oracle-history-entry {
+    padding: 0.5rem;
+    border-bottom: 1px solid var(--border-subtle);
+    font-size: 0.85rem;
+}
+
+.oracle-history-entry:last-child {
+    border-bottom: none;
+}
+
+.oracle-history-question {
+    font-family: 'Cormorant Garamond', serif;
+    color: var(--text-secondary);
+    font-style: italic;
+    margin-bottom: 0.25rem;
+}
+
+.oracle-history-answer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.oracle-history-result {
+    font-family: 'Cinzel', serif;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+}
+
+.oracle-history-result.extreme-yes {
+    color: #4ade80;
+}
+
+.oracle-history-result.yes {
+    color: var(--accent-jade);
+}
+
+.oracle-history-result.no {
+    color: var(--accent-ember);
+}
+
+.oracle-history-result.extreme-no {
+    color: #ef4444;
+}
+
+.oracle-history-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+
+.clear-oracle-btn {
+    width: 100%;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    padding: 0.5rem;
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: 4px;
+    margin-top: 0.5rem;
+    transition: all 0.2s;
+}
+
+.clear-oracle-btn:hover {
+    background: var(--accent-ember);
+    border-color: var(--accent-ember);
+    color: white;
+}
+
+/* Scrollbar styling for oracle history */
+.oracle-history::-webkit-scrollbar {
+    width: 6px;
+}
+
+.oracle-history::-webkit-scrollbar-track {
+    background: var(--bg-card);
+}
+
+.oracle-history::-webkit-scrollbar-thumb {
+    background: var(--border-subtle);
+    border-radius: 3px;
+}
+
+.oracle-history::-webkit-scrollbar-thumb:hover {
+    background: var(--border-glow);
+}
+
+/* Meaning Tables Section */
+.meaning-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+}
+
+.meaning-btn {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    padding: 0.6rem 0.5rem;
+    font-family: 'Cinzel', serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.2s;
+    text-align: center;
+}
+
+.meaning-btn:hover {
+    background: var(--accent-frost);
+    border-color: var(--accent-frost);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(92, 159, 191, 0.3);
+}
+
+.meaning-btn:active {
+    transform: translateY(0);
+}
+
+.meaning-result {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: 4px;
+    padding: 0.75rem;
+    margin-top: 0.75rem;
+    text-align: center;
+}
+
+.meaning-result-words {
+    font-family: 'Cinzel', serif;
+    font-size: 1.1rem;
+    color: var(--accent-frost);
+    font-weight: 600;
+}
