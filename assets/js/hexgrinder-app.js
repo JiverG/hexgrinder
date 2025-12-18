@@ -195,6 +195,7 @@ console.log('HexGrinder: Core variables initialized');
 
 // Get a random encounter from server (async)
 // This replaces the old client-side encounter table loading
+// Now supports biome-specific encounter tables
 async function getRandomEncounter(terrain) {
     try {
         const response = await fetch(hexgrinderData.ajaxUrl, {
@@ -205,7 +206,8 @@ async function getRandomEncounter(terrain) {
             body: new URLSearchParams({
                 action: 'hexgrinder_generate_encounter',
                 nonce: hexgrinderData.nonce,
-                terrain: terrain
+                terrain: terrain,
+                biome_set: currentBiomeSet || 'standard'
             })
         });
 
