@@ -136,10 +136,6 @@
     flex-shrink: 0;
 }
 
-.dice-icon text {
-    font-family: 'JetBrains Mono', monospace;
-}
-
 .dice-label {
     font-family: 'Cinzel', serif;
     font-size: 0.7rem;
@@ -252,7 +248,7 @@
     border: 2px solid var(--accent-gold);
     border-radius: 4px;
     padding: 1rem;
-    margin-top: 1rem;
+    margin-bottom: 1rem;
     text-align: center;
 }
 
