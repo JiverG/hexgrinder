@@ -623,7 +623,8 @@ class HexGrinder_API {
         // Determine biome file
         $biome_files = array(
             'standard' => 'hex_descriptions_standard.json',
-            'frozen_north' => 'hex_descriptions_frozen_north.json'
+            'frozen_north' => 'hex_descriptions_frozen_north.json',
+            'deep_dark' => 'hex_descriptions_deep_dark.json'
         );
 
         $biome_file = isset($biome_files[$biome_set]) ? $biome_files[$biome_set] : $biome_files['standard'];
