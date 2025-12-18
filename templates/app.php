@@ -40,15 +40,6 @@ if ($use_template && $is_logged_in) {
 
 <div id="hexgrinder-app" class="hexgrinder-container" data-map-id="<?php echo esc_attr($load_map_id); ?>" data-can-edit="<?php echo $can_edit ? '1' : '0'; ?>">
 
-    <!-- Site Navigation -->
-    <div class="hexgrinder-site-nav">
-        <a href="<?php echo esc_url(home_url('/')); ?>" class="hexgrinder-nav-link">HOME</a>
-        <a href="<?php echo esc_url(get_permalink(get_page_by_path('hex-explorer'))); ?>" class="hexgrinder-nav-link">HEX EXPLORER</a>
-        <a href="<?php echo esc_url(get_permalink(get_page_by_path('hex-explorer-dashboard'))); ?>" class="hexgrinder-nav-link">MY MAPS</a>
-        <a href="<?php echo esc_url(get_permalink(get_page_by_path('hex-encounter-tables'))); ?>" class="hexgrinder-nav-link">MY ENCOUNTERS</a>
-        <a href="<?php echo esc_url(get_permalink(get_page_by_path('hex-description-tables'))); ?>" class="hexgrinder-nav-link">MY HEXES</a>
-    </div>
-
     <!-- Menu Tab (Slide-out Panel) -->
     <div class="menu-tab" id="menuTab">
         <div class="menu-handle" onclick="toggleMenu()">

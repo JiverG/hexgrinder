@@ -29,15 +29,6 @@ if ($template_id && $is_logged_in) {
 
 <div id="hexgrinder-builder" class="hexgrinder-builder-container" data-template-id="<?php echo esc_attr($template_id); ?>">
 
-    <!-- Site Navigation -->
-    <div class="hexgrinder-site-nav">
-        <a href="<?php echo esc_url(home_url('/')); ?>" class="hexgrinder-nav-link">HOME</a>
-        <a href="<?php echo esc_url(get_permalink(get_page_by_path('hex-explorer'))); ?>" class="hexgrinder-nav-link">HEX EXPLORER</a>
-        <a href="<?php echo esc_url(get_permalink(get_page_by_path('hex-explorer-dashboard'))); ?>" class="hexgrinder-nav-link">MY MAPS</a>
-        <a href="<?php echo esc_url(get_permalink(get_page_by_path('hex-encounter-tables'))); ?>" class="hexgrinder-nav-link">MY ENCOUNTERS</a>
-        <a href="<?php echo esc_url(get_permalink(get_page_by_path('hex-description-tables'))); ?>" class="hexgrinder-nav-link">MY HEXES</a>
-    </div>
-
     <!-- Account Bar -->
     <div class="hexgrinder-account-bar">
         <div class="account-left">

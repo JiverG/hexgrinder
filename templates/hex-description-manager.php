@@ -40,15 +40,6 @@ $biome_sets = array(
 
 <div id="hexgrinder-hex-description-manager" class="hexgrinder-encounter-manager">
 
-    <!-- Site Navigation -->
-    <div class="hexgrinder-site-nav">
-        <a href="<?php echo esc_url(home_url('/')); ?>" class="hexgrinder-nav-link">HOME</a>
-        <a href="<?php echo esc_url(get_permalink(get_page_by_path('hex-explorer'))); ?>" class="hexgrinder-nav-link">HEX EXPLORER</a>
-        <a href="<?php echo esc_url(get_permalink(get_page_by_path('hex-explorer-dashboard'))); ?>" class="hexgrinder-nav-link">MY MAPS</a>
-        <a href="<?php echo esc_url(get_permalink(get_page_by_path('hex-encounter-tables'))); ?>" class="hexgrinder-nav-link">MY ENCOUNTERS</a>
-        <a href="<?php echo esc_url(get_permalink(get_page_by_path('hex-description-tables'))); ?>" class="hexgrinder-nav-link">MY HEXES</a>
-    </div>
-
     <!-- Header -->
     <div class="dashboard-header">
         <div class="dashboard-header-left">
