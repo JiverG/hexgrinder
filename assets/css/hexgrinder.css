@@ -110,6 +110,38 @@
             letter-spacing: 0.3em;
         }
 
+        /* Navigation - Encounter Tables Link */
+        .hexgrinder-nav-link {
+            color: var(--accent-gold) !important;
+            font-family: 'Cinzel', serif !important;
+            font-weight: 600 !important;
+            letter-spacing: 0.05em !important;
+            text-decoration: none !important;
+            transition: all 0.3s ease !important;
+            position: relative !important;
+        }
+
+        .hexgrinder-nav-link:hover {
+            color: var(--text-primary) !important;
+            text-shadow: 0 0 8px var(--glow-gold) !important;
+        }
+
+        .hexgrinder-nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: var(--accent-gold);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .hexgrinder-nav-link:hover::after {
+            transform: scaleX(1);
+        }
+
         h1 {
             font-family: 'Cinzel', serif;
             font-size: clamp(2rem, 5vw, 3.5rem);
@@ -1983,46 +2015,44 @@
 .menu-tab {
     position: fixed;
     right: 0;
-    top: 0;
+    top: 50%;
+    transform: translateY(calc(-50% - 200px)) translateX(280px);
     z-index: 99999;
     display: flex;
     flex-direction: row-reverse;
-    align-items: flex-start;
+    align-items: center;
     pointer-events: none;
+    transition: transform 0.3s ease;
 }
 
-/* Account for WordPress admin bar */
-body.admin-bar .menu-tab {
-    top: 32px;
+.menu-tab.open {
+    transform: translateY(calc(-50% - 200px)) translateX(0);
 }
 
-@media screen and (max-width: 782px) {
-    body.admin-bar .menu-tab {
-        top: 46px;
-    }
-}
+/* WordPress admin bar adjustments removed - now using vertical positioning */
 
 .menu-handle {
     background: linear-gradient(135deg, var(--accent-gold) 0%, #b8962c 100%);
     color: var(--bg-deep);
-    padding: 0.75rem 1rem;
+    padding: 1rem 0.5rem;
     cursor: pointer;
-    border-radius: 0 0 0 4px;
+    border-radius: 4px 0 0 4px;
     font-family: 'Cinzel', serif;
     font-size: 0.85rem;
     font-weight: 600;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    box-shadow: -2px 2px 8px rgba(0, 0, 0, 0.3);
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    box-shadow: -2px 0 8px rgba(0, 0, 0, 0.3);
     transition: all 0.3s;
     order: 2;
     pointer-events: auto;
-    white-space: nowrap;
 }
 
 .menu-handle:hover {
     background: linear-gradient(135deg, #e8d070 0%, #c9a84c 100%);
-    box-shadow: -4px 4px 16px rgba(201, 168, 76, 0.4);
+    box-shadow: -4px 0 16px rgba(201, 168, 76, 0.4);
 }
 
 .menu-panel {
@@ -2030,19 +2060,14 @@ body.admin-bar .menu-tab {
     background: var(--bg-card);
     border: 1px solid var(--border-subtle);
     border-right: none;
-    box-shadow: -2px 2px 16px rgba(0, 0, 0, 0.3);
+    border-radius: 4px 0 0 4px;
+    box-shadow: -2px 0 16px rgba(0, 0, 0, 0.3);
     max-height: 80vh;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
-    transform: translateX(280px);
-    transition: transform 0.3s ease;
     order: 1;
     pointer-events: auto;
-}
-
-.menu-tab.open .menu-panel {
-    transform: translateX(0);
 }
 
 .menu-title {

@@ -55,6 +55,9 @@ if ($use_template && $is_logged_in) {
                     <a href="<?php echo esc_url(get_permalink(get_page_by_path('hex-explorer-dashboard'))); ?>" class="menu-btn">
                         📁 My Maps
                     </a>
+                    <a href="<?php echo esc_url(get_permalink(get_page_by_path('hex-encounter-tables'))); ?>" class="menu-btn">
+                        📖 Encounter Tables
+                    </a>
                     <button type="button" class="menu-btn primary" id="saveMapBtn">
                         💾 Save
                     </button>

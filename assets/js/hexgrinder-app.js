@@ -2952,9 +2952,82 @@ function toggleCard(titleElement) {
 }
 
 // =====================
+// SITE NAVIGATION UTILITIES
+// =====================
+
+/**
+ * Add Encounter Tables link to WordPress site navigation menu
+ */
+function addEncounterTablesLinkToNav() {
+    // Only add if user is logged in
+    if (typeof hexgrinderData !== 'undefined' && hexgrinderData.isLoggedIn) {
+        // Try to find primary navigation menu
+        const navSelectors = [
+            '.site-navigation ul.menu',
+            '.primary-navigation ul.menu',
+            '#site-navigation ul.menu',
+            '.main-navigation ul.menu',
+            'nav ul.menu',
+            'nav.primary-menu ul',
+            '.menu-primary-container ul',
+            'header nav ul',
+            '.site-header nav ul',
+            '#masthead nav ul',
+            '.header-navigation ul'
+        ];
+
+        let navMenu = null;
+        let foundSelector = '';
+        for (const selector of navSelectors) {
+            navMenu = document.querySelector(selector);
+            if (navMenu) {
+                foundSelector = selector;
+                break;
+            }
+        }
+
+        if (navMenu) {
+            // Check if link already exists
+            const existingLink = navMenu.querySelector('a[href*="hex-encounter-tables"]');
+            if (!existingLink) {
+                // Create new menu item
+                const menuItem = document.createElement('li');
+                menuItem.className = 'menu-item menu-item-hexgrinder-encounters hexgrinder-encounters-nav';
+                menuItem.id = 'menu-item-encounters';
+
+                const link = document.createElement('a');
+                // Get the URL from WordPress if available
+                if (typeof hexgrinderData !== 'undefined' && hexgrinderData.dashboardUrl) {
+                    const baseUrl = hexgrinderData.dashboardUrl.replace('/hex-explorer-dashboard', '');
+                    link.href = baseUrl + '/hex-encounter-tables';
+                } else {
+                    link.href = '/hex-encounter-tables';
+                }
+                link.textContent = '📖 Encounter Tables';
+                link.className = 'hexgrinder-nav-link';
+                link.style.display = 'inline-flex';
+                link.style.alignItems = 'center';
+                link.style.gap = '0.3rem';
+                link.style.fontWeight = '600';
+
+                menuItem.appendChild(link);
+                navMenu.appendChild(menuItem);
+
+                console.log('HexGrinder: Added Encounter Tables link to navigation (' + foundSelector + ')');
+            }
+        } else {
+            console.log('HexGrinder: Navigation menu not found - tried selectors:', navSelectors);
+        }
+    }
+}
+
+// =====================
 // INITIALIZATION
 // =====================
 document.addEventListener('DOMContentLoaded', async () => {
+    // Add Encounter Tables link to site navigation
+    addEncounterTablesLinkToNav();
+
     // Memory optimization: Encounter tables and descriptions are now generated server-side
     // No need to load them client-side anymore
 
