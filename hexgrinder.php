@@ -264,6 +264,7 @@ class HexGrinder {
         $dashboard_page = get_page_by_path('hex-explorer-dashboard');
         $builder_page = get_page_by_path('hex-map-builder');
         $encounters_page = get_page_by_path('hex-encounter-tables');
+        $hex_descriptions_page = get_page_by_path('hex-description-tables');
 
         if (!$explorer_page) {
             wp_insert_post(array(
@@ -303,6 +304,17 @@ class HexGrinder {
                 'post_title' => 'Encounter Tables',
                 'post_name' => 'hex-encounter-tables',
                 'post_content' => '[hexgrinder_encounter_manager]',
+                'post_status' => 'publish',
+                'post_type' => 'page',
+                'comment_status' => 'closed'
+            ));
+        }
+
+        if (!$hex_descriptions_page) {
+            wp_insert_post(array(
+                'post_title' => 'Hex Descriptions',
+                'post_name' => 'hex-description-tables',
+                'post_content' => '[hexgrinder_hex_description_manager]',
                 'post_status' => 'publish',
                 'post_type' => 'page',
                 'comment_status' => 'closed'
@@ -630,6 +642,17 @@ class HexGrinder {
             wp_enqueue_script(
                 'hexgrinder-encounter-manager',
                 HEXGRINDER_PLUGIN_URL . 'assets/js/encounter-manager.js',
+                array('jquery', 'hexgrinder-app'),
+                HEXGRINDER_VERSION,
+                true
+            );
+        }
+
+        // Hex Description Manager script (if on hex description manager page)
+        if (strpos($post->post_content, '[hexgrinder_hex_description_manager]') !== false) {
+            wp_enqueue_script(
+                'hexgrinder-hex-description-manager',
+                HEXGRINDER_PLUGIN_URL . 'assets/js/hex-description-manager.js',
                 array('jquery', 'hexgrinder-app'),
                 HEXGRINDER_VERSION,
                 true

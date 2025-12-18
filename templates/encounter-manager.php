@@ -15,6 +15,7 @@ $user_id = get_current_user_id();
 $user = wp_get_current_user();
 $app_url = get_permalink(get_page_by_path('hex-explorer'));
 $dashboard_url = get_permalink(get_page_by_path('hex-explorer-dashboard'));
+$hex_descriptions_url = get_permalink(get_page_by_path('hex-description-tables'));
 
 // Define terrain types
 $terrains = array(
@@ -40,6 +41,9 @@ $terrains = array(
             <p class="dashboard-subtitle">Create and manage your own encounter tables</p>
         </div>
         <div class="dashboard-header-right">
+            <a href="<?php echo esc_url($hex_descriptions_url); ?>" class="dashboard-btn secondary">
+                🏞️ Hex Descriptions
+            </a>
             <a href="<?php echo esc_url($dashboard_url); ?>" class="dashboard-btn secondary">
                 🗺️ My Maps
             </a>
