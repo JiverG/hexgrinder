@@ -447,6 +447,9 @@ class HexGrinder {
         // Enqueue scripts and styles
         add_action('wp_enqueue_scripts', array($this, 'enqueue_public_assets'));
         add_action('admin_enqueue_scripts', array($this, 'enqueue_admin_assets'));
+
+        // Add global tabs to footer on all HexGrinder pages (except main app which includes them directly)
+        add_action('wp_footer', array($this, 'render_global_tabs'));
         
         // AJAX handlers
         add_action('wp_ajax_hexgrinder_save_map', array('HexGrinder_API', 'save_map'));
@@ -684,14 +687,14 @@ class HexGrinder {
         if (strpos($hook, 'hexgrinder') === false) {
             return;
         }
-        
+
         wp_enqueue_style(
             'hexgrinder-admin',
             HEXGRINDER_PLUGIN_URL . 'admin/css/admin.css',
             array(),
             HEXGRINDER_VERSION
         );
-        
+
         wp_enqueue_script(
             'hexgrinder-admin',
             HEXGRINDER_PLUGIN_URL . 'admin/js/admin.js',
@@ -699,6 +702,28 @@ class HexGrinder {
             HEXGRINDER_VERSION,
             true
         );
+    }
+
+    /**
+     * Render global tabs in footer for non-app HexGrinder pages
+     */
+    public function render_global_tabs() {
+        global $post;
+
+        // Only render on pages with hexgrinder shortcodes
+        if (!is_a($post, 'WP_Post') ||
+            (strpos($post->post_content, '[hexgrinder') === false)) {
+            return;
+        }
+
+        // Skip if this is the main app page (it includes tabs directly)
+        if (strpos($post->post_content, '[hexgrinder_app') !== false) {
+            return;
+        }
+
+        // Include the global tabs template
+        $show_save_buttons = false;
+        include HEXGRINDER_PLUGIN_DIR . 'templates/global-tabs.php';
     }
 }
 
