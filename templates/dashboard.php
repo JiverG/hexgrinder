@@ -27,6 +27,12 @@ $builder_url = get_permalink(get_page_by_path('hex-map-builder'));
             <p class="dashboard-subtitle">Welcome back, <?php echo esc_html($user->display_name); ?></p>
         </div>
         <div class="dashboard-header-right">
+            <a href="<?php echo esc_url(get_permalink(get_page_by_path('hex-encounter-tables'))); ?>" class="dashboard-btn secondary">
+                Encounter Tables
+            </a>
+            <a href="<?php echo esc_url(get_permalink(get_page_by_path('hex-description-tables'))); ?>" class="dashboard-btn secondary">
+                Hex Descriptions
+            </a>
             <a href="<?php echo esc_url($builder_url); ?>" class="dashboard-btn primary">
                 ➕ New Map
             </a>

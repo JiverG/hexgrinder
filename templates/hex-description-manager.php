@@ -15,7 +15,6 @@ $user_id = get_current_user_id();
 $user = wp_get_current_user();
 $app_url = get_permalink(get_page_by_path('hex-explorer'));
 $dashboard_url = get_permalink(get_page_by_path('hex-explorer-dashboard'));
-$encounters_url = get_permalink(get_page_by_path('hex-encounter-tables'));
 
 // Define terrain types
 $terrains = array(
@@ -48,11 +47,8 @@ $biome_sets = array(
             <p class="dashboard-subtitle">Create and manage your own terrain descriptions</p>
         </div>
         <div class="dashboard-header-right">
-            <a href="<?php echo esc_url($encounters_url); ?>" class="dashboard-btn secondary">
-                📖 Encounter Tables
-            </a>
             <a href="<?php echo esc_url($dashboard_url); ?>" class="dashboard-btn secondary">
-                🗺️ My Maps
+                My Maps
             </a>
             <button id="createTableBtn" class="dashboard-btn primary">
                 ➕ Create New Table
