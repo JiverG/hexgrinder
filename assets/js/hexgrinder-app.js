@@ -2966,13 +2966,21 @@ function addEncounterTablesLinkToNav() {
             '.main-navigation ul.menu',
             'nav ul.menu',
             'nav.primary-menu ul',
-            '.menu-primary-container ul'
+            '.menu-primary-container ul',
+            'header nav ul',
+            '.site-header nav ul',
+            '#masthead nav ul',
+            '.header-navigation ul'
         ];
 
         let navMenu = null;
+        let foundSelector = '';
         for (const selector of navSelectors) {
             navMenu = document.querySelector(selector);
-            if (navMenu) break;
+            if (navMenu) {
+                foundSelector = selector;
+                break;
+            }
         }
 
         if (navMenu) {
@@ -2981,7 +2989,8 @@ function addEncounterTablesLinkToNav() {
             if (!existingLink) {
                 // Create new menu item
                 const menuItem = document.createElement('li');
-                menuItem.className = 'menu-item menu-item-hexgrinder-encounters';
+                menuItem.className = 'menu-item menu-item-hexgrinder-encounters hexgrinder-encounters-nav';
+                menuItem.id = 'menu-item-encounters';
 
                 const link = document.createElement('a');
                 // Get the URL from WordPress if available
@@ -2992,13 +3001,19 @@ function addEncounterTablesLinkToNav() {
                     link.href = '/hex-encounter-tables';
                 }
                 link.textContent = '📖 Encounter Tables';
+                link.className = 'hexgrinder-nav-link';
                 link.style.display = 'inline-flex';
                 link.style.alignItems = 'center';
-                link.style.gap = '0.5rem';
+                link.style.gap = '0.3rem';
+                link.style.fontWeight = '600';
 
                 menuItem.appendChild(link);
                 navMenu.appendChild(menuItem);
+
+                console.log('HexGrinder: Added Encounter Tables link to navigation (' + foundSelector + ')');
             }
+        } else {
+            console.log('HexGrinder: Navigation menu not found - tried selectors:', navSelectors);
         }
     }
 }
