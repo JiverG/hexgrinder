@@ -49,7 +49,12 @@ if ($use_template && $is_logged_in) {
     <!-- Site Header -->
     <header class="site-header">
         <h1><?php echo esc_html(get_bloginfo('name')); ?></h1>
-        <p class="subtitle"><?php echo esc_html(get_bloginfo('description')); ?></p>
+        <?php
+        $tagline = get_bloginfo('description');
+        if (!empty($tagline)) :
+        ?>
+            <p class="subtitle"><?php echo esc_html($tagline); ?></p>
+        <?php endif; ?>
     </header>
 
     <div class="container">
