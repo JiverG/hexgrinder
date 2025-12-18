@@ -93,6 +93,38 @@
             letter-spacing: 0.3em;
         }
 
+        /* Navigation - Encounter Tables Link */
+        .hexgrinder-nav-link {
+            color: var(--accent-gold) !important;
+            font-family: 'Cinzel', serif !important;
+            font-weight: 600 !important;
+            letter-spacing: 0.05em !important;
+            text-decoration: none !important;
+            transition: all 0.3s ease !important;
+            position: relative !important;
+        }
+
+        .hexgrinder-nav-link:hover {
+            color: var(--text-primary) !important;
+            text-shadow: 0 0 8px var(--glow-gold) !important;
+        }
+
+        .hexgrinder-nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: var(--accent-gold);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .hexgrinder-nav-link:hover::after {
+            transform: scaleX(1);
+        }
+
         h1 {
             font-family: 'Cinzel', serif;
             font-size: clamp(2rem, 5vw, 3.5rem);
