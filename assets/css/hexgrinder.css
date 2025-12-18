@@ -1959,24 +1959,25 @@
 .menu-handle {
     background: linear-gradient(135deg, var(--accent-gold) 0%, #b8962c 100%);
     color: var(--bg-deep);
-    padding: 0.75rem 1rem;
+    padding: 1rem 0.5rem;
     cursor: pointer;
-    border-radius: 0 0 0 4px;
+    border-radius: 4px 0 0 4px;
     font-family: 'Cinzel', serif;
     font-size: 0.85rem;
     font-weight: 600;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    box-shadow: -2px 2px 8px rgba(0, 0, 0, 0.3);
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    box-shadow: -2px 0 8px rgba(0, 0, 0, 0.3);
     transition: all 0.3s;
     order: 2;
     pointer-events: auto;
-    white-space: nowrap;
 }
 
 .menu-handle:hover {
     background: linear-gradient(135deg, #e8d070 0%, #c9a84c 100%);
-    box-shadow: -4px 4px 16px rgba(201, 168, 76, 0.4);
+    box-shadow: -4px 0 16px rgba(201, 168, 76, 0.4);
 }
 
 .menu-panel {
@@ -1984,7 +1985,8 @@
     background: var(--bg-card);
     border: 1px solid var(--border-subtle);
     border-right: none;
-    box-shadow: -2px 2px 16px rgba(0, 0, 0, 0.3);
+    border-radius: 4px 0 0 4px;
+    box-shadow: -2px 0 16px rgba(0, 0, 0, 0.3);
     max-height: 80vh;
     overflow-y: auto;
     display: flex;
