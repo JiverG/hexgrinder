@@ -12,16 +12,19 @@
 .dice-roller-tab {
     position: fixed;
     right: 0;
-    top: 50%;
+    top: 60%;
     transform: translateY(-50%) translateX(320px);
+    -webkit-transform: translateY(-50%) translateX(320px);
     z-index: 999;
     display: flex;
     align-items: center;
     transition: transform 0.3s ease;
+    -webkit-transition: -webkit-transform 0.3s ease;
 }
 
 .dice-roller-tab.open {
     transform: translateY(-50%) translateX(0);
+    -webkit-transform: translateY(-50%) translateX(0);
 }
 
 .dice-roller-handle {

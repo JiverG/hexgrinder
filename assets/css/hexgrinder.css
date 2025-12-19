@@ -2060,18 +2060,20 @@
 .menu-tab {
     position: fixed;
     right: 0;
-    top: 50%;
-    transform: translateY(-100%) translateX(280px);
-    z-index: 99999;
+    top: 30%;
+    transform: translateY(-50%) translateX(280px);
+    -webkit-transform: translateY(-50%) translateX(280px);
+    z-index: 1000;
     display: flex;
     flex-direction: row-reverse;
     align-items: center;
-    pointer-events: none;
     transition: transform 0.3s ease;
+    -webkit-transition: -webkit-transform 0.3s ease;
 }
 
 .menu-tab.open {
-    transform: translateY(-100%) translateX(0);
+    transform: translateY(-50%) translateX(0);
+    -webkit-transform: translateY(-50%) translateX(0);
 }
 
 /* WordPress admin bar adjustments removed - now using vertical positioning */
@@ -2866,13 +2868,18 @@
    ===================== */
 
 @media (max-width: 768px) {
-    .menu-panel {
-        width: 240px;
-        transform: translateX(240px);
+    .menu-tab {
+        transform: translateY(-50%) translateX(240px);
+        -webkit-transform: translateY(-50%) translateX(240px);
     }
 
-    .menu-tab.open .menu-panel {
-        transform: translateX(0);
+    .menu-tab.open {
+        transform: translateY(-50%) translateX(0);
+        -webkit-transform: translateY(-50%) translateX(0);
+    }
+
+    .menu-panel {
+        width: 240px;
     }
     
     .dashboard-header {
