@@ -8,7 +8,7 @@
 // =====================
 // DICE ROLLER STATE
 // =====================
-let diceRollerOpen = true;
+let diceRollerOpen = false;
 let diceHistory = [];
 let currentModifier = 0;
 
@@ -122,11 +122,9 @@ function onModifierInputChange() {
  * @param {number} modifier - Applied modifier
  */
 function displayDiceResult(result, rolls, sides, count, modifier) {
-    const resultBox = document.getElementById('diceResultBox');
     const resultValue = document.getElementById('diceResultValue');
     const resultDetails = document.getElementById('diceResultDetails');
-    
-    resultBox.style.display = 'block';
+
     resultValue.textContent = result;
     
     // Build details string
@@ -223,12 +221,6 @@ function clearDiceHistory() {
  */
 function initializeDiceRoller() {
     console.log('Dice Roller initialized successfully');
-
-    // Open the dice roller on page load
-    const tab = document.getElementById('diceRollerTab');
-    if (tab && diceRollerOpen) {
-        tab.classList.add('open');
-    }
 }
 
 // Auto-initialize when included in a page with DOMContentLoaded
