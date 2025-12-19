@@ -29,37 +29,6 @@ if ($template_id && $is_logged_in) {
 
 <div id="hexgrinder-builder" class="hexgrinder-builder-container" data-template-id="<?php echo esc_attr($template_id); ?>">
 
-    <!-- Account Bar -->
-    <div class="hexgrinder-account-bar">
-        <div class="account-left">
-            <span class="app-title">🎨 Map Builder</span>
-            <?php if ($template_data) : ?>
-                <span class="template-name" id="currentTemplateName"><?php echo esc_html($template_data->map_name); ?></span>
-            <?php endif; ?>
-        </div>
-        <div class="account-right">
-            <?php if ($is_logged_in) : ?>
-                <span class="user-greeting">Welcome, <?php echo esc_html($user_name); ?></span>
-                <a href="<?php echo esc_url(get_permalink(get_page_by_path('hex-explorer-dashboard'))); ?>" class="account-btn">
-                    📁 My Maps
-                </a>
-                <a href="<?php echo esc_url(wp_logout_url(get_permalink())); ?>" class="account-btn logout">
-                    Logout
-                </a>
-            <?php else : ?>
-                <span class="guest-notice">Log in to save templates</span>
-                <a href="<?php echo esc_url(wp_login_url(get_permalink())); ?>" class="account-btn primary">
-                    Log In
-                </a>
-                <?php if (get_option('users_can_register')) : ?>
-                    <a href="<?php echo esc_url(wp_registration_url()); ?>" class="account-btn">
-                        Register
-                    </a>
-                <?php endif; ?>
-            <?php endif; ?>
-        </div>
-    </div>
-
     <div class="builder-container">
         <!-- Header -->
         <header class="builder-header">

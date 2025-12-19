@@ -2,6 +2,13 @@
  * HexGrinder Map Builder Styles
  */
 
+/* Hide WordPress/theme entry header on this page */
+.page .entry-header,
+.page-template .entry-header,
+article .entry-header {
+    display: none !important;
+}
+
 .hexgrinder-builder-container {
     min-height: 100vh;
     background: var(--bg-primary, #0a0e27);
