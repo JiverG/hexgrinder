@@ -38,12 +38,7 @@ $terrains = array(
         <div class="dashboard-header-left">
             <h1>📖 Custom Encounter Tables</h1>
             <p class="dashboard-subtitle">Create and manage your own encounter tables</p>
-        </div>
-        <div class="dashboard-header-right">
-            <a href="<?php echo esc_url($dashboard_url); ?>" class="dashboard-btn secondary">
-                My Maps
-            </a>
-            <button id="createTableBtn" class="dashboard-btn primary">
+            <button id="createTableBtn" class="dashboard-btn primary" style="margin-top: 0.5rem;">
                 ➕ Create New Table
             </button>
         </div>
