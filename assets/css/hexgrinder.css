@@ -2060,10 +2060,10 @@
 .menu-tab {
     position: fixed;
     right: 0;
-    top: 50%;
+    top: 30%;
     transform: translateY(-50%) translateX(280px);
     -webkit-transform: translateY(-50%) translateX(280px);
-    z-index: 999;
+    z-index: 1000;
     display: flex;
     align-items: center;
     transition: transform 0.3s ease;
