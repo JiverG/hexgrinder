@@ -8,7 +8,7 @@
 // =====================
 // DICE ROLLER STATE
 // =====================
-let diceRollerOpen = false;
+let diceRollerOpen = true;
 let diceHistory = [];
 let currentModifier = 0;
 
@@ -223,9 +223,12 @@ function clearDiceHistory() {
  */
 function initializeDiceRoller() {
     console.log('Dice Roller initialized successfully');
-    
-    // You can add any initialization code here if needed
-    // For example, loading saved preferences or history
+
+    // Open the dice roller on page load
+    const tab = document.getElementById('diceRollerTab');
+    if (tab && diceRollerOpen) {
+        tab.classList.add('open');
+    }
 }
 
 // Auto-initialize when included in a page with DOMContentLoaded
