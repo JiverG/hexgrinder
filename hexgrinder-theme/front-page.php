@@ -1,0 +1,262 @@
+<?php
+/**
+ * The front page template
+ *
+ * @package HexGrinder_Theme
+ */
+
+get_header();
+
+// Check if HexGrinder plugin is active
+$plugin_active = hexgrinder_theme_plugin_active();
+$hex_explorer = get_page_by_path('hex-explorer');
+$my_maps = get_page_by_path('hex-explorer-dashboard');
+?>
+
+<main id="primary" class="site-main">
+    
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="hero-content">
+            <div class="hero-icons">
+                <div class="hero-icon hex-side">⬡</div>
+                <div class="hero-icon hex-center">⬡</div>
+                <div class="hero-icon hex-side">⬡</div>
+            </div>
+            <h1 class="hero-title"><?php bloginfo('name'); ?></h1>
+            <p class="hero-subtitle"><?php bloginfo('description'); ?></p>
+            
+            <?php if ($plugin_active && $hex_explorer) : ?>
+                <div class="hero-buttons">
+                    <a href="<?php echo esc_url(get_permalink($hex_explorer)); ?>" class="btn btn-primary btn-large">
+                        🗺️ <?php _e('Start Exploring', 'hexgrinder-theme'); ?>
+                    </a>
+                    <?php if (is_user_logged_in() && $my_maps) : ?>
+                        <a href="<?php echo esc_url(get_permalink($my_maps)); ?>" class="btn btn-large">
+                            📁 <?php _e('My Maps', 'hexgrinder-theme'); ?>
+                        </a>
+                    <?php elseif (!is_user_logged_in()) : ?>
+                        <a href="<?php echo esc_url(wp_login_url(get_permalink($hex_explorer))); ?>" class="btn btn-large">
+                            🔑 <?php _e('Login to Save Maps', 'hexgrinder-theme'); ?>
+                        </a>
+                    <?php endif; ?>
+                </div>
+            <?php endif; ?>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features-section">
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">🗺️</div>
+                <h3><?php _e('Procedural Hex Maps', 'hexgrinder-theme'); ?></h3>
+                <p><?php _e('Explore infinite procedurally generated wilderness with 10+ terrain types and intelligent terrain placement.', 'hexgrinder-theme'); ?></p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">🏰</div>
+                <h3><?php _e('Dungeon Generation', 'hexgrinder-theme'); ?></h3>
+                <p><?php _e('Discover dungeons while exploring. Each dungeon is procedurally generated with rooms, corridors, and encounters.', 'hexgrinder-theme'); ?></p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">⚔️</div>
+                <h3><?php _e('Random Encounters', 'hexgrinder-theme'); ?></h3>
+                <p><?php _e('Terrain-specific encounter tables bring your exploration to life with unique events and discoveries.', 'hexgrinder-theme'); ?></p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">💾</div>
+                <h3><?php _e('Cloud Saves', 'hexgrinder-theme'); ?></h3>
+                <p><?php _e('Create an account to save your maps to the cloud. Auto-save ensures you never lose progress.', 'hexgrinder-theme'); ?></p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">👥</div>
+                <h3><?php _e('Share Maps', 'hexgrinder-theme'); ?></h3>
+                <p><?php _e('Share your maps with other players. Grant view or edit permissions for collaborative exploration.', 'hexgrinder-theme'); ?></p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">🎲</div>
+                <h3><?php _e('Built-in Dice Roller', 'hexgrinder-theme'); ?></h3>
+                <p><?php _e('Quick dice roller supports any combination of dice. Perfect for resolving encounters on the fly.', 'hexgrinder-theme'); ?></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <?php if ($plugin_active && $hex_explorer) : ?>
+    <section class="cta-section">
+        <div class="cta-content">
+            <h2><?php _e('Ready to Begin Your Adventure?', 'hexgrinder-theme'); ?></h2>
+            <p><?php _e('Start exploring uncharted wilderness, discover ancient dungeons, and create your own adventure.', 'hexgrinder-theme'); ?></p>
+            <a href="<?php echo esc_url(get_permalink($hex_explorer)); ?>" class="btn btn-primary btn-large">
+                <?php _e('Launch HexGrinder', 'hexgrinder-theme'); ?>
+            </a>
+        </div>
+    </section>
+    <?php endif; ?>
+
+</main>
+
+<style>
+/* Front Page Styles */
+.hero-section {
+    text-align: center;
+    padding: 6rem 2rem;
+    background: linear-gradient(180deg, var(--bg-deep) 0%, var(--bg-card) 100%);
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.hero-icons {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.hero-icon {
+    font-size: 5rem;
+}
+
+.hex-center {
+    animation: float-center 3s ease-in-out infinite;
+}
+
+.hex-side {
+    animation: float-side 3s ease-in-out infinite;
+}
+
+@keyframes float-center {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
+@keyframes float-side {
+    0%, 100% { transform: translateY(-10px); }
+    50% { transform: translateY(0); }
+}
+
+.hero-title {
+    font-size: clamp(2.5rem, 6vw, 4rem);
+    margin-bottom: 0.5rem;
+    background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent-gold) 50%, var(--text-primary) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.hero-subtitle {
+    font-size: 1.25rem;
+    color: var(--text-secondary);
+    margin-bottom: 2rem;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.hero-buttons {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.btn-large {
+    padding: 1rem 2rem;
+    font-size: 1rem;
+}
+
+/* Features Section */
+.features-section {
+    padding: 4rem 2rem;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+}
+
+.feature-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    padding: 2rem;
+    text-align: center;
+    transition: all 0.3s ease;
+}
+
+.feature-card:hover {
+    border-color: var(--border-glow);
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.feature-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+}
+
+.feature-card h3 {
+    font-family: 'Cinzel', serif;
+    color: var(--accent-gold);
+    margin-bottom: 0.75rem;
+}
+
+.feature-card p {
+    color: var(--text-secondary);
+    margin: 0;
+    line-height: 1.6;
+}
+
+/* CTA Section */
+.cta-section {
+    background: var(--bg-elevated);
+    padding: 4rem 2rem;
+    text-align: center;
+    border-top: 1px solid var(--border-subtle);
+}
+
+.cta-content {
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.cta-content h2 {
+    color: var(--accent-gold);
+    margin-bottom: 1rem;
+}
+
+.cta-content p {
+    color: var(--text-secondary);
+    margin-bottom: 2rem;
+    font-size: 1.1rem;
+}
+
+@media (max-width: 768px) {
+    .hero-section {
+        padding: 4rem 1.5rem;
+    }
+    
+    .hero-icon {
+        font-size: 3.5rem;
+    }
+    
+    .features-section {
+        padding: 3rem 1.5rem;
+    }
+    
+    .feature-card {
+        padding: 1.5rem;
+    }
+}
+</style>
+
+<?php
+get_footer();
