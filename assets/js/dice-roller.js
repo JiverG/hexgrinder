@@ -122,11 +122,9 @@ function onModifierInputChange() {
  * @param {number} modifier - Applied modifier
  */
 function displayDiceResult(result, rolls, sides, count, modifier) {
-    const resultBox = document.getElementById('diceResultBox');
     const resultValue = document.getElementById('diceResultValue');
     const resultDetails = document.getElementById('diceResultDetails');
-    
-    resultBox.style.display = 'block';
+
     resultValue.textContent = result;
     
     // Build details string
@@ -223,9 +221,6 @@ function clearDiceHistory() {
  */
 function initializeDiceRoller() {
     console.log('Dice Roller initialized successfully');
-    
-    // You can add any initialization code here if needed
-    // For example, loading saved preferences or history
 }
 
 // Auto-initialize when included in a page with DOMContentLoaded

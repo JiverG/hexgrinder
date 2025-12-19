@@ -153,7 +153,7 @@ $show_save_buttons = isset($show_save_buttons) ? $show_save_buttons : false;
         </div>
 
         <!-- Result Display (moved to top) -->
-        <div class="dice-result-box" id="diceResultBox" style="display: none;">
+        <div class="dice-result-box" id="diceResultBox">
             <div class="dice-result-label">Result</div>
             <div class="dice-result-value" id="diceResultValue">0</div>
             <div class="dice-result-details" id="diceResultDetails"></div>
