@@ -6,25 +6,40 @@
 <div id="helpContent">
     <div class="instructions-section">
         <h3>Getting Started</h3>
-        <p>HexGrinder is a solo hexcrawl exploration tool for tabletop RPGs. Begin by selecting your starting terrain and clicking <span class="instructions-highlight">Begin Expedition</span>.</p>
+        <p>HexGrinder is a solo hexcrawl exploration tool for tabletop RPGs. To begin:</p>
+        <ul>
+            <li>Select a <strong>Biome</strong> (Standard, Frozen North, or Deep Dark) to set the encounter and terrain flavor</li>
+            <li>Choose your <strong>Starting Terrain</strong> type</li>
+            <li>Click <span class="instructions-highlight">Begin Expedition</span> to start exploring</li>
+        </ul>
     </div>
 
     <div class="instructions-section">
         <h3>Hex States</h3>
         <ul>
-            <li><strong>Dark (Unrevealed)</strong> — Unknown terrain, click adjacent explored hexes to reveal</li>
-            <li><strong>Dim (Revealed)</strong> — Terrain visible, hover and click <span class="instructions-highlight">Explore</span> to enter</li>
-            <li><strong>Bright (Explored)</strong> — Fully visited with encounter rolled</li>
+            <li><strong>Dark (Unrevealed)</strong> — Unknown terrain, click to reveal when adjacent to your position</li>
+            <li><strong>Dim (Revealed)</strong> — Terrain visible but unexplored. Click to move there, then roll for encounter</li>
+            <li><strong>Bright (Explored)</strong> — Fully visited with encounter rolled. Click to travel through</li>
         </ul>
     </div>
 
     <div class="instructions-section">
         <h3>Exploration</h3>
-        <p>When you explore a hex, the system generates:</p>
+        <p>When you enter a hex, you'll see a terrain description. You can then choose to:</p>
         <ul>
-            <li>A terrain description for your location</li>
-            <li>A random encounter (neutral, dangerous, or settlement)</li>
-            <li>A chance to discover a dungeon entrance</li>
+            <li><strong>Roll for Encounter</strong> — Generate a random encounter and fully explore the hex</li>
+            <li><strong>Leave Without Exploring</strong> — Pass through without triggering an encounter (hex stays dim)</li>
+        </ul>
+        <p>Explored hexes may contain dungeons or settlements that you can revisit anytime.</p>
+    </div>
+
+    <div class="instructions-section">
+        <h3>Settlements</h3>
+        <p>When a settlement is discovered, it appears as a button on the hex. Settlements include:</p>
+        <ul>
+            <li>Villages, towns, and cities of various sizes</li>
+            <li>Points of Interest such as taverns, temples, markets, and guilds</li>
+            <li>Click the settlement button to view its details and locations</li>
         </ul>
     </div>
 
@@ -40,32 +55,94 @@
 
     <div class="instructions-section">
         <h3>Notes</h3>
-        <p>Every explored hex and dungeon room has notes that are auto-populated with descriptions and encounters. Click the note icon to view or add your own notes.</p>
+        <ul>
+            <li><strong>Hex Notes</strong> — Every explored hex has notes auto-populated with descriptions and encounters. Click <span class="instructions-highlight">View Notes</span> in the Current Position panel to add your own</li>
+            <li><strong>Room Notes</strong> — Dungeon rooms also have individual notes for tracking loot and events</li>
+            <li><strong>Party Notes</strong> — A separate notebook for campaign-wide information, NPCs, quests, and session logs</li>
+        </ul>
     </div>
 
     <div class="instructions-section">
         <h3>Map Controls</h3>
         <ul>
-            <li><span class="instructions-key">Click + Drag</span> — Pan the map</li>
-            <li><span class="instructions-key">Shift + Drag</span> — Pan over hexes</li>
+            <li><span class="instructions-key">Click + Drag</span> — Pan the map (on empty space)</li>
+            <li><span class="instructions-key">Shift + Drag</span> or <span class="instructions-key">Middle-click + Drag</span> — Pan over hexes</li>
             <li><span class="instructions-key">Scroll</span> or <span class="instructions-key">+/-</span> — Zoom in/out</li>
-            <li><span class="instructions-key">Recenter button</span> — Return to current position</li>
+            <li><span class="instructions-key">Recenter button (crosshair)</span> — Return to party position</li>
+        </ul>
+    </div>
+
+    <div class="instructions-section">
+        <h3>Settings</h3>
+        <p>Customize your exploration experience in the Settings panel:</p>
+        <ul>
+            <li><strong>Chaos Factor</strong> — When enabled, the Oracle's Chaos Factor (1-9) affects encounter rolls</li>
+            <li><strong>Adjacency Weight</strong> — Higher values make terrain more likely to match neighboring hexes</li>
+            <li><strong>Max Sea Tiles</strong> — Controls how much water appears on the map</li>
+            <li><strong>Dungeon Chance</strong> — Percentage chance a hex contains a dungeon when explored</li>
+        </ul>
+    </div>
+
+    <div class="instructions-section">
+        <h3>Visual Theme</h3>
+        <p>Change the appearance of terrain tiles using the <strong>Visual Theme</strong> panel. Different tile sets offer varied artistic styles for your map.</p>
+    </div>
+
+    <div class="instructions-section">
+        <h3>Terrain Types</h3>
+        <p>Use the <strong>Terrain Types</strong> panel to toggle which terrain types can appear on your map. Disabled terrains won't be generated when revealing new hexes.</p>
+    </div>
+
+    <div class="instructions-section">
+        <h3>Oracle (Solo Play Tool)</h3>
+        <p>The <span class="instructions-highlight">Oracle</span> tab on the left side provides Mythic-style yes/no questions:</p>
+        <ul>
+            <li>Set the <strong>Chaos Factor</strong> (1-9) to influence answer probability</li>
+            <li>Choose <strong>Odds</strong> from Impossible to A Sure Thing</li>
+            <li>Click <strong>Ask the Oracle</strong> for Yes/No answers with possible random events</li>
+            <li>Use <strong>Meaning Tables</strong> for Action, Subject, or Random Event inspiration</li>
+        </ul>
+    </div>
+
+    <div class="instructions-section">
+        <h3>Dice Roller</h3>
+        <p>The <span class="instructions-highlight">Dice</span> tab provides quick dice rolling:</p>
+        <ul>
+            <li>Click any die (d4, d6, d8, d10, d12, d20, d100) for a quick roll</li>
+            <li>Set a <strong>Modifier</strong> to add or subtract from rolls</li>
+            <li>Use the <strong>Dice Pool</strong> to roll multiple dice at once</li>
         </ul>
     </div>
 
     <div class="instructions-section">
         <h3>Save and Load</h3>
-        <p>Use <span class="instructions-highlight">Save Map</span> to download your expedition as a JSON file. Use <span class="instructions-highlight">Load Map</span> to restore a saved expedition.</p>
+        <ul>
+            <li><strong>Cloud Save</strong> — Logged-in users can save maps to the cloud via <span class="instructions-highlight">Subscriber Options</span></li>
+            <li><strong>Download JSON</strong> — Export your map as a local file for backup</li>
+            <li><strong>Load JSON</strong> — Import a previously saved map file</li>
+            <li><strong>My Maps</strong> — Access your saved cloud maps from the Subscriber Options tab</li>
+        </ul>
+    </div>
+
+    <div class="instructions-section">
+        <h3>Subscriber Features</h3>
+        <p>Logged-in subscribers have access to additional features via the <span class="instructions-highlight">Subscriber Options</span> tab:</p>
+        <ul>
+            <li><strong>My Maps</strong> — Browse, load, and manage your saved maps</li>
+            <li><strong>Encounter Tables</strong> — Customize encounter tables for different terrains</li>
+            <li><strong>Hex Descriptions</strong> — Create custom terrain descriptions</li>
+        </ul>
     </div>
 
     <div class="instructions-section">
         <h3>Tips for Solo Play</h3>
         <ul>
-            <li>Use the notes to record combat results, NPCs met, and story developments</li>
+            <li>Use the Oracle to answer questions about the world and NPC reactions</li>
+            <li>Use hex and party notes to record combat results, NPCs met, and story developments</li>
             <li>Interpret encounters creatively — a "bandit ambush" could be refugees or a test</li>
             <li>Let the map tell stories — nearby dungeons and settlements might be connected</li>
-            <li>Combine with oracle tools like Mythic GM Emulator for deeper solo play</li>
             <li>Save often to preserve your progress across sessions</li>
+            <li>Try different biomes for varied exploration experiences</li>
         </ul>
     </div>
 </div>
