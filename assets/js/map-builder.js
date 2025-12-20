@@ -139,14 +139,8 @@
         const terrainData = terrain ? TERRAIN_TYPES[terrain] : null;
         const isStartingHex = q === startingPosition.q && r === startingPosition.r;
 
-        // Determine main terrain icon display
-        let terrainIconDisplay = terrain ? terrainData.icon : '';
-
-        // Override terrain icon with dungeon gate if dungeon exists (matching explorer behavior)
-        if (hexData.dungeon && terrain) {
-            const dungeonIconUrl = hexgrinderData.pluginUrl + 'assets/images/dungeon-icon-gate.svg';
-            terrainIconDisplay = `<img src="${dungeonIconUrl}" alt="Dungeon" class="dungeon-gate-icon">`;
-        }
+        // Determine main terrain icon display (keep terrain icon, dungeon button provides visual cue)
+        const terrainIconDisplay = terrain ? terrainData.icon : '';
 
         // Build indicators (settlement button and note icon)
         let indicators = '';

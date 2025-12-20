@@ -1119,13 +1119,8 @@ function createHexElement(q, r, terrain = null, isRevealed = false, isExplored =
     const isCurrentPosition = currentPosition && q === currentPosition.q && r === currentPosition.r;
     const partyIcon = isCurrentPosition ? `<div class="hex-party-icon" title="Party Location - Click for party notes">📍</div>` : '';
 
-    // Show dungeon indicator in terrain icon if dungeon exists and hex is explored
-    let terrainIconDisplay = getTileOverlay(terrain);
-    if (hexData && (hexData.dungeon || hexData.hasDungeon || hexData.dungeonId) && isExplored) {
-        // Use custom dungeon gate SVG icon instead of terrain
-        const dungeonIconUrl = hexgrinderData.pluginUrl + 'assets/images/dungeon-icon-gate.svg';
-        terrainIconDisplay = `<img src="${dungeonIconUrl}" alt="Dungeon" class="dungeon-gate-icon">`;
-    }
+    // Get terrain icon display (dungeon button provides visual cue for dungeons)
+    const terrainIconDisplay = getTileOverlay(terrain);
 
     // Build tooltip for hex
     const hexTooltip = buildHexTooltip(hexData, q, r);
