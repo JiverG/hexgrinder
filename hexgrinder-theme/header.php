@@ -85,8 +85,8 @@ function hexgrinder_theme_fallback_menu() {
     $hex_descriptions = get_page_by_path('hex-description-tables');
     ?>
     <ul id="primary-menu">
-        <li class="<?php echo is_front_page() ? 'current-menu-item' : ''; ?>">
-            <a href="<?php echo esc_url(home_url('/')); ?>"><?php _e('Home', 'hexgrinder-theme'); ?></a>
+        <li>
+            <a href="https://hexgrinder.com/"><?php _e('Home', 'hexgrinder-theme'); ?></a>
         </li>
         <?php if ($hex_explorer) : ?>
         <li class="<?php echo is_page($hex_explorer->ID) ? 'current-menu-item' : ''; ?>">
