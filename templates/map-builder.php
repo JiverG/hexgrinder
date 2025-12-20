@@ -330,8 +330,8 @@ if ($template_id && $is_logged_in) {
                     <button class="dashboard-btn" onclick="addDungeonRoom()">
                         ➕ Add Room
                     </button>
-                    <button class="dashboard-btn" onclick="removeDungeonRoom()" id="removeRoomBtn" style="display: none;">
-                        ➖ Remove Room
+                    <button class="dashboard-btn" onclick="removeDungeonRoom()" id="removeRoomBtn">
+                        🗑️ Delete Room
                     </button>
                 </div>
 
@@ -359,13 +359,12 @@ if ($template_id && $is_logged_in) {
 
                 <div class="dungeon-editor-help">
                     <p><strong>Tips:</strong></p>
-                    <p>• <strong>Move Rooms Mode:</strong> Click and drag rooms to reposition them</p>
-                    <p>• <strong>Connect Rooms Mode:</strong> Click and drag between two rooms to add/remove corridors</p>
-                    <p>• <strong>Edit Room Mode:</strong> Click a room to open room details</p>
-                    <p>• Click a room to select it</p>
-                    <p>• Ctrl+click room to toggle entrance</p>
-                    <p>• Mouse wheel to zoom in/out (or use +/− buttons)</p>
-                    <p>• Right-click + drag to pan the view</p>
+                    <p>• <strong>Left-click:</strong> Select a room</p>
+                    <p>• <strong>Left-click + hold:</strong> Drag to connect two rooms with a corridor</p>
+                    <p>• <strong>Right-click:</strong> Quick click opens room details, drag to pan the view</p>
+                    <p>• <strong>Ctrl+click:</strong> Toggle room as entrance</p>
+                    <p>• <strong>Mouse wheel:</strong> Zoom in/out (or use +/− buttons)</p>
+                    <p>• <strong>Double-click:</strong> Open room details</p>
                 </div>
             </div>
             <div class="modal-footer">
