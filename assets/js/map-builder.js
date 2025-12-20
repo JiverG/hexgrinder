@@ -142,9 +142,10 @@
         // Determine main terrain icon display
         let terrainIconDisplay = terrain ? terrainData.icon : '';
 
-        // Override terrain icon with dungeon door if dungeon exists (matching explorer behavior)
+        // Override terrain icon with dungeon gate if dungeon exists (matching explorer behavior)
         if (hexData.dungeon && terrain) {
-            terrainIconDisplay = '🚪';
+            const dungeonIconUrl = hexgrinderData.pluginUrl + 'assets/images/dungeon-icon-gate.svg';
+            terrainIconDisplay = `<img src="${dungeonIconUrl}" alt="Dungeon" class="dungeon-gate-icon">`;
         }
 
         // Build indicators (settlement button and note icon)

@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dungeon Icon Preview</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #1a1a2e;
+            color: #eee;
+            margin: 0;
+            padding: 40px;
+            min-height: 100vh;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 40px;
+            color: #fff;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .icons-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 60px;
+        }
+        .icon-card {
+            background: #2d2d44;
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+        }
+        .icon-card h2 {
+            margin: 0 0 10px 0;
+            font-size: 1.2em;
+            color: #fff;
+        }
+        .icon-card p {
+            margin: 0 0 20px 0;
+            color: #aaa;
+            font-size: 0.9em;
+        }
+        .icon-display {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        .size-preview {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        .size-preview span {
+            font-size: 0.75em;
+            color: #888;
+        }
+        .icon-wrapper {
+            background: #1a1a2e;
+            border-radius: 8px;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Hex preview section */
+        h2.section-title {
+            text-align: center;
+            margin: 40px 0 30px;
+            color: #fff;
+        }
+        .hex-preview {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+        .hex-container {
+            text-align: center;
+        }
+        .hex-container p {
+            margin-top: 10px;
+            color: #aaa;
+            font-size: 0.85em;
+        }
+        .hex {
+            width: 100px;
+            height: 115px;
+            background: #3d6b3d;
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        .hex-icon {
+            margin-top: -5px;
+        }
+        .hex-coord {
+            font-size: 10px;
+            color: rgba(255,255,255,0.7);
+            margin-top: 5px;
+        }
+
+        /* Comparison with emoji */
+        .comparison {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 60px;
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+        .comparison-item {
+            text-align: center;
+        }
+        .comparison-item .label {
+            margin-top: 10px;
+            color: #aaa;
+            font-size: 0.85em;
+        }
+        .emoji-display {
+            font-size: 32px;
+            background: #2d2d44;
+            width: 64px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Dungeon Icon Options</h1>
+
+        <div class="icons-grid">
+            <div class="icon-card">
+                <h2>Stone Archway with Skull</h2>
+                <p>dungeon-icon.svg</p>
+                <div class="icon-display">
+                    <div class="size-preview">
+                        <div class="icon-wrapper">
+                            <img src="dungeon-icon.svg" width="64" height="64" alt="Dungeon icon">
+                        </div>
+                        <span>64px</span>
+                    </div>
+                    <div class="size-preview">
+                        <div class="icon-wrapper">
+                            <img src="dungeon-icon.svg" width="32" height="32" alt="Dungeon icon">
+                        </div>
+                        <span>32px</span>
+                    </div>
+                    <div class="size-preview">
+                        <div class="icon-wrapper">
+                            <img src="dungeon-icon.svg" width="24" height="24" alt="Dungeon icon">
+                        </div>
+                        <span>24px</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="icon-card">
+                <h2>Natural Cave Entrance</h2>
+                <p>dungeon-icon-simple.svg</p>
+                <div class="icon-display">
+                    <div class="size-preview">
+                        <div class="icon-wrapper">
+                            <img src="dungeon-icon-simple.svg" width="64" height="64" alt="Cave icon">
+                        </div>
+                        <span>64px</span>
+                    </div>
+                    <div class="size-preview">
+                        <div class="icon-wrapper">
+                            <img src="dungeon-icon-simple.svg" width="32" height="32" alt="Cave icon">
+                        </div>
+                        <span>32px</span>
+                    </div>
+                    <div class="size-preview">
+                        <div class="icon-wrapper">
+                            <img src="dungeon-icon-simple.svg" width="24" height="24" alt="Cave icon">
+                        </div>
+                        <span>24px</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="icon-card">
+                <h2>Castle Portcullis Gate</h2>
+                <p>dungeon-icon-gate.svg</p>
+                <div class="icon-display">
+                    <div class="size-preview">
+                        <div class="icon-wrapper">
+                            <img src="dungeon-icon-gate.svg" width="64" height="64" alt="Gate icon">
+                        </div>
+                        <span>64px</span>
+                    </div>
+                    <div class="size-preview">
+                        <div class="icon-wrapper">
+                            <img src="dungeon-icon-gate.svg" width="32" height="32" alt="Gate icon">
+                        </div>
+                        <span>32px</span>
+                    </div>
+                    <div class="size-preview">
+                        <div class="icon-wrapper">
+                            <img src="dungeon-icon-gate.svg" width="24" height="24" alt="Gate icon">
+                        </div>
+                        <span>24px</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h2 class="section-title">On Hex Tiles</h2>
+        <div class="hex-preview">
+            <div class="hex-container">
+                <div class="hex">
+                    <img src="dungeon-icon.svg" width="28" height="28" class="hex-icon" alt="Dungeon">
+                    <span class="hex-coord">2,3</span>
+                </div>
+                <p>Skull Archway</p>
+            </div>
+            <div class="hex-container">
+                <div class="hex">
+                    <img src="dungeon-icon-simple.svg" width="28" height="28" class="hex-icon" alt="Cave">
+                    <span class="hex-coord">2,3</span>
+                </div>
+                <p>Cave Entrance</p>
+            </div>
+            <div class="hex-container">
+                <div class="hex">
+                    <img src="dungeon-icon-gate.svg" width="28" height="28" class="hex-icon" alt="Gate">
+                    <span class="hex-coord">2,3</span>
+                </div>
+                <p>Portcullis Gate</p>
+            </div>
+        </div>
+
+        <h2 class="section-title">Comparison with Current Emoji</h2>
+        <div class="comparison">
+            <div class="comparison-item">
+                <div class="emoji-display">🚪</div>
+                <p class="label">Current (door emoji)</p>
+            </div>
+            <div class="comparison-item">
+                <div class="icon-wrapper">
+                    <img src="dungeon-icon.svg" width="48" height="48" alt="Dungeon">
+                </div>
+                <p class="label">Skull Archway</p>
+            </div>
+            <div class="comparison-item">
+                <div class="icon-wrapper">
+                    <img src="dungeon-icon-simple.svg" width="48" height="48" alt="Cave">
+                </div>
+                <p class="label">Cave Entrance</p>
+            </div>
+            <div class="comparison-item">
+                <div class="icon-wrapper">
+                    <img src="dungeon-icon-gate.svg" width="48" height="48" alt="Gate">
+                </div>
+                <p class="label">Portcullis Gate</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

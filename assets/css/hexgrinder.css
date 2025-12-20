@@ -586,6 +586,13 @@
             margin-bottom: 2px;
         }
 
+        .hex-terrain-icon .dungeon-gate-icon {
+            width: 28px;
+            height: 28px;
+            display: block;
+            filter: drop-shadow(0 1px 2px rgba(0,0,0,0.5));
+        }
+
         .hex-coord {
             font-family: 'JetBrains Mono', monospace;
             font-size: 0.65rem;

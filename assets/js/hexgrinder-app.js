@@ -1118,7 +1118,9 @@ function createHexElement(q, r, terrain = null, isRevealed = false, isExplored =
     // Show dungeon indicator in terrain icon if dungeon exists and hex is explored
     let terrainIconDisplay = getTileOverlay(terrain);
     if (hexData && (hexData.dungeon || hexData.hasDungeon || hexData.dungeonId) && isExplored) {
-        terrainIconDisplay = '🚪'; // Show dungeon door icon instead of terrain
+        // Use custom dungeon gate SVG icon instead of terrain
+        const dungeonIconUrl = hexgrinderData.pluginUrl + 'assets/images/dungeon-icon-gate.svg';
+        terrainIconDisplay = `<img src="${dungeonIconUrl}" alt="Dungeon" class="dungeon-gate-icon">`;
     }
 
     // Build tooltip for hex
