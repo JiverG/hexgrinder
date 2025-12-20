@@ -703,8 +703,9 @@
         /* Settlement Button on Hex */
         .hex-settlement-btn {
             position: absolute;
-            bottom: 4px;
-            left: 8px;
+            top: 50%;
+            left: 4px;
+            transform: translateY(-50%);
             background: transparent;
             border: none;
             padding: 2px;
