@@ -1072,24 +1072,25 @@
             pointer-events: none;
         }
 
-        .hex.unrevealed svg image {
-            opacity: 0.3;
-            filter: brightness(0.5);
-        }
-
-        .hex.revealed-unexplored svg image {
-            opacity: 0.5;
-            filter: brightness(0.6);
+        /* Base SVG styling - must come before state-specific overrides */
+        .hex svg {
+            transition: all 0.3s ease;
         }
 
         .hex svg image {
             opacity: 1.0;
-            filter: brightness(1.0);
             transition: all 0.3s ease;
         }
 
-        .hex svg {
-            transition: all 0.3s ease;
+        /* State-specific overrides */
+        .hex.unrevealed svg {
+            opacity: 0.3;
+            filter: brightness(0.5);
+        }
+
+        .hex.revealed-unexplored svg {
+            opacity: 0.5;
+            filter: sepia(60%) brightness(0.7);
         }
 
         .hex-border {
