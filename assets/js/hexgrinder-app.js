@@ -1184,6 +1184,8 @@ function setupHexEventDelegation() {
         if (e.target.closest('.hex-dungeon-btn')) {
             e.stopPropagation();
             e.preventDefault();
+            // Load and render the dungeon for this hex
+            loadAndRenderDungeon(q, r);
             const dungeonCard = document.getElementById('dungeonMapCard');
             if (dungeonCard) {
                 dungeonCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -2374,8 +2376,11 @@ function revealEncounter() {
     // Check if this is a template hex with pre-existing data
     const isTemplateHex = hex.fromTemplate;
     const hasTemplateNote = hex.note && hex.note.trim() !== '';
-    const hasTemplateDungeon = hex.dungeon !== null && hex.dungeon !== undefined;
+    const hasTemplateDungeon = hex.hasDungeon || hex.dungeonId || (hex.dungeon !== null && hex.dungeon !== undefined);
     const hasTemplateSettlement = hex.hasSettlement === true;
+
+    // Track dungeon name for modal display (dungeon data is saved to DB and cleared from memory)
+    let discoveredDungeonName = null;
 
     // Build the note content
     let noteContent = '';
@@ -2421,6 +2426,7 @@ function revealEncounter() {
             // Check if generateDungeon function exists (loaded from dungeon.js)
             if (typeof generateDungeon === 'function') {
                 const dungeonData = generateDungeon(q, r);
+                discoveredDungeonName = dungeonData.name;
                 noteContent += '--- Dungeon ---\n' + dungeonData.name + '\n\n';
 
                 // Memory optimization: Save dungeon to database and store only ID
@@ -2429,6 +2435,7 @@ function revealEncounter() {
                 });
             } else if (typeof window.generateDungeon === 'function') {
                 const dungeonData = window.generateDungeon(q, r);
+                discoveredDungeonName = dungeonData.name;
                 noteContent += '--- Dungeon ---\n' + dungeonData.name + '\n\n';
 
                 // Memory optimization: Save dungeon to database and store only ID
@@ -2438,6 +2445,7 @@ function revealEncounter() {
             } else {
                 console.warn('generateDungeon function not available - dungeon.js may not be loaded');
                 const dungeonData = { name: 'Mysterious Dungeon', rooms: [] };
+                discoveredDungeonName = dungeonData.name;
                 noteContent += '--- Dungeon ---\nMysterious Dungeon\n\n';
 
                 // Memory optimization: Save dungeon to database and store only ID
@@ -2452,6 +2460,7 @@ function revealEncounter() {
         // Template dungeon - add info to note
         // For template dungeons, we still need to save to database for lazy loading
         if (hex.dungeon) {
+            discoveredDungeonName = hex.dungeon.name;
             noteContent += '--- Dungeon ---\n' + hex.dungeon.name + '\n';
             noteContent += 'Pre-placed dungeon from map template.\n\n';
 
@@ -2464,6 +2473,10 @@ function revealEncounter() {
                 // Clear from memory after saving
                 delete hex.dungeon;
             }
+        } else if (hex.hasDungeon || hex.dungeonId) {
+            // Template dungeon already saved to database
+            discoveredDungeonName = 'Dungeon';
+            noteContent += '--- Dungeon ---\nPre-placed dungeon from map template.\n\n';
         }
     }
 
@@ -2510,8 +2523,8 @@ function revealEncounter() {
     // Show encounter text
     if (encounterText) {
         let fullText = encounter.text;
-        if (hex.dungeon) {
-            fullText += `\n\n🚪 You discovered a dungeon: ${hex.dungeon.name}!`;
+        if (discoveredDungeonName) {
+            fullText += `\n\n🚪 You discovered a dungeon: ${discoveredDungeonName}!`;
         }
         encounterText.textContent = fullText;
         encounterText.style.display = 'block';
