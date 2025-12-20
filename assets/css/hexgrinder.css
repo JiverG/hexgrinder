@@ -741,6 +741,7 @@
             padding: 4px 8px;
             box-shadow: 0 4px 12px rgba(26, 74, 122, 0.8), 0 0 20px rgba(74, 154, 222, 0.6);
             animation: settlement-pulse 1s infinite;
+            z-index: 100;
         }
 
         .hex-settlement-btn:hover .settlement-btn-icon {
@@ -801,6 +802,7 @@
             padding: 4px 8px;
             box-shadow: 0 4px 12px rgba(139, 0, 0, 0.8), 0 0 20px rgba(255, 0, 0, 0.6);
             animation: dungeon-pulse 1s infinite;
+            z-index: 100;
         }
 
         .hex-dungeon-btn:hover .dungeon-btn-icon {
