@@ -1096,12 +1096,17 @@ function createHexElement(q, r, terrain = null, isRevealed = false, isExplored =
     const noteIconClass = hasCustomNote ? 'hex-note-icon has-note' : 'hex-note-icon';
     const noteIcon = `<div class="${noteIconClass}" title="${hasCustomNote ? 'View/Edit Note' : 'Add Note'}">📝</div>`;
 
+    // Check if party is at this position (needed for enter button state)
+    const isCurrentPosition = currentPosition && q === currentPosition.q && r === currentPosition.r;
+    const partyNotHereClass = isCurrentPosition ? '' : ' party-not-here';
+
     // Add settlement button if settlement is present and hex is explored
     let settlementButton = '';
     if (hexData && hexData.hasSettlement && isExplored) {
         const settlementType = hexData.settlementType || 'Settlement';
         const settlementIconUrl = hexgrinderData.pluginUrl + 'assets/images/settlement-icon.svg';
-        settlementButton = `<button class="hex-settlement-btn" title="Enter ${settlementType}">
+        const title = isCurrentPosition ? `Enter ${settlementType}` : `${settlementType} (move party here to enter)`;
+        settlementButton = `<button class="hex-settlement-btn${partyNotHereClass}" title="${title}">
             <img src="${settlementIconUrl}" alt="Settlement" class="settlement-btn-icon">
             <span class="settlement-btn-text">ENTER</span>
         </button>`;
@@ -1112,14 +1117,12 @@ function createHexElement(q, r, terrain = null, isRevealed = false, isExplored =
     let dungeonButton = '';
     if (hexData && (hexData.dungeon || hexData.hasDungeon || hexData.dungeonId) && isExplored) {
         const dungeonIconUrl = hexgrinderData.pluginUrl + 'assets/images/dungeon-icon-gate.svg';
-        dungeonButton = `<button class="hex-dungeon-btn" title="Enter Dungeon">
+        const title = isCurrentPosition ? 'Enter Dungeon' : 'Dungeon (move party here to enter)';
+        dungeonButton = `<button class="hex-dungeon-btn${partyNotHereClass}" title="${title}">
             <img src="${dungeonIconUrl}" alt="Dungeon" class="dungeon-btn-icon">
             <span class="dungeon-btn-text">ENTER</span>
         </button>`;
     }
-
-    // Add party location icon if this is the current position
-    const isCurrentPosition = currentPosition && q === currentPosition.q && r === currentPosition.r;
     const partyIcon = isCurrentPosition ? `<div class="hex-party-icon" title="Party Location - Click for party notes">📍</div>` : '';
 
     // Get terrain icon display (dungeon button provides visual cue for dungeons)
@@ -1200,23 +1203,29 @@ function setupHexEventDelegation() {
             return;
         }
 
-        // Handle settlement button click
-        if (e.target.closest('.hex-settlement-btn')) {
+        // Handle settlement button click (only if party is here)
+        const settlementBtn = e.target.closest('.hex-settlement-btn');
+        if (settlementBtn) {
             e.stopPropagation();
             e.preventDefault();
-            openSettlementModal(q, r);
+            if (!settlementBtn.classList.contains('party-not-here')) {
+                openSettlementModal(q, r);
+            }
             return;
         }
 
-        // Handle dungeon button click
-        if (e.target.closest('.hex-dungeon-btn')) {
+        // Handle dungeon button click (only if party is here)
+        const dungeonBtn = e.target.closest('.hex-dungeon-btn');
+        if (dungeonBtn) {
             e.stopPropagation();
             e.preventDefault();
-            // Load and render the dungeon for this hex
-            loadAndRenderDungeon(q, r);
-            const dungeonCard = document.getElementById('dungeonMapCard');
-            if (dungeonCard) {
-                dungeonCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            if (!dungeonBtn.classList.contains('party-not-here')) {
+                // Load and render the dungeon for this hex
+                loadAndRenderDungeon(q, r);
+                const dungeonCard = document.getElementById('dungeonMapCard');
+                if (dungeonCard) {
+                    dungeonCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
             }
             return;
         }

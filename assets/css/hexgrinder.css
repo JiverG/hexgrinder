@@ -761,6 +761,28 @@
             }
         }
 
+        /* Disable enter button hover when party is not in hex */
+        .hex-settlement-btn.party-not-here {
+            cursor: default;
+        }
+
+        .hex-settlement-btn.party-not-here:hover {
+            background: transparent;
+            border: none;
+            padding: 2px;
+            box-shadow: none;
+            animation: none;
+            z-index: 20;
+        }
+
+        .hex-settlement-btn.party-not-here:hover .settlement-btn-icon {
+            display: block;
+        }
+
+        .hex-settlement-btn.party-not-here:hover .settlement-btn-text {
+            display: none;
+        }
+
         /* Dungeon Entrance Button on Hex */
         .hex-dungeon-btn {
             position: absolute;
@@ -820,6 +842,28 @@
             50% {
                 box-shadow: 0 4px 12px rgba(139, 0, 0, 0.9), 0 0 20px rgba(255, 0, 0, 0.7);
             }
+        }
+
+        /* Disable enter button hover when party is not in hex */
+        .hex-dungeon-btn.party-not-here {
+            cursor: default;
+        }
+
+        .hex-dungeon-btn.party-not-here:hover {
+            background: transparent;
+            border: none;
+            padding: 2px;
+            box-shadow: none;
+            animation: none;
+            z-index: 20;
+        }
+
+        .hex-dungeon-btn.party-not-here:hover .dungeon-btn-icon {
+            display: block;
+        }
+
+        .hex-dungeon-btn.party-not-here:hover .dungeon-btn-text {
+            display: none;
         }
 
         /* Party Location Icon */
