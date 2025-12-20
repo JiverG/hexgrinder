@@ -115,6 +115,12 @@ if ($use_template && $is_logged_in) {
                                     <option value="wasteland">💀 Wasteland</option>
                                 </select>
                             </div>
+                            <div class="starting-terrain" style="margin-top:1rem;">
+                                <label style="display:flex; align-items:center; gap:0.5rem; cursor:pointer; font-size:0.9rem; color:var(--text-primary);">
+                                    <input type="checkbox" id="startWithSettlement" style="width:1.1rem; height:1.1rem; cursor:pointer;">
+                                    <span>🏘️ Start with a settlement</span>
+                                </label>
+                            </div>
                             <button class="action-btn" onclick="startExpedition()">Begin Expedition</button>
                         </div>
                         
