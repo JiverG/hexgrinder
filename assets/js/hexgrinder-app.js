@@ -361,28 +361,31 @@ const HEX_DIRECTIONS = [
 // =====================
 // Memory optimization: LRU cache for hex data
 // Only keeps most recently accessed hexes in memory (default 200)
+// Uses a single Map with access time stored as _accessTime property on cached items
 class HexCache {
     constructor(maxSize = 200) {
         this.maxSize = maxSize;
         this.cache = new Map();
-        this.accessOrder = new Map(); // Track access time
         this.accessCounter = 0;
     }
 
     get(key) {
         if (this.cache.has(key)) {
-            // Update access time
-            this.accessOrder.set(key, ++this.accessCounter);
-            return this.cache.get(key);
+            const value = this.cache.get(key);
+            // Update access time on the cached item itself
+            value._accessTime = ++this.accessCounter;
+            return value;
         }
         return null;
     }
 
     set(key, value) {
+        // Store access time on the value itself
+        value._accessTime = ++this.accessCounter;
+
         // If key exists, update it
         if (this.cache.has(key)) {
             this.cache.set(key, value);
-            this.accessOrder.set(key, ++this.accessCounter);
             return;
         }
 
@@ -393,7 +396,6 @@ class HexCache {
 
         // Add new entry
         this.cache.set(key, value);
-        this.accessOrder.set(key, ++this.accessCounter);
     }
 
     has(key) {
@@ -402,23 +404,22 @@ class HexCache {
 
     delete(key) {
         this.cache.delete(key);
-        this.accessOrder.delete(key);
     }
 
     clear() {
         this.cache.clear();
-        this.accessOrder.clear();
         this.accessCounter = 0;
     }
 
     evictLRU() {
-        // Find the least recently used item
+        // Find the least recently used item by checking _accessTime on each cached value
         let lruKey = null;
         let lruTime = Infinity;
 
-        for (const [key, time] of this.accessOrder) {
-            if (time < lruTime) {
-                lruTime = time;
+        for (const [key, value] of this.cache) {
+            const accessTime = value._accessTime || 0;
+            if (accessTime < lruTime) {
+                lruTime = accessTime;
                 lruKey = key;
             }
         }
@@ -430,7 +431,6 @@ class HexCache {
                 this.saveHexToDatabase(lruKey, hex);
             }
             this.cache.delete(lruKey);
-            this.accessOrder.delete(lruKey);
         }
     }
 
@@ -994,25 +994,37 @@ function generateTerrain(q, r) {
 // =====================
 // HEX RENDERING
 // =====================
+
+// Memory optimization: Cache SVG templates per terrain type
+const svgTemplateCache = new Map();
+
 function createHexSVG(terrain) {
-    const imagePath = getTileImagePath(terrain || 'unexplored');
-    
+    const cacheKey = terrain || 'unexplored';
+
+    // Return cached template if available
+    if (svgTemplateCache.has(cacheKey)) {
+        return svgTemplateCache.get(cacheKey);
+    }
+
+    const imagePath = getTileImagePath(cacheKey);
+    let svgTemplate;
+
     if (imagePath) {
-        // Use image tile if available
-        const uniqueId = `hex-clip-${terrain}-${Math.random().toString(36).substr(2, 9)}`;
-        return `
+        // Use image tile if available - use terrain-based clipPath ID instead of random
+        const clipId = `hex-clip-${cacheKey}`;
+        svgTemplate = `
             <svg viewBox="0 0 100 115" class="hex-svg">
                 <defs>
-                    <clipPath id="${uniqueId}">
+                    <clipPath id="${clipId}">
                         <polygon points="50,0 100,28.75 100,86.25 50,115 0,86.25 0,28.75"/>
                     </clipPath>
                 </defs>
-                <image href="${imagePath}" 
-                       x="0" y="0" 
+                <image href="${imagePath}"
+                       x="0" y="0"
                        width="100" height="115"
-                       clip-path="url(#${uniqueId})"
+                       clip-path="url(#${clipId})"
                        preserveAspectRatio="xMidYMid slice"/>
-                <polygon class="hex-border" 
+                <polygon class="hex-border"
                          points="50,0 100,28.75 100,86.25 50,115 0,86.25 0,28.75"
                          fill="none"
                          stroke="rgba(255,255,255,0.2)"
@@ -1022,14 +1034,18 @@ function createHexSVG(terrain) {
     } else {
         // Fall back to SVG color fills
         const fillClass = terrain ? `hex-fill-${terrain}` : 'hex-fill-unexplored';
-        
-        return `
+
+        svgTemplate = `
             <svg viewBox="0 0 100 115">
-                <polygon class="${fillClass}" 
+                <polygon class="${fillClass}"
                          points="50,0 100,28.75 100,86.25 50,115 0,86.25 0,28.75"/>
             </svg>
         `;
     }
+
+    // Cache the template
+    svgTemplateCache.set(cacheKey, svgTemplate);
+    return svgTemplate;
 }
 
 function createHexElement(q, r, terrain = null, isRevealed = false, isExplored = false) {
@@ -1113,117 +1129,141 @@ function createHexElement(q, r, terrain = null, isRevealed = false, isExplored =
         hex.classList.add('active');
     }
 
-    hex.addEventListener('click', (e) => {
-        // Don't handle click if it's on the explore button or other interactive elements
-        if (e.target.closest('.hex-explore-btn')) {
-            return;
-        }
-        if (e.target.closest('.hex-note-icon') || e.target.closest('.hex-settlement-btn') || e.target.closest('.hex-dungeon-btn') || e.target.closest('.hex-party-icon')) {
-            return;
-        }
-        handleHexClick(q, r);
-    });
-    
-    // Attach explore button click handler if button exists
-    if (isRevealed && !isExplored) {
-        const exploreBtn = hex.querySelector('.hex-explore-btn');
-        if (exploreBtn) {
-            exploreBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                e.preventDefault();
-                rollEncounter(q, r);
-            });
-        }
-    }
-    
-    // Attach note icon click handler
-    const noteIconEl = hex.querySelector('.hex-note-icon');
-    if (noteIconEl) {
-        noteIconEl.addEventListener('click', (e) => {
-            e.stopPropagation();
-            e.preventDefault();
-            openNoteModal(q, r);
-        });
-    }
-    
-    // Attach settlement button click handler
-    const settlementBtn = hex.querySelector('.hex-settlement-btn');
-    if (settlementBtn) {
-        settlementBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            e.preventDefault();
-            openNoteModal(q, r);
-        });
-    }
+    // Memory optimization: Event listeners are now handled via delegation in setupHexEventDelegation()
+    // No individual event listeners are attached to hex elements
 
-    // Attach dungeon button click handler
-    const dungeonBtn = hex.querySelector('.hex-dungeon-btn');
-    if (dungeonBtn) {
-        dungeonBtn.addEventListener('click', (e) => {
+    return hex;
+}
+
+// =====================
+// HEX EVENT DELEGATION
+// =====================
+// Memory optimization: Single delegated event handler instead of 9+ listeners per hex
+let hexEventDelegationInitialized = false;
+let partyIconDragStartTime = 0;
+
+function setupHexEventDelegation() {
+    if (hexEventDelegationInitialized) return;
+
+    const mapEl = document.getElementById('hexMap');
+    if (!mapEl) return;
+
+    // Delegated click handler for all hex interactions
+    mapEl.addEventListener('click', (e) => {
+        const hexEl = e.target.closest('.hex');
+        if (!hexEl) return;
+
+        const q = parseInt(hexEl.dataset.q, 10);
+        const r = parseInt(hexEl.dataset.r, 10);
+
+        // Handle explore button click
+        if (e.target.closest('.hex-explore-btn')) {
             e.stopPropagation();
             e.preventDefault();
-            // Scroll to the dungeon display section
+            rollEncounter(q, r);
+            return;
+        }
+
+        // Handle note icon click
+        if (e.target.closest('.hex-note-icon')) {
+            e.stopPropagation();
+            e.preventDefault();
+            openNoteModal(q, r);
+            return;
+        }
+
+        // Handle settlement button click
+        if (e.target.closest('.hex-settlement-btn')) {
+            e.stopPropagation();
+            e.preventDefault();
+            openNoteModal(q, r);
+            return;
+        }
+
+        // Handle dungeon button click
+        if (e.target.closest('.hex-dungeon-btn')) {
+            e.stopPropagation();
+            e.preventDefault();
             const dungeonCard = document.getElementById('dungeonMapCard');
             if (dungeonCard) {
                 dungeonCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }
-        });
-    }
+            return;
+        }
 
-    // Attach party icon drag and click handlers
-    const partyIconEl = hex.querySelector('.hex-party-icon');
-    if (partyIconEl) {
-        let dragStartTime = 0;
+        // Handle party icon click (handled via mouseup for drag detection)
+        if (e.target.closest('.hex-party-icon')) {
+            return;
+        }
 
-        partyIconEl.addEventListener('mousedown', (e) => {
+        // Default: handle hex click
+        handleHexClick(q, r);
+    });
+
+    // Delegated mousedown for party icon drag
+    mapEl.addEventListener('mousedown', (e) => {
+        const partyIconEl = e.target.closest('.hex-party-icon');
+        if (!partyIconEl) return;
+
+        e.stopPropagation();
+        e.preventDefault();
+        partyIconDragStartTime = Date.now();
+        setPartyPinDragging(true);
+        partyIconEl.style.cursor = 'grabbing';
+        partyIconEl.style.opacity = '0.6';
+    });
+
+    // Delegated mouseup for party icon
+    mapEl.addEventListener('mouseup', (e) => {
+        const partyIconEl = e.target.closest('.hex-party-icon');
+        if (!partyIconEl) return;
+
+        const dragDuration = Date.now() - partyIconDragStartTime;
+
+        // If it was a quick click (less than 200ms), open party notes
+        if (dragDuration < 200) {
             e.stopPropagation();
             e.preventDefault();
-            dragStartTime = Date.now();
-            setPartyPinDragging(true);
-            partyIconEl.style.cursor = 'grabbing';
-            partyIconEl.style.opacity = '0.6';
-        });
-
-        partyIconEl.addEventListener('mouseup', (e) => {
-            const dragDuration = Date.now() - dragStartTime;
-
-            // If it was a quick click (less than 200ms), open party notes
-            if (dragDuration < 200) {
-                e.stopPropagation();
-                e.preventDefault();
-                setPartyPinDragging(false);
-                partyIconEl.style.opacity = '1';
-                openPartyNotesModal();
-            }
-
-            partyIconEl.style.cursor = 'grab';
+            setPartyPinDragging(false);
             partyIconEl.style.opacity = '1';
-        });
+            openPartyNotesModal();
+        }
 
-        // Touch support
-        partyIconEl.addEventListener('touchstart', (e) => {
+        partyIconEl.style.cursor = 'grab';
+        partyIconEl.style.opacity = '1';
+    });
+
+    // Delegated touchstart for party icon
+    mapEl.addEventListener('touchstart', (e) => {
+        const partyIconEl = e.target.closest('.hex-party-icon');
+        if (!partyIconEl) return;
+
+        e.stopPropagation();
+        partyIconDragStartTime = Date.now();
+        setPartyPinDragging(true);
+        partyIconEl.style.opacity = '0.6';
+    }, { passive: true });
+
+    // Delegated touchend for party icon
+    mapEl.addEventListener('touchend', (e) => {
+        const partyIconEl = e.target.closest('.hex-party-icon');
+        if (!partyIconEl) return;
+
+        const dragDuration = Date.now() - partyIconDragStartTime;
+
+        if (dragDuration < 200) {
             e.stopPropagation();
-            dragStartTime = Date.now();
-            setPartyPinDragging(true);
-            partyIconEl.style.opacity = '0.6';
-        });
-
-        partyIconEl.addEventListener('touchend', (e) => {
-            const dragDuration = Date.now() - dragStartTime;
-
-            if (dragDuration < 200) {
-                e.stopPropagation();
-                e.preventDefault();
-                setPartyPinDragging(false);
-                partyIconEl.style.opacity = '1';
-                openPartyNotesModal();
-            }
-
+            e.preventDefault();
+            setPartyPinDragging(false);
             partyIconEl.style.opacity = '1';
-        });
-    }
+            openPartyNotesModal();
+        }
 
-    return hex;
+        partyIconEl.style.opacity = '1';
+    });
+
+    hexEventDelegationInitialized = true;
+    console.log('HexGrinder: Hex event delegation initialized');
 }
 
 function renderMap() {
@@ -1369,11 +1409,20 @@ function handleHexClick(q, r) {
     }
 }
 
+// Memory optimization: Maximum travel log entries to prevent unbounded growth
+const MAX_TRAVEL_LOG_ENTRIES = 100;
+
 function addToTravelLog(q, r, terrain, isNewReveal) {
     const terrainData = TERRAIN_TYPES[terrain];
     travelLog.unshift({
         q, r, terrain, terrainData, isNewReveal
     });
+
+    // Memory optimization: Limit travel log size to prevent unbounded growth
+    if (travelLog.length > MAX_TRAVEL_LOG_ENTRIES) {
+        travelLog.length = MAX_TRAVEL_LOG_ENTRIES;
+    }
+
     renderTravelLog();
 }
 
@@ -3088,6 +3137,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     
     setupMapDragging();
     setupPartyPinDragging();
+    setupHexEventDelegation(); // Memory optimization: Use delegated events for hex elements
     updateAdjacencyDisplay();
     updateMaxSeaClusterDisplay();
     updateDungeonChanceDisplay();
