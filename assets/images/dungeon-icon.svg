@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Stone archway dungeon entrance -->
+
+  <!-- Dark cave interior -->
+  <ellipse cx="32" cy="42" rx="18" ry="20" fill="#1a1a2e"/>
+
+  <!-- Stone arch frame - outer -->
+  <path d="M10 58 L10 30 Q10 10 32 10 Q54 10 54 30 L54 58"
+        fill="none" stroke="#5c5c5c" stroke-width="6" stroke-linecap="round"/>
+
+  <!-- Stone arch frame - inner highlight -->
+  <path d="M10 58 L10 30 Q10 10 32 10 Q54 10 54 30 L54 58"
+        fill="none" stroke="#7a7a7a" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Keystone at top -->
+  <polygon points="32,6 26,14 38,14" fill="#6b6b6b" stroke="#4a4a4a" stroke-width="1"/>
+
+  <!-- Stone block lines on left pillar -->
+  <line x1="8" y1="25" x2="16" y2="25" stroke="#4a4a4a" stroke-width="1.5"/>
+  <line x1="8" y1="35" x2="16" y2="35" stroke="#4a4a4a" stroke-width="1.5"/>
+  <line x1="8" y1="45" x2="16" y2="45" stroke="#4a4a4a" stroke-width="1.5"/>
+
+  <!-- Stone block lines on right pillar -->
+  <line x1="48" y1="25" x2="56" y2="25" stroke="#4a4a4a" stroke-width="1.5"/>
+  <line x1="48" y1="35" x2="56" y2="35" stroke="#4a4a4a" stroke-width="1.5"/>
+  <line x1="48" y1="45" x2="56" y2="45" stroke="#4a4a4a" stroke-width="1.5"/>
+
+  <!-- Steps at bottom -->
+  <rect x="14" y="54" width="36" height="4" fill="#5c5c5c" stroke="#4a4a4a" stroke-width="0.5"/>
+  <rect x="18" y="58" width="28" height="4" fill="#6b6b6b" stroke="#4a4a4a" stroke-width="0.5"/>
+
+  <!-- Skull in the darkness -->
+  <ellipse cx="32" cy="38" rx="8" ry="9" fill="#d4d4d4"/>
+  <ellipse cx="32" cy="44" rx="5" ry="4" fill="#c4c4c4"/>
+  <!-- Eye sockets -->
+  <ellipse cx="28" cy="36" rx="2.5" ry="3" fill="#1a1a2e"/>
+  <ellipse cx="36" cy="36" rx="2.5" ry="3" fill="#1a1a2e"/>
+  <!-- Nose hole -->
+  <path d="M31 40 L32 42 L33 40" fill="#1a1a2e"/>
+  <!-- Teeth -->
+  <rect x="28" y="44" width="2" height="2" fill="#e8e8e8"/>
+  <rect x="31" y="44" width="2" height="2" fill="#e8e8e8"/>
+  <rect x="34" y="44" width="2" height="2" fill="#e8e8e8"/>
+
+  <!-- Eerie glow from inside -->
+  <ellipse cx="32" cy="50" rx="12" ry="6" fill="url(#glow)" opacity="0.4"/>
+
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#4a9eff" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#1a1a2e" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+</svg>

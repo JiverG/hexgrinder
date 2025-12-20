@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Simple cave entrance dungeon icon -->
+
+  <!-- Dark cave interior with gradient -->
+  <defs>
+    <radialGradient id="caveDepth" cx="50%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#2d2d44"/>
+      <stop offset="100%" stop-color="#0d0d15"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Cave opening -->
+  <path d="M8 58 Q8 20 32 12 Q56 20 56 58 Z" fill="url(#caveDepth)"/>
+
+  <!-- Rocky cave frame -->
+  <path d="M6 58 Q4 45 8 35 Q12 20 32 10 Q52 20 56 35 Q60 45 58 58"
+        fill="none" stroke="#6b5b4f" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- Rock texture highlights -->
+  <path d="M8 50 Q6 42 10 35" fill="none" stroke="#8b7b6f" stroke-width="2" stroke-linecap="round"/>
+  <path d="M56 50 Q58 42 54 35" fill="none" stroke="#8b7b6f" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- Stalactites -->
+  <path d="M20 18 L22 28 L24 18" fill="#5b4b3f" stroke="#4b3b2f" stroke-width="0.5"/>
+  <path d="M30 14 L32 26 L34 14" fill="#5b4b3f" stroke="#4b3b2f" stroke-width="0.5"/>
+  <path d="M40 18 L42 30 L44 18" fill="#5b4b3f" stroke="#4b3b2f" stroke-width="0.5"/>
+
+  <!-- Stairs descending into darkness -->
+  <rect x="20" y="48" width="24" height="3" fill="#4a4a4a" opacity="0.6"/>
+  <rect x="22" y="52" width="20" height="3" fill="#3a3a3a" opacity="0.5"/>
+  <rect x="24" y="56" width="16" height="3" fill="#2a2a2a" opacity="0.4"/>
+
+  <!-- Mysterious glow from below -->
+  <ellipse cx="32" cy="54" rx="10" ry="4" fill="#ff6b4a" opacity="0.3"/>
+</svg>

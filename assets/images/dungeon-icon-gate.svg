@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Castle dungeon gate with portcullis -->
+
+  <!-- Dark interior -->
+  <rect x="12" y="16" width="40" height="46" fill="#1a1a2e"/>
+
+  <!-- Stone wall background -->
+  <rect x="4" y="8" width="56" height="54" fill="#5c524a" rx="2"/>
+
+  <!-- Gate opening -->
+  <rect x="12" y="16" width="40" height="46" fill="#1a1a2e"/>
+
+  <!-- Stone arch over gate -->
+  <path d="M10 20 L10 16 Q10 8 32 8 Q54 8 54 16 L54 20 L50 20 L50 18 Q50 12 32 12 Q14 12 14 18 L14 20 Z"
+        fill="#6b6159"/>
+
+  <!-- Keystone -->
+  <polygon points="32,6 27,12 37,12" fill="#7b7169" stroke="#4b4139" stroke-width="0.5"/>
+
+  <!-- Portcullis bars - vertical -->
+  <line x1="18" y1="16" x2="18" y2="62" stroke="#3d3d3d" stroke-width="3"/>
+  <line x1="26" y1="16" x2="26" y2="62" stroke="#3d3d3d" stroke-width="3"/>
+  <line x1="32" y1="16" x2="32" y2="62" stroke="#3d3d3d" stroke-width="3"/>
+  <line x1="38" y1="16" x2="38" y2="62" stroke="#3d3d3d" stroke-width="3"/>
+  <line x1="46" y1="16" x2="46" y2="62" stroke="#3d3d3d" stroke-width="3"/>
+
+  <!-- Portcullis bars - horizontal -->
+  <line x1="14" y1="24" x2="50" y2="24" stroke="#3d3d3d" stroke-width="2"/>
+  <line x1="14" y1="36" x2="50" y2="36" stroke="#3d3d3d" stroke-width="2"/>
+  <line x1="14" y1="48" x2="50" y2="48" stroke="#3d3d3d" stroke-width="2"/>
+
+  <!-- Metal spikes at bottom -->
+  <polygon points="18,58 16,64 20,64" fill="#2d2d2d"/>
+  <polygon points="26,58 24,64 28,64" fill="#2d2d2d"/>
+  <polygon points="32,58 30,64 34,64" fill="#2d2d2d"/>
+  <polygon points="38,58 36,64 40,64" fill="#2d2d2d"/>
+  <polygon points="46,58 44,64 48,64" fill="#2d2d2d"/>
+
+  <!-- Bar highlights -->
+  <line x1="17" y1="20" x2="17" y2="56" stroke="#5d5d5d" stroke-width="1"/>
+  <line x1="25" y1="20" x2="25" y2="56" stroke="#5d5d5d" stroke-width="1"/>
+  <line x1="31" y1="20" x2="31" y2="56" stroke="#5d5d5d" stroke-width="1"/>
+  <line x1="37" y1="20" x2="37" y2="56" stroke="#5d5d5d" stroke-width="1"/>
+  <line x1="45" y1="20" x2="45" y2="56" stroke="#5d5d5d" stroke-width="1"/>
+
+  <!-- Torch glow on sides -->
+  <circle cx="8" cy="30" r="4" fill="#ff9944" opacity="0.5"/>
+  <circle cx="56" cy="30" r="4" fill="#ff9944" opacity="0.5"/>
+</svg>
