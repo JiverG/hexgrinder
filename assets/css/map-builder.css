@@ -345,6 +345,19 @@ article .entry-header {
     color: var(--text-primary, #e8e6e3);
 }
 
+/* Canvas Terrain Palette - 2 rows of 5 */
+.canvas-terrain-palette {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+}
+
+.canvas-terrain-palette .terrain-btn {
+    padding: 0.5rem;
+    font-size: 0.8rem;
+}
+
 /* Builder Map */
 .builder-map-wrapper {
     flex: 1;
@@ -909,6 +922,15 @@ article .entry-header {
     .canvas-card {
         height: 60vh;
         min-height: 400px;
+    }
+
+    .canvas-terrain-palette {
+        grid-template-columns: repeat(5, 1fr);
+    }
+
+    .canvas-terrain-palette .terrain-btn {
+        padding: 0.4rem;
+        font-size: 0.7rem;
     }
 
     .settlement-type-grid {

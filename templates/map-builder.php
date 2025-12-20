@@ -105,49 +105,6 @@ if ($template_id && $is_logged_in) {
                     </div>
                 </div>
 
-                <!-- Terrain Palette Card -->
-                <div class="card collapsible">
-                    <h2 class="card-title" onclick="toggleCard(this)">
-                        <span class="icon">🎨</span>
-                        Terrain Palette
-                        <span class="collapse-icon">▼</span>
-                    </h2>
-                    <div class="card-body">
-                        <div class="terrain-palette">
-                            <button class="terrain-btn active" data-terrain="plains" title="Plains - Grasslands and farmland">
-                                🌾 Plains
-                            </button>
-                            <button class="terrain-btn" data-terrain="forest" title="Forest - Dense woodlands">
-                                🌲 Forest
-                            </button>
-                            <button class="terrain-btn" data-terrain="hills" title="Hills - Rolling highlands">
-                                ⛰️ Hills
-                            </button>
-                            <button class="terrain-btn" data-terrain="mountains" title="Mountains - Towering peaks">
-                                🏔️ Mountains
-                            </button>
-                            <button class="terrain-btn" data-terrain="swamp" title="Swamp - Murky wetlands">
-                                🌿 Swamp
-                            </button>
-                            <button class="terrain-btn" data-terrain="desert" title="Desert - Arid wastelands">
-                                🏜️ Desert
-                            </button>
-                            <button class="terrain-btn" data-terrain="water" title="Water - Rivers and lakes">
-                                🌊 Water
-                            </button>
-                            <button class="terrain-btn" data-terrain="tundra" title="Tundra - Frozen plains">
-                                ❄️ Tundra
-                            </button>
-                            <button class="terrain-btn" data-terrain="jungle" title="Jungle - Tropical rainforest">
-                                🌴 Jungle
-                            </button>
-                            <button class="terrain-btn" data-terrain="wasteland" title="Wasteland - Desolate ruins">
-                                💀 Wasteland
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
                 <!-- Stats Card -->
                 <div class="card collapsible">
                     <h2 class="card-title" onclick="toggleCard(this)">
@@ -200,7 +157,39 @@ if ($template_id && $is_logged_in) {
                     </div>
                     <div class="canvas-tips">
                         <strong>Tips:</strong>
-                        Right-click + drag to pan • Alt+click to set start • Ctrl+click for hex details
+                        Right-click + drag to pan • Alt+click to set start
+                    </div>
+                    <div class="canvas-terrain-palette">
+                        <button class="terrain-btn active" data-terrain="plains" title="Plains - Grasslands and farmland">
+                            🌾 Plains
+                        </button>
+                        <button class="terrain-btn" data-terrain="forest" title="Forest - Dense woodlands">
+                            🌲 Forest
+                        </button>
+                        <button class="terrain-btn" data-terrain="hills" title="Hills - Rolling highlands">
+                            ⛰️ Hills
+                        </button>
+                        <button class="terrain-btn" data-terrain="mountains" title="Mountains - Towering peaks">
+                            🏔️ Mountains
+                        </button>
+                        <button class="terrain-btn" data-terrain="swamp" title="Swamp - Murky wetlands">
+                            🌿 Swamp
+                        </button>
+                        <button class="terrain-btn" data-terrain="desert" title="Desert - Arid wastelands">
+                            🏜️ Desert
+                        </button>
+                        <button class="terrain-btn" data-terrain="water" title="Water - Rivers and lakes">
+                            🌊 Water
+                        </button>
+                        <button class="terrain-btn" data-terrain="tundra" title="Tundra - Frozen plains">
+                            ❄️ Tundra
+                        </button>
+                        <button class="terrain-btn" data-terrain="jungle" title="Jungle - Tropical rainforest">
+                            🌴 Jungle
+                        </button>
+                        <button class="terrain-btn" data-terrain="wasteland" title="Wasteland - Desolate ruins">
+                            💀 Wasteland
+                        </button>
                     </div>
                 </div>
             </div>
