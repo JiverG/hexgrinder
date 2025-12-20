@@ -704,27 +704,83 @@
         .hex-settlement-btn {
             position: absolute;
             top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            background: var(--accent-gold);
-            color: var(--bg-deep);
-            border: 2px solid var(--bg-deep);
-            width: 32px;
-            height: 32px;
-            font-size: 1.2rem;
+            left: 4px;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            padding: 2px;
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            border-radius: 50%;
+            border-radius: 4px;
             transition: all 0.2s;
-            z-index: 6;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+            z-index: 20;
+        }
+
+        .hex-settlement-btn .settlement-btn-icon {
+            width: 24px;
+            height: 24px;
+            display: block;
+            filter: drop-shadow(0 1px 3px rgba(0,0,0,0.8));
+            transition: opacity 0.2s;
+        }
+
+        .hex-settlement-btn .settlement-btn-text {
+            display: none;
+            color: #ffffff;
+            font-size: 0.65rem;
+            font-weight: bold;
+            text-shadow: 0 0 3px #000, 0 0 6px #000;
+            white-space: nowrap;
         }
 
         .hex-settlement-btn:hover {
-            transform: translate(-50%, -50%) scale(1.15);
-            box-shadow: 0 4px 12px var(--glow-gold);
+            background: #1a4a7a;
+            border: 2px solid #4a9ade;
+            padding: 4px 8px;
+            box-shadow: 0 4px 12px rgba(26, 74, 122, 0.8), 0 0 20px rgba(74, 154, 222, 0.6);
+            animation: settlement-pulse 1s infinite;
+            z-index: 100;
+        }
+
+        .hex-settlement-btn:hover .settlement-btn-icon {
+            display: none;
+        }
+
+        .hex-settlement-btn:hover .settlement-btn-text {
+            display: block;
+        }
+
+        @keyframes settlement-pulse {
+            0%, 100% {
+                box-shadow: 0 2px 8px rgba(26, 74, 122, 0.6), 0 0 10px rgba(74, 154, 222, 0.3);
+            }
+            50% {
+                box-shadow: 0 4px 12px rgba(26, 74, 122, 0.9), 0 0 20px rgba(74, 154, 222, 0.7);
+            }
+        }
+
+        /* Disable enter button hover when party is not in hex */
+        .hex-settlement-btn.party-not-here {
+            cursor: default;
+        }
+
+        .hex-settlement-btn.party-not-here:hover {
+            background: transparent;
+            border: none;
+            padding: 2px;
+            box-shadow: none;
+            animation: none;
+            z-index: 20;
+        }
+
+        .hex-settlement-btn.party-not-here:hover .settlement-btn-icon {
+            display: block;
+        }
+
+        .hex-settlement-btn.party-not-here:hover .settlement-btn-text {
+            display: none;
         }
 
         /* Dungeon Entrance Button on Hex */
@@ -742,7 +798,7 @@
             cursor: pointer;
             border-radius: 4px;
             transition: all 0.2s;
-            z-index: 6;
+            z-index: 20;
         }
 
         .hex-dungeon-btn .dungeon-btn-icon {
@@ -768,6 +824,7 @@
             padding: 4px 8px;
             box-shadow: 0 4px 12px rgba(139, 0, 0, 0.8), 0 0 20px rgba(255, 0, 0, 0.6);
             animation: dungeon-pulse 1s infinite;
+            z-index: 100;
         }
 
         .hex-dungeon-btn:hover .dungeon-btn-icon {
@@ -785,6 +842,28 @@
             50% {
                 box-shadow: 0 4px 12px rgba(139, 0, 0, 0.9), 0 0 20px rgba(255, 0, 0, 0.7);
             }
+        }
+
+        /* Disable enter button hover when party is not in hex */
+        .hex-dungeon-btn.party-not-here {
+            cursor: default;
+        }
+
+        .hex-dungeon-btn.party-not-here:hover {
+            background: transparent;
+            border: none;
+            padding: 2px;
+            box-shadow: none;
+            animation: none;
+            z-index: 20;
+        }
+
+        .hex-dungeon-btn.party-not-here:hover .dungeon-btn-icon {
+            display: block;
+        }
+
+        .hex-dungeon-btn.party-not-here:hover .dungeon-btn-text {
+            display: none;
         }
 
         /* Party Location Icon */
@@ -2258,6 +2337,60 @@
 
 .modal-content.modal-small {
     max-width: 400px;
+}
+
+.modal-content.modal-medium {
+    max-width: 500px;
+}
+
+/* Settlement Modal Styles */
+.settlement-info {
+    padding: 0.5rem 0;
+}
+
+.settlement-type {
+    font-family: 'Cinzel', serif;
+    font-size: 1.1rem;
+    color: var(--text-light);
+    margin-bottom: 1rem;
+    text-align: center;
+}
+
+.settlement-locations-header {
+    font-family: 'Cinzel', serif;
+    font-size: 0.9rem;
+    color: var(--accent-gold);
+    margin-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border-subtle);
+    padding-bottom: 0.5rem;
+}
+
+.settlement-locations {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.settlement-locations li {
+    padding: 0.6rem 0.75rem;
+    margin: 0.35rem 0;
+    background: rgba(42, 74, 107, 0.3);
+    border: 1px solid rgba(74, 154, 222, 0.3);
+    border-radius: 4px;
+    color: var(--text-light);
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.settlement-locations li:hover {
+    background: rgba(42, 74, 107, 0.5);
+    border-color: rgba(74, 154, 222, 0.6);
+    box-shadow: 0 2px 8px rgba(74, 154, 222, 0.2);
+}
+
+.settlement-locations li .location-icon {
+    margin-right: 0.5rem;
 }
 
 @keyframes modal-appear {

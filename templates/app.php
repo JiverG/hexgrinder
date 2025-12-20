@@ -454,6 +454,27 @@ if ($use_template && $is_logged_in) {
         </div>
     </div>
 
+    <!-- Settlement Modal -->
+    <div class="modal" id="settlementModal">
+        <div class="modal-content modal-medium">
+            <div class="modal-header">
+                <h3 class="modal-title" id="settlementModalTitle">🏘️ Settlement</h3>
+                <button class="modal-close" onclick="closeSettlementModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="settlement-info">
+                    <div class="settlement-type" id="settlementType"></div>
+                    <div class="settlement-locations-header">Points of Interest</div>
+                    <ul class="settlement-locations" id="settlementLocations"></ul>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="action-btn secondary" onclick="closeSettlementModal()">Close</button>
+                <button class="action-btn" onclick="openSettlementNotes()">📝 View Hex Notes</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Instructions Modal -->
     <div class="instructions-modal" id="instructionsModal">
         <div class="instructions-content">
