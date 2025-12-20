@@ -1951,6 +1951,7 @@ function startExpedition(templateData = null) {
     // Normal random generation mode
     const startingTerrain = document.getElementById('startingTerrain').value;
     const selectedBiome = document.getElementById('biomeSetSelector').value;
+    const startWithSettlement = document.getElementById('startWithSettlement')?.checked || false;
 
     // Apply the selected biome
     switchBiomeSet(selectedBiome);
@@ -1974,6 +1975,12 @@ function startExpedition(templateData = null) {
     // Generate description for starting hex
     const startDescription = generateHexDescription(startingTerrain);
 
+    // Generate starting settlement if option is enabled
+    let settlementData = null;
+    if (startWithSettlement) {
+        settlementData = generateStartingSettlement(startingTerrain);
+    }
+
     // Create starting hex
     const startHex = {
         q: 0, r: 0,
@@ -1982,8 +1989,11 @@ function startExpedition(templateData = null) {
         explored: true,
         autoRevealed: false,
         description: startDescription,
-        note: '--- Hex Description ---\n' + startDescription + '\n\n--- Your Notes ---\nExpedition starting point.\n',
-        hasSettlement: false
+        note: '--- Hex Description ---\n' + startDescription + '\n\n--- Your Notes ---\nExpedition starting point.\n' +
+              (settlementData ? '\n--- Settlement: ' + settlementData.type + ' ---\n' + settlementData.pois.map(p => '• ' + p).join('\n') + '\n' : ''),
+        hasSettlement: !!settlementData,
+        settlementType: settlementData?.type || null,
+        settlementIcon: settlementData?.icon || null
     };
 
     hexes.set(hexKey(0, 0), startHex);
@@ -2176,6 +2186,277 @@ function clearExpedition() {
 // =====================
 // ENCOUNTER SYSTEM
 // =====================
+
+/**
+ * Generate an appropriate starting settlement based on terrain type
+ */
+function generateStartingSettlement(terrain) {
+    // Map terrain types to appropriate settlement types
+    const terrainSettlements = {
+        plains: ['farming village', 'farming village', 'roadside inn'],
+        forest: ['lumber camp', 'lumber camp', 'woodcutter village'],
+        hills: ['mining town', 'hill village', 'shepherd camp'],
+        mountains: ['mining town', 'dwarven stronghold', 'mountain refuge'],
+        swamp: ['stilt village', 'stilt village', 'hermit dwelling'],
+        desert: ['oasis city', 'oasis city', 'caravan stop'],
+        water: ['fishing village', 'fishing village', 'harbor town'],
+        tundra: ['fur trapper outpost', 'fur trapper outpost', 'winter lodge'],
+        jungle: ['temple city', 'jungle village', 'explorer camp'],
+        wasteland: ['survivor encampment', 'survivor encampment', 'scavenger post']
+    };
+
+    // Settlement type definitions (same as in generateSettlementDetails but with more options)
+    const settlementTypes = {
+        'farming village': {
+            icon: '🏘️',
+            pois: [
+                'Village green with weekly market',
+                'Modest shrine to the harvest god',
+                'Miller\'s windmill on the hill',
+                'Village elder\'s longhouse',
+                'Community well and gathering place',
+                'Blacksmith\'s forge',
+                'Local tavern'
+            ]
+        },
+        'roadside inn': {
+            icon: '🏨',
+            pois: [
+                'Large common room with roaring fireplace',
+                'Stables for travelers\' mounts',
+                'Private rooms upstairs',
+                'Well-stocked cellar',
+                'Kitchen serving hot meals'
+            ]
+        },
+        'lumber camp': {
+            icon: '🪓',
+            pois: [
+                'Sawmill by the river',
+                'Foreman\'s lodge',
+                'Workers\' bunkhouse',
+                'Tool shed and supply depot',
+                'Log yard and loading area'
+            ]
+        },
+        'woodcutter village': {
+            icon: '🏘️',
+            pois: [
+                'Central clearing with meeting hall',
+                'Woodcarver\'s workshop',
+                'Charcoal burner\'s hut',
+                'Forest shrine',
+                'Ranger\'s post'
+            ]
+        },
+        'mining town': {
+            icon: '⛏️',
+            pois: [
+                'Main mine entrance',
+                'Company store and trade post',
+                'Smelting works',
+                'Miners\' tavern',
+                'Superintendent\'s office'
+            ]
+        },
+        'hill village': {
+            icon: '🏘️',
+            pois: [
+                'Hilltop watchtower',
+                'Terraced gardens',
+                'Stone-built inn',
+                'Craftsmen\'s quarter',
+                'Village well and plaza'
+            ]
+        },
+        'shepherd camp': {
+            icon: '🐑',
+            pois: [
+                'Large sheep pens',
+                'Wool shearing shed',
+                'Shepherd\'s communal tent',
+                'Trading post',
+                'Grazing fields'
+            ]
+        },
+        'dwarven stronghold': {
+            icon: '🏰',
+            pois: [
+                'Great hall carved from stone',
+                'Forge district with master smiths',
+                'Deep mines extending far below',
+                'Ancestral vault and treasury',
+                'Gate house with stout defenses'
+            ]
+        },
+        'mountain refuge': {
+            icon: '🏔️',
+            pois: [
+                'Fortified mountain lodge',
+                'Hot spring baths',
+                'Provisions storage cave',
+                'Lookout platform',
+                'Mountain guide station'
+            ]
+        },
+        'stilt village': {
+            icon: '🏘️',
+            pois: [
+                'Central platform marketplace',
+                'Fisherman\'s cooperative',
+                'Elder\'s raised dwelling',
+                'Reed boat docks',
+                'Waterproof storage houses'
+            ]
+        },
+        'hermit dwelling': {
+            icon: '🏚️',
+            pois: [
+                'Wise hermit\'s hut',
+                'Herb drying shed',
+                'Meditation platform',
+                'Small shrine',
+                'Potion brewing corner'
+            ]
+        },
+        'oasis city': {
+            icon: '🏛️',
+            pois: [
+                'Grand bazaar with exotic goods',
+                'Palace of the merchant prince',
+                'Sacred spring and gardens',
+                'Caravanserai for travelers',
+                'Spice market and tea houses'
+            ]
+        },
+        'caravan stop': {
+            icon: '🐪',
+            pois: [
+                'Watering station',
+                'Merchant tents',
+                'Camel pens',
+                'Trade goods depot',
+                'Desert guide\'s tent'
+            ]
+        },
+        'fishing village': {
+            icon: '⚓',
+            pois: [
+                'Harbor with fishing boats',
+                'Fish market and smokehouse',
+                'Net mending area',
+                'Lighthouse on the point',
+                'Harbormaster\'s cottage'
+            ]
+        },
+        'harbor town': {
+            icon: '🚢',
+            pois: [
+                'Main dock and pier',
+                'Shipwright\'s yard',
+                'Sailor\'s tavern',
+                'Merchant warehouses',
+                'Harbor master\'s office'
+            ]
+        },
+        'fur trapper outpost': {
+            icon: '🏘️',
+            pois: [
+                'Trading post and supply cabin',
+                'Fur drying racks',
+                'Trappers\' common lodge',
+                'Cold storage shed',
+                'Guide and tracking station'
+            ]
+        },
+        'winter lodge': {
+            icon: '🏠',
+            pois: [
+                'Great hall with central hearth',
+                'Warm sleeping quarters',
+                'Storage cellars',
+                'Sauna house',
+                'Sled dog kennels'
+            ]
+        },
+        'temple city': {
+            icon: '🏛️',
+            pois: [
+                'Grand temple ziggurat',
+                'Monastery gardens',
+                'Sacred library',
+                'Pilgrims\' hospice',
+                'Ritual bath and meditation pools'
+            ]
+        },
+        'jungle village': {
+            icon: '🏘️',
+            pois: [
+                'Treetop platforms',
+                'Shaman\'s hut',
+                'Hunters\' gathering hall',
+                'Medicinal plant garden',
+                'River landing'
+            ]
+        },
+        'explorer camp': {
+            icon: '⛺',
+            pois: [
+                'Expedition headquarters tent',
+                'Map and supplies room',
+                'Native guides\' quarters',
+                'Specimen collection area',
+                'Signal fire platform'
+            ]
+        },
+        'survivor encampment': {
+            icon: '🏚️',
+            pois: [
+                'Makeshift palisade walls',
+                'Central fire pit and meeting area',
+                'Scavenging depot',
+                'Improvised infirmary',
+                'Watch tower from salvaged ruins'
+            ]
+        },
+        'scavenger post': {
+            icon: '🏚️',
+            pois: [
+                'Salvage sorting area',
+                'Reinforced bunker',
+                'Trade and barter tent',
+                'Lookout platform',
+                'Water purification station'
+            ]
+        }
+    };
+
+    // Pick a random settlement type appropriate for this terrain
+    const possibleSettlements = terrainSettlements[terrain] || ['farming village'];
+    const settlementKey = possibleSettlements[Math.floor(Math.random() * possibleSettlements.length)];
+    const settlement = settlementTypes[settlementKey];
+
+    if (!settlement) {
+        // Fallback
+        return {
+            type: 'Settlement',
+            icon: '🏘️',
+            pois: ['Town square', 'Local tavern', 'General goods shop']
+        };
+    }
+
+    // Randomly select 3-5 points of interest
+    const numPOIs = 3 + Math.floor(Math.random() * 3);
+    const shuffled = [...settlement.pois].sort(() => Math.random() - 0.5);
+    const selectedPOIs = shuffled.slice(0, numPOIs);
+
+    return {
+        type: settlementKey.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' '),
+        icon: settlement.icon,
+        pois: selectedPOIs
+    };
+}
+
 function generateSettlementDetails(encounterText) {
     // Extract settlement type from the encounter text
     const settlementTypes = {
