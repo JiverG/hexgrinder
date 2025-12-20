@@ -195,9 +195,11 @@
             }
         });
 
-        // Right-click context menu - disabled since we use it for panning
+        // Right-click to open hex details modal
         hex.addEventListener('contextmenu', (e) => {
             e.preventDefault();
+            e.stopPropagation();
+            openHexDetailsModal(q, r);
         });
 
         // Shift+click for eyedropper, Alt+click for starting position, Ctrl+click for hex details
