@@ -2794,8 +2794,10 @@ function closeSettlementModal() {
 
 function openSettlementNotes() {
     if (!currentSettlementHex) return;
+    const q = currentSettlementHex.q;
+    const r = currentSettlementHex.r;
     closeSettlementModal();
-    openNoteModal(currentSettlementHex.q, currentSettlementHex.r);
+    openNoteModal(q, r);
 }
 
 function parseSettlementLocations(hex) {
