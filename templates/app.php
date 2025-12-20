@@ -72,12 +72,12 @@ if ($use_template && $is_logged_in) {
                             <span class="info-icon">?</span>
                             <span class="tooltip-text">
                                 <strong>Navigation</strong><br><br>
-                                • Click unrevealed hexes to reveal terrain<br>
-                                • Click revealed hexes to move through them<br>
-                                • Click "Explore" button to roll encounter<br>
+                                • Click adjacent dark hexes to reveal terrain<br>
+                                • Click revealed hexes to move there<br>
+                                • Roll for Encounter or Leave Without Exploring<br>
                                 • Drag empty space to pan map<br>
-                                • Hold Shift or use middle-click to drag over hexes<br>
-                                • +/- to zoom
+                                • Hold Shift or middle-click to drag over hexes<br>
+                                • +/- buttons or scroll to zoom
                             </span>
                         </span>
                         <button class="help-btn" onclick="openInstructionsModal()" title="Open Instructions">
