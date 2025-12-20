@@ -1108,7 +1108,11 @@ function createHexElement(q, r, terrain = null, isRevealed = false, isExplored =
     // Check all dungeon storage formats: dungeon (template), hasDungeon (flag), dungeonId (database)
     let dungeonButton = '';
     if (hexData && (hexData.dungeon || hexData.hasDungeon || hexData.dungeonId) && isExplored) {
-        dungeonButton = `<button class="hex-dungeon-btn" title="Enter Dungeon">💀ENTER💀</button>`;
+        const dungeonIconUrl = hexgrinderData.pluginUrl + 'assets/images/dungeon-icon-gate.svg';
+        dungeonButton = `<button class="hex-dungeon-btn" title="Enter Dungeon">
+            <img src="${dungeonIconUrl}" alt="Dungeon" class="dungeon-btn-icon">
+            <span class="dungeon-btn-text">ENTER</span>
+        </button>`;
     }
 
     // Add party location icon if this is the current position
