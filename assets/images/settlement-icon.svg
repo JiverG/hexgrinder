@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Settlement icon - circular with buildings inside -->
+
+  <!-- Outer circle -->
+  <circle cx="32" cy="32" r="28" fill="#2a4a6b" stroke="#4a8ab8" stroke-width="3"/>
+
+  <!-- Inner circle glow -->
+  <circle cx="32" cy="32" r="24" fill="none" stroke="#5a9ac8" stroke-width="1" opacity="0.5"/>
+
+  <!-- Central building (tower) -->
+  <rect x="27" y="22" width="10" height="20" fill="#c9b896"/>
+  <polygon points="27,22 32,14 37,22" fill="#8b7355"/>
+  <rect x="30" y="36" width="4" height="6" fill="#4a3a2a"/>
+
+  <!-- Left building -->
+  <rect x="16" y="30" width="8" height="12" fill="#b8a888"/>
+  <polygon points="16,30 20,24 24,30" fill="#7b6545"/>
+  <rect x="18" y="35" width="3" height="4" fill="#4a3a2a"/>
+
+  <!-- Right building -->
+  <rect x="40" y="28" width="9" height="14" fill="#b8a888"/>
+  <polygon points="40,28 44.5,22 49,28" fill="#7b6545"/>
+  <rect x="43" y="35" width="3" height="5" fill="#4a3a2a"/>
+
+  <!-- Ground/path -->
+  <ellipse cx="32" cy="46" rx="14" ry="4" fill="#6b8b5a" opacity="0.7"/>
+
+  <!-- Windows on central building -->
+  <rect x="29" y="26" width="2" height="2" fill="#ffd700" opacity="0.8"/>
+  <rect x="33" y="26" width="2" height="2" fill="#ffd700" opacity="0.8"/>
+  <rect x="29" y="31" width="2" height="2" fill="#ffd700" opacity="0.8"/>
+  <rect x="33" y="31" width="2" height="2" fill="#ffd700" opacity="0.8"/>
+</svg>

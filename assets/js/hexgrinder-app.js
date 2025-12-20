@@ -1096,12 +1096,15 @@ function createHexElement(q, r, terrain = null, isRevealed = false, isExplored =
     const noteIconClass = hasCustomNote ? 'hex-note-icon has-note' : 'hex-note-icon';
     const noteIcon = `<div class="${noteIconClass}" title="${hasCustomNote ? 'View/Edit Note' : 'Add Note'}">📝</div>`;
 
-    // Add settlement button if settlement is present
+    // Add settlement button if settlement is present and hex is explored
     let settlementButton = '';
-    if (hexData && hexData.hasSettlement) {
+    if (hexData && hexData.hasSettlement && isExplored) {
         const settlementType = hexData.settlementType || 'Settlement';
-        const settlementIcon = hexData.settlementIcon || '🏛️';
-        settlementButton = `<button class="hex-settlement-btn" title="${settlementType}">${settlementIcon}</button>`;
+        const settlementIconUrl = hexgrinderData.pluginUrl + 'assets/images/settlement-icon.svg';
+        settlementButton = `<button class="hex-settlement-btn" title="Enter ${settlementType}">
+            <img src="${settlementIconUrl}" alt="Settlement" class="settlement-btn-icon">
+            <span class="settlement-btn-text">ENTER</span>
+        </button>`;
     }
 
     // Add dungeon entrance button if dungeon exists and hex is explored
@@ -1201,7 +1204,7 @@ function setupHexEventDelegation() {
         if (e.target.closest('.hex-settlement-btn')) {
             e.stopPropagation();
             e.preventDefault();
-            openNoteModal(q, r);
+            openSettlementModal(q, r);
             return;
         }
 
@@ -2727,6 +2730,151 @@ function deletePartyNotes() {
     }
 }
 
+// =====================
+// SETTLEMENT MODAL
+// =====================
+let currentSettlementHex = null;
+
+function openSettlementModal(q, r) {
+    const key = hexKey(q, r);
+    const hex = hexes.get(key);
+
+    if (!hex || !hex.hasSettlement) return;
+
+    currentSettlementHex = { q, r };
+
+    const settlementType = hex.settlementType || 'Settlement';
+    const settlementIcon = hex.settlementIcon || '🏘️';
+
+    // Update modal title
+    const titleEl = document.getElementById('settlementModalTitle');
+    if (titleEl) {
+        titleEl.textContent = `${settlementIcon} ${settlementType}`;
+    }
+
+    // Update settlement type display
+    const typeEl = document.getElementById('settlementType');
+    if (typeEl) {
+        typeEl.textContent = `Located at hex (${q}, ${r})`;
+    }
+
+    // Parse and display settlement locations from hex notes
+    const locations = parseSettlementLocations(hex);
+    const locationsEl = document.getElementById('settlementLocations');
+    if (locationsEl) {
+        locationsEl.innerHTML = '';
+
+        if (locations.length > 0) {
+            locations.forEach((location, index) => {
+                const li = document.createElement('li');
+                li.innerHTML = `<span class="location-icon">${getLocationIcon(location)}</span>${location}`;
+                li.addEventListener('click', () => {
+                    openLocationNotes(q, r, `settlement:${location}`);
+                    closeSettlementModal();
+                });
+                locationsEl.appendChild(li);
+            });
+        } else {
+            const li = document.createElement('li');
+            li.textContent = 'No locations discovered yet';
+            li.style.fontStyle = 'italic';
+            li.style.cursor = 'default';
+            locationsEl.appendChild(li);
+        }
+    }
+
+    // Show modal
+    document.getElementById('settlementModal').classList.add('active');
+}
+
+function closeSettlementModal() {
+    document.getElementById('settlementModal').classList.remove('active');
+    currentSettlementHex = null;
+}
+
+function openSettlementNotes() {
+    if (!currentSettlementHex) return;
+    closeSettlementModal();
+    openNoteModal(currentSettlementHex.q, currentSettlementHex.r);
+}
+
+function parseSettlementLocations(hex) {
+    const locations = [];
+
+    if (!hex.note) return locations;
+
+    const note = hex.note;
+
+    // Try to find settlement section in notes
+    const settlementMatch = note.match(/---\s*Settlement:?\s*[^-]*---\s*([\s\S]*?)(?=---|$)/i);
+
+    if (settlementMatch) {
+        const settlementSection = settlementMatch[1];
+
+        // Look for Points of Interest section
+        const poisMatch = settlementSection.match(/Points of Interest:?\s*([\s\S]*?)(?=\n\n|---|$)/i);
+
+        if (poisMatch) {
+            const poisText = poisMatch[1];
+            // Parse numbered list items (1. location, 2. location, etc.)
+            const listItems = poisText.match(/\d+\.\s*([^\n]+)/g);
+            if (listItems) {
+                listItems.forEach(item => {
+                    const cleaned = item.replace(/^\d+\.\s*/, '').trim();
+                    if (cleaned) {
+                        locations.push(cleaned);
+                    }
+                });
+            }
+        }
+
+        // If no numbered list found, try to parse other lines
+        if (locations.length === 0) {
+            const lines = settlementSection.split('\n').filter(line => {
+                const trimmed = line.trim();
+                return trimmed &&
+                       !trimmed.toLowerCase().includes('points of interest') &&
+                       !trimmed.toLowerCase().includes('pre-placed') &&
+                       !trimmed.startsWith('---');
+            });
+            lines.forEach(line => {
+                const cleaned = line.replace(/^[-*•]\s*/, '').trim();
+                if (cleaned) {
+                    locations.push(cleaned);
+                }
+            });
+        }
+    }
+
+    return locations;
+}
+
+function getLocationIcon(locationName) {
+    const name = locationName.toLowerCase();
+
+    if (name.includes('tavern') || name.includes('inn') || name.includes('ale')) return '🍺';
+    if (name.includes('market') || name.includes('bazaar') || name.includes('shop') || name.includes('store')) return '🛒';
+    if (name.includes('temple') || name.includes('shrine') || name.includes('church') || name.includes('sacred')) return '⛪';
+    if (name.includes('forge') || name.includes('smith') || name.includes('blacksmith')) return '⚒️';
+    if (name.includes('mill') || name.includes('windmill')) return '🏭';
+    if (name.includes('well') || name.includes('fountain')) return '💧';
+    if (name.includes('tower') || name.includes('watch')) return '🗼';
+    if (name.includes('gate') || name.includes('wall') || name.includes('palisade')) return '🚪';
+    if (name.includes('hall') || name.includes('palace') || name.includes('manor')) return '🏛️';
+    if (name.includes('library') || name.includes('archive')) return '📚';
+    if (name.includes('garden') || name.includes('park')) return '🌳';
+    if (name.includes('harbor') || name.includes('dock') || name.includes('port')) return '⚓';
+    if (name.includes('mine') || name.includes('quarry')) return '⛏️';
+    if (name.includes('farm') || name.includes('field') || name.includes('barn')) return '🌾';
+    if (name.includes('stable') || name.includes('horse')) return '🐴';
+    if (name.includes('healer') || name.includes('infirmary') || name.includes('hospital')) return '💊';
+    if (name.includes('lodge') || name.includes('house') || name.includes('cottage')) return '🏠';
+    if (name.includes('fish')) return '🐟';
+    if (name.includes('boat') || name.includes('ship')) return '⛵';
+
+    return '📍';
+}
+
 // Instructions Modal
 let helpContentLoaded = false;
 
@@ -3226,6 +3374,9 @@ window.openPartyNotesModal = openPartyNotesModal;
 window.closePartyNotesModal = closePartyNotesModal;
 window.savePartyNotes = savePartyNotes;
 window.deletePartyNotes = deletePartyNotes;
+window.openSettlementModal = openSettlementModal;
+window.closeSettlementModal = closeSettlementModal;
+window.openSettlementNotes = openSettlementNotes;
 window.openInstructionsModal = openInstructionsModal;
 window.closeInstructionsModal = closeInstructionsModal;
 window.closeEncounterModal = closeEncounterModal;
