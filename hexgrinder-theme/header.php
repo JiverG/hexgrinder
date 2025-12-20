@@ -91,10 +91,16 @@ function hexgrinder_theme_fallback_menu() {
             <a href="<?php echo esc_url(get_permalink($hex_explorer)); ?>"><?php _e('Hex Explorer', 'hexgrinder-theme'); ?></a>
         </li>
         <?php endif; ?>
-        <?php if ($my_maps && is_user_logged_in()) : ?>
-        <li class="<?php echo is_page($my_maps->ID) ? 'current-menu-item' : ''; ?>">
-            <a href="<?php echo esc_url(get_permalink($my_maps)); ?>"><?php _e('My Maps', 'hexgrinder-theme'); ?></a>
-        </li>
+        <?php if ($my_maps) : ?>
+            <?php if (is_user_logged_in()) : ?>
+            <li class="<?php echo is_page($my_maps->ID) ? 'current-menu-item' : ''; ?>">
+                <a href="<?php echo esc_url(get_permalink($my_maps)); ?>"><?php _e('My Maps', 'hexgrinder-theme'); ?></a>
+            </li>
+            <?php else : ?>
+            <li>
+                <span class="disabled-link"><?php _e('My Maps', 'hexgrinder-theme'); ?></span>
+            </li>
+            <?php endif; ?>
         <?php endif; ?>
     </ul>
     <?php
