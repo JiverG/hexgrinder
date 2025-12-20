@@ -96,9 +96,10 @@ if ($template_id && $is_logged_in) {
                                 💧 Pick
                             </button>
                             <button class="tool-btn" data-tool="select" title="Select hex to edit details">
-                                👆 Select
+                                👆 Select Hex
                             </button>
                         </div>
+                        <p style="margin-top: 0.5rem; font-size: 0.75rem; color: var(--text-secondary, #a5a5a5);">Select a hex to edit details</p>
                         <div style="margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border-color, #2a3050); font-size: 0.75rem; color: var(--text-secondary, #a5a5a5);">
                             <p><strong>Tips:</strong></p>
                             <p>• Right-click + drag to pan</p>
