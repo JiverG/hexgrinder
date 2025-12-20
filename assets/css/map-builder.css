@@ -334,7 +334,7 @@ article .entry-header {
 .canvas-tips {
     margin-top: 0.75rem;
     padding: 0.5rem 0.75rem;
-    font-size: 0.75rem;
+    font-size: 1.5rem;
     color: var(--text-secondary, #a5a5a5);
     background: var(--bg-primary, #0a0e27);
     border-radius: 4px;
