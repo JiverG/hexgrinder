@@ -857,8 +857,10 @@
         const hasSettlement = document.getElementById('hexHasSettlement').checked;
         if (hasSettlement && !hex.hasSettlement) {
             // Adding a settlement - open settlement selection modal
+            // Save coordinates before closing modal (which clears currentEditingHex)
+            const { q, r } = currentEditingHex;
             closeHexDetailsModal();
-            openSettlementSelectionModal(currentEditingHex.q, currentEditingHex.r);
+            openSettlementSelectionModal(q, r);
             return;
         } else if (!hasSettlement) {
             // Removing a settlement
