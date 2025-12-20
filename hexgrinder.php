@@ -567,8 +567,9 @@ class HexGrinder {
             );
         }
 
-        // Encounter Manager styles (if on encounter manager page)
-        if (strpos($post->post_content, '[hexgrinder_encounter_manager]') !== false) {
+        // Encounter Manager styles (if on encounter manager or hex description manager page)
+        if (strpos($post->post_content, '[hexgrinder_encounter_manager]') !== false ||
+            strpos($post->post_content, '[hexgrinder_hex_description_manager]') !== false) {
             wp_enqueue_style(
                 'hexgrinder-encounter-manager',
                 HEXGRINDER_PLUGIN_URL . 'assets/css/encounter-manager.css',

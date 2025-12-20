@@ -25,59 +25,9 @@ $builder_url = get_permalink(get_page_by_path('hex-map-builder'));
         <div class="dashboard-header-left">
             <h1>🗺️ My Maps</h1>
             <p class="dashboard-subtitle">Welcome back, <?php echo esc_html($user->display_name); ?></p>
-        </div>
-        <div class="dashboard-header-right">
-            <a href="<?php echo esc_url(get_permalink(get_page_by_path('hex-encounter-tables'))); ?>" class="dashboard-btn secondary">
-                Encounter Tables
-            </a>
-            <a href="<?php echo esc_url(get_permalink(get_page_by_path('hex-description-tables'))); ?>" class="dashboard-btn secondary">
-                Hex Descriptions
-            </a>
-            <a href="<?php echo esc_url($builder_url); ?>" class="dashboard-btn primary">
+            <a href="<?php echo esc_url($builder_url); ?>" class="dashboard-btn primary" style="margin-top: 0.5rem;">
                 ➕ New Map
             </a>
-        </div>
-    </div>
-
-    <!-- Dashboard Stats -->
-    <div class="dashboard-stats">
-        <div class="stat-card">
-            <div class="stat-number"><?php echo count($maps); ?></div>
-            <div class="stat-label">Total Maps</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-number">
-                <?php 
-                $total_explored = 0;
-                foreach ($maps as $map) {
-                    $total_explored += intval($map->hexes_explored);
-                }
-                echo $total_explored;
-                ?>
-            </div>
-            <div class="stat-label">Hexes Explored</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-number">
-                <?php 
-                $own_maps = array_filter($maps, function($m) use ($user_id) { 
-                    return $m->user_id == $user_id; 
-                });
-                echo count($own_maps);
-                ?>
-            </div>
-            <div class="stat-label">Your Maps</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-number">
-                <?php 
-                $shared_maps = array_filter($maps, function($m) use ($user_id) { 
-                    return $m->user_id != $user_id; 
-                });
-                echo count($shared_maps);
-                ?>
-            </div>
-            <div class="stat-label">Shared With You</div>
         </div>
     </div>
 

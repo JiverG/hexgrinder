@@ -2,6 +2,13 @@
  * HexGrinder Map Builder Styles
  */
 
+/* Hide WordPress/theme entry header on this page */
+.page .entry-header,
+.page-template .entry-header,
+article .entry-header {
+    display: none !important;
+}
+
 .hexgrinder-builder-container {
     min-height: 100vh;
     background: var(--bg-primary, #0a0e27);
@@ -67,6 +74,30 @@
     font-weight: 600;
     margin-bottom: 1rem;
     color: var(--text-primary, #e8e6e3);
+}
+
+.builder-sidebar .card.collapsible .card-title {
+    cursor: pointer;
+    user-select: none;
+    transition: color 0.2s;
+}
+
+.builder-sidebar .card.collapsible .card-title:hover {
+    color: var(--accent-gold, #d4af37);
+}
+
+.builder-sidebar .card-title .collapse-icon {
+    margin-left: auto;
+    font-size: 0.75rem;
+    transition: transform 0.2s;
+}
+
+.builder-sidebar .card.collapsed .card-title .collapse-icon {
+    transform: rotate(-90deg);
+}
+
+.builder-sidebar .card.collapsed .card-body {
+    display: none;
 }
 
 .builder-sidebar .card-body {
@@ -146,6 +177,12 @@
     color: var(--bg-primary, #0a0e27);
     border-color: var(--accent-gold, #d4af37);
     font-weight: 600;
+}
+
+/* Select Hex Button - Full Width */
+.tool-btn.select-hex-btn {
+    width: 100%;
+    margin-top: 0.5rem;
 }
 
 /* Terrain Palette */
@@ -291,6 +328,21 @@
 .map-btn:hover {
     background: var(--bg-hover, #252b4a);
     border-color: var(--accent-gold, #d4af37);
+}
+
+/* Canvas Tips */
+.canvas-tips {
+    margin-top: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.75rem;
+    color: var(--text-secondary, #a5a5a5);
+    background: var(--bg-primary, #0a0e27);
+    border-radius: 4px;
+    border: 1px solid var(--border-color, #2a3050);
+}
+
+.canvas-tips strong {
+    color: var(--text-primary, #e8e6e3);
 }
 
 /* Builder Map */
