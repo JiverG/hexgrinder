@@ -1061,6 +1061,17 @@
     let panStartX = 0;
     let panStartY = 0;
 
+    // Right-click tracking for quick click vs drag
+    let roomRightClickStart = null;
+    let roomRightClickRoom = null;
+    const ROOM_RIGHT_CLICK_THRESHOLD = 200; // ms for quick click
+    const ROOM_RIGHT_CLICK_MOVE_THRESHOLD = 5; // pixels
+
+    // Left-click hold tracking for connect mode
+    let roomLeftHoldTimer = null;
+    let roomLeftHoldRoom = null;
+    const ROOM_LEFT_HOLD_THRESHOLD = 300; // ms to activate connect mode
+
     /**
      * Set dungeon editor mode
      */
@@ -1295,6 +1306,12 @@
 
             // Click handler
             roomEl.addEventListener('click', (e) => {
+                // If we were holding for connect mode, don't process click
+                if (roomLeftHoldTimer === null && isDrawingCorridor) {
+                    e.stopPropagation();
+                    return;
+                }
+
                 if (e.ctrlKey || e.metaKey) {
                     // Ctrl+click to toggle entrance (works in all modes)
                     toggleRoomEntrance(room.id);
@@ -1319,10 +1336,76 @@
                 if (e.button === 0 && !e.ctrlKey && !e.metaKey) {
                     if (dungeonEditorMode === 'move') {
                         startRoomDrag(room, e);
+
+                        // Start hold timer for connect mode activation
+                        roomLeftHoldRoom = room;
+                        roomLeftHoldTimer = setTimeout(() => {
+                            // Activate connect mode after holding
+                            if (roomLeftHoldRoom && !isDraggingRoom) {
+                                // Cancel room drag
+                                isDraggingRoom = false;
+                                draggedRoom = null;
+
+                                // Start corridor drag
+                                isDrawingCorridor = true;
+                                corridorStartRoom = roomLeftHoldRoom;
+
+                                // Add visual feedback
+                                const roomEls = document.querySelectorAll('.dungeon-editor-room');
+                                roomEls.forEach(el => el.classList.add('connect-mode'));
+                                const sourceEl = document.querySelector(`.dungeon-editor-room[data-room-id="${roomLeftHoldRoom.id}"]`);
+                                if (sourceEl) {
+                                    sourceEl.classList.add('connect-source');
+                                }
+                            }
+                            roomLeftHoldTimer = null;
+                        }, ROOM_LEFT_HOLD_THRESHOLD);
                     } else if (dungeonEditorMode === 'connect') {
                         startCorridorDrag(room, e);
                     }
                     // In edit mode, do nothing on mousedown (handled by click)
+                }
+            });
+
+            // Right-click on room for quick details or start pan
+            roomEl.addEventListener('mousedown', (e) => {
+                if (e.button === 2) {
+                    e.preventDefault();
+                    e.stopPropagation();
+
+                    roomRightClickStart = {
+                        time: Date.now(),
+                        x: e.clientX,
+                        y: e.clientY
+                    };
+                    roomRightClickRoom = room;
+
+                    // Also start panning in case it's a drag
+                    isPanningDungeon = true;
+                    panStartX = e.clientX - dungeonPanX;
+                    panStartY = e.clientY - dungeonPanY;
+                }
+            });
+
+            roomEl.addEventListener('mouseup', (e) => {
+                if (e.button === 2 && roomRightClickStart && roomRightClickRoom) {
+                    e.preventDefault();
+                    e.stopPropagation();
+
+                    const elapsed = Date.now() - roomRightClickStart.time;
+                    const dx = Math.abs(e.clientX - roomRightClickStart.x);
+                    const dy = Math.abs(e.clientY - roomRightClickStart.y);
+
+                    // If quick click with minimal movement, open room details
+                    if (elapsed < ROOM_RIGHT_CLICK_THRESHOLD &&
+                        dx < ROOM_RIGHT_CLICK_MOVE_THRESHOLD &&
+                        dy < ROOM_RIGHT_CLICK_MOVE_THRESHOLD) {
+                        openRoomDetailModal(roomRightClickRoom.id);
+                    }
+
+                    roomRightClickStart = null;
+                    roomRightClickRoom = null;
+                    isPanningDungeon = false;
                 }
             });
 
@@ -1449,12 +1532,6 @@
 
         selectedRoom = room;
         firstSelectedRoomForCorridor = null; // Reset corridor selection
-
-        // Show/hide remove button
-        const removeBtn = document.getElementById('removeRoomBtn');
-        if (removeBtn) {
-            removeBtn.style.display = room.isEntrance ? 'none' : 'inline-block';
-        }
 
         renderDungeonEditor();
     }
@@ -1696,6 +1773,9 @@
     function handleMouseMove(e) {
         if (isPanningDungeon) {
             handleDungeonPan(e);
+        } else if (isDrawingCorridor) {
+            // Handle corridor drag (from hold or connect mode)
+            handleCorridorDrag(e);
         } else if (dungeonEditorMode === 'move') {
             handleRoomDrag(e);
         } else if (dungeonEditorMode === 'connect') {
@@ -1707,6 +1787,25 @@
      * Unified mouse up handler
      */
     function handleMouseUp(e) {
+        // Clear left-click hold timer
+        if (roomLeftHoldTimer) {
+            clearTimeout(roomLeftHoldTimer);
+            roomLeftHoldTimer = null;
+            roomLeftHoldRoom = null;
+        }
+
+        // Handle corridor end for hold-initiated connect mode
+        if (isDrawingCorridor && e.button === 0) {
+            endCorridorDrag(e);
+            // Remove connect mode visual feedback
+            const roomEls = document.querySelectorAll('.dungeon-editor-room');
+            roomEls.forEach(el => {
+                el.classList.remove('connect-mode');
+                el.classList.remove('connect-source');
+            });
+            return;
+        }
+
         if (isPanningDungeon) {
             endDungeonPan(e);
         } else if (dungeonEditorMode === 'move') {
@@ -1714,6 +1813,10 @@
         } else if (dungeonEditorMode === 'connect') {
             endCorridorDrag(e);
         }
+
+        // Clear right-click tracking
+        roomRightClickStart = null;
+        roomRightClickRoom = null;
     }
 
     /**
@@ -1802,14 +1905,19 @@
      * Remove selected dungeon room
      */
     window.removeDungeonRoom = function() {
-        if (!selectedRoom || !currentEditingDungeon) return;
+        if (!currentEditingDungeon) return;
+
+        if (!selectedRoom) {
+            alert('Please select a room first by clicking on it.');
+            return;
+        }
 
         if (selectedRoom.isEntrance) {
             alert('Cannot remove the entrance room!');
             return;
         }
 
-        if (!confirm(`Remove Room ${selectedRoom.id + 1}?`)) {
+        if (!confirm(`Delete Room ${selectedRoom.id + 1}?`)) {
             return;
         }
 
