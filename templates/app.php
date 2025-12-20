@@ -167,17 +167,7 @@ if ($use_template && $is_logged_in) {
                             <div class="current-terrain-name" id="currentTerrainName">Unexplored</div>
                             <div class="current-coords" id="currentCoords">—</div>
                         </div>
-                        <div class="stats-grid">
-                            <div class="stat-item">
-                                <div class="stat-value" id="hexesRevealed">0</div>
-                                <div class="stat-label">Revealed</div>
-                            </div>
-                            <div class="stat-item">
-                                <div class="stat-value" id="hexesExplored">0</div>
-                                <div class="stat-label">Explored</div>
-                            </div>
-                        </div>
-                        
+
                         <!-- Locations Section -->
                         <div id="locationsContainer" style="margin-top: 1rem; display: none;">
                             <h3 style="font-family: 'Cinzel', serif; font-size: 1rem; font-weight: 600; margin-bottom: 0.75rem; color: var(--accent-gold);">
