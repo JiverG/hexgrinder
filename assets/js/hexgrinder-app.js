@@ -661,11 +661,11 @@ async function loadAndRenderDungeon(q, r) {
 
         // Save template dungeon to database for persistence if not already saved
         if (!hex.dungeonId) {
-            saveDungeonToDatabase(q, r, dungeonData).then(() => {
-                // Clear from hex memory after saving (dungeonId will be set)
-                delete hex.dungeon;
-                hex.hasDungeon = true;
-            }).catch(err => {
+            // Set hasDungeon flag BEFORE clearing hex.dungeon to avoid race condition
+            hex.hasDungeon = true;
+            const dungeonToSave = hex.dungeon;
+            delete hex.dungeon;
+            saveDungeonToDatabase(q, r, dungeonToSave).catch(err => {
                 console.error('Failed to save template dungeon to database:', err);
             });
         }
@@ -2493,11 +2493,13 @@ function revealEncounter() {
             // Save template dungeon to database if not already saved
             if (!hex.dungeonId) {
                 const dungeonData = hex.dungeon;
+                // Set hasDungeon flag BEFORE deleting hex.dungeon to avoid race condition
+                // (saveDungeonToDatabase is async and renderMap() is called before it completes)
+                hex.hasDungeon = true;
+                delete hex.dungeon;
                 saveDungeonToDatabase(q, r, dungeonData).catch(err => {
                     console.error('Failed to save template dungeon to database:', err);
                 });
-                // Clear from memory after saving
-                delete hex.dungeon;
             }
         } else if (hex.hasDungeon || hex.dungeonId) {
             // Template dungeon already saved to database
