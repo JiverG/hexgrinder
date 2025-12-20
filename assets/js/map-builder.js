@@ -1072,6 +1072,18 @@
     let roomLeftHoldRoom = null;
     const ROOM_LEFT_HOLD_THRESHOLD = 300; // ms to activate connect mode
 
+    // Memory optimization: requestAnimationFrame-based render debouncing
+    let dungeonRenderPending = false;
+
+    function requestDungeonRender() {
+        if (dungeonRenderPending) return;
+        dungeonRenderPending = true;
+        requestAnimationFrame(() => {
+            dungeonRenderPending = false;
+            renderDungeonEditor();
+        });
+    }
+
     /**
      * Set dungeon editor mode
      */
@@ -1660,7 +1672,8 @@
             draggedRoom.gridY = newGridY;
             draggedRoom.x = newGridX * (80 * dungeonZoom);
             draggedRoom.y = newGridY * (80 * dungeonZoom);
-            renderDungeonEditor();
+            // Memory optimization: Use debounced render during drag
+            requestDungeonRender();
         }
     }
 
@@ -1891,7 +1904,8 @@
 
         dungeonPanX = e.clientX - panStartX;
         dungeonPanY = e.clientY - panStartY;
-        renderDungeonEditor();
+        // Memory optimization: Use debounced render during pan
+        requestDungeonRender();
     }
 
     /**
