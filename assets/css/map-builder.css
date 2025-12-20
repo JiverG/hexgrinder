@@ -330,6 +330,21 @@ article .entry-header {
     border-color: var(--accent-gold, #d4af37);
 }
 
+/* Canvas Tips */
+.canvas-tips {
+    margin-top: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.75rem;
+    color: var(--text-secondary, #a5a5a5);
+    background: var(--bg-primary, #0a0e27);
+    border-radius: 4px;
+    border: 1px solid var(--border-color, #2a3050);
+}
+
+.canvas-tips strong {
+    color: var(--text-primary, #e8e6e3);
+}
+
 /* Builder Map */
 .builder-map-wrapper {
     flex: 1;

@@ -102,12 +102,6 @@ if ($template_id && $is_logged_in) {
                             👆 Select Hex
                         </button>
                         <p style="margin-top: 0.5rem; font-size: 0.75rem; color: var(--text-secondary, #a5a5a5);">Select a hex to edit details</p>
-                        <div style="margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border-color, #2a3050); font-size: 0.75rem; color: var(--text-secondary, #a5a5a5);">
-                            <p><strong>Tips:</strong></p>
-                            <p>• Right-click + drag to pan</p>
-                            <p>• Alt+click to set start</p>
-                            <p>• Ctrl+click for hex details</p>
-                        </div>
                     </div>
                 </div>
 
@@ -203,6 +197,10 @@ if ($template_id && $is_logged_in) {
                     </h2>
                     <div class="builder-map-wrapper" id="builderMapWrapper">
                         <div class="builder-map" id="builderMap"></div>
+                    </div>
+                    <div class="canvas-tips">
+                        <strong>Tips:</strong>
+                        Right-click + drag to pan • Alt+click to set start • Ctrl+click for hex details
                     </div>
                 </div>
             </div>
