@@ -28,8 +28,8 @@ $show_save_buttons = isset($show_save_buttons) ? $show_save_buttons : false;
             <span>📂</span>
             <span>Subscriber Options</span>
         </div>
-        <?php if ($is_logged_in) : ?>
-            <div class="menu-section">
+        <div class="menu-section">
+            <?php if ($is_logged_in) : ?>
                 <a href="<?php echo esc_url(get_permalink(get_page_by_path('hex-explorer-dashboard'))); ?>" class="menu-btn">
                     📁 My Maps
                 </a>
@@ -47,15 +47,29 @@ $show_save_buttons = isset($show_save_buttons) ? $show_save_buttons : false;
                         Save As...
                     </button>
                 <?php endif; ?>
-            </div>
-        <?php else : ?>
-            <div class="menu-section">
-                <p style="color: var(--text-secondary); text-align: center; margin-bottom: 1rem;">Log in to access subscriber features</p>
+            <?php else : ?>
+                <span class="menu-btn disabled">
+                    📁 My Maps
+                </span>
+                <span class="menu-btn disabled">
+                    📖 Encounter Tables
+                </span>
+                <span class="menu-btn disabled">
+                    🏞️ Hex Descriptions
+                </span>
+                <?php if ($show_save_buttons) : ?>
+                    <span class="menu-btn disabled">
+                        💾 Save
+                    </span>
+                    <span class="menu-btn disabled">
+                        Save As...
+                    </span>
+                <?php endif; ?>
                 <a href="<?php echo esc_url(wp_login_url(get_permalink())); ?>" class="menu-btn primary">
                     Log In
                 </a>
-            </div>
-        <?php endif; ?>
+            <?php endif; ?>
+        </div>
     </div>
 </div>
 

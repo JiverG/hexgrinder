@@ -210,6 +210,13 @@ a:hover {
     border-bottom: 2px solid var(--accent-gold);
 }
 
+.main-navigation .disabled-link {
+    text-decoration: line-through;
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
 /* Header Actions */
 .header-actions {
     display: flex;
