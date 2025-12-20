@@ -2451,52 +2451,56 @@ function revealEncounter() {
         const dungeonChance = parseInt(document.getElementById('dungeonChanceSlider').value) / 100;
         if (terrain !== 'water' && Math.random() < dungeonChance) {
             hex.hasDungeon = true;
+            let dungeonData = null;
+
             // Check if generateDungeon function exists (loaded from dungeon.js)
             if (typeof generateDungeon === 'function') {
-                const dungeonData = generateDungeon(q, r);
-                discoveredDungeonName = dungeonData.name;
-                noteContent += '--- Dungeon ---\n' + dungeonData.name + '\n\n';
-
-                // Memory optimization: Save dungeon to database and store only ID
-                saveDungeonToDatabase(q, r, dungeonData).catch(err => {
-                    console.error('Failed to save dungeon to database:', err);
-                });
+                dungeonData = generateDungeon(q, r);
             } else if (typeof window.generateDungeon === 'function') {
-                const dungeonData = window.generateDungeon(q, r);
-                discoveredDungeonName = dungeonData.name;
-                noteContent += '--- Dungeon ---\n' + dungeonData.name + '\n\n';
-
-                // Memory optimization: Save dungeon to database and store only ID
-                saveDungeonToDatabase(q, r, dungeonData).catch(err => {
-                    console.error('Failed to save dungeon to database:', err);
-                });
+                dungeonData = window.generateDungeon(q, r);
             } else {
                 console.warn('generateDungeon function not available - dungeon.js may not be loaded');
-                const dungeonData = { name: 'Mysterious Dungeon', rooms: [] };
-                discoveredDungeonName = dungeonData.name;
-                noteContent += '--- Dungeon ---\nMysterious Dungeon\n\n';
-
-                // Memory optimization: Save dungeon to database and store only ID
-                saveDungeonToDatabase(q, r, dungeonData).catch(err => {
-                    console.error('Failed to save dungeon to database:', err);
-                });
+                dungeonData = { name: 'Mysterious Dungeon', rooms: [] };
             }
-            // Note: hex.dungeonId will be set by saveDungeonToDatabase()
-            // hex.dungeon is NOT stored to save memory
+
+            // Add hex coordinates to dungeon data for display
+            dungeonData.hexQ = q;
+            dungeonData.hexR = r;
+
+            discoveredDungeonName = dungeonData.name;
+            noteContent += '--- Dungeon ---\n' + dungeonData.name + '\n\n';
+
+            // Cache dungeon immediately so it's available for rendering
+            // (database save is async and may not complete before loadAndRenderDungeon is called)
+            currentDungeon = dungeonData;
+            currentDungeonHex = { q, r };
+
+            // Save dungeon to database in background
+            saveDungeonToDatabase(q, r, dungeonData).catch(err => {
+                console.error('Failed to save dungeon to database:', err);
+            });
         }
     } else {
         // Template dungeon - add info to note
         // For template dungeons, we still need to save to database for lazy loading
         if (hex.dungeon) {
-            discoveredDungeonName = hex.dungeon.name;
-            noteContent += '--- Dungeon ---\n' + hex.dungeon.name + '\n';
+            const dungeonData = hex.dungeon;
+
+            // Add hex coordinates to dungeon data for display
+            dungeonData.hexQ = q;
+            dungeonData.hexR = r;
+
+            discoveredDungeonName = dungeonData.name;
+            noteContent += '--- Dungeon ---\n' + dungeonData.name + '\n';
             noteContent += 'Pre-placed dungeon from map template.\n\n';
+
+            // Cache dungeon immediately so it's available for rendering
+            currentDungeon = dungeonData;
+            currentDungeonHex = { q, r };
 
             // Save template dungeon to database if not already saved
             if (!hex.dungeonId) {
-                const dungeonData = hex.dungeon;
                 // Set hasDungeon flag BEFORE deleting hex.dungeon to avoid race condition
-                // (saveDungeonToDatabase is async and renderMap() is called before it completes)
                 hex.hasDungeon = true;
                 delete hex.dungeon;
                 saveDungeonToDatabase(q, r, dungeonData).catch(err => {
