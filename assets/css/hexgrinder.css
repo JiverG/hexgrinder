@@ -715,7 +715,7 @@
             cursor: pointer;
             border-radius: 4px;
             transition: all 0.2s;
-            z-index: 6;
+            z-index: 20;
         }
 
         .hex-settlement-btn .settlement-btn-icon {
