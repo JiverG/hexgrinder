@@ -48,6 +48,7 @@
     let isDragging = false;
     let dragStart = { x: 0, y: 0 };
     let isPainting = false;
+    let rightClickStart = null; // Track right-click position for quick-click detection
     let templateId = null;
     let currentEditingHex = null;
 
@@ -182,11 +183,15 @@
 
         // Mouse events for painting
         hex.addEventListener('mousedown', (e) => {
-            // Only handle left click for painting
-            if (e.button !== 0) return;
-            e.preventDefault();
-            isPainting = true;
-            paintHex(q, r);
+            if (e.button === 0) {
+                // Left click for painting
+                e.preventDefault();
+                isPainting = true;
+                paintHex(q, r);
+            } else if (e.button === 2) {
+                // Right click - record start position for quick-click detection
+                rightClickStart = { x: e.clientX, y: e.clientY, q, r };
+            }
         });
 
         hex.addEventListener('mouseenter', (e) => {
@@ -195,11 +200,26 @@
             }
         });
 
-        // Right-click to open hex details modal
+        // Right-click to open hex details modal (only on quick click, not drag)
         hex.addEventListener('contextmenu', (e) => {
             e.preventDefault();
             e.stopPropagation();
-            openHexDetailsModal(q, r);
+
+            // Check if this was a quick click (minimal movement)
+            if (rightClickStart && rightClickStart.q === q && rightClickStart.r === r) {
+                const dx = Math.abs(e.clientX - rightClickStart.x);
+                const dy = Math.abs(e.clientY - rightClickStart.y);
+                const movedDistance = Math.sqrt(dx * dx + dy * dy);
+
+                // Only open modal if movement was minimal (< 5px) and hex is painted
+                if (movedDistance < 5) {
+                    const hexData = builderHexes.get(hexKey(q, r));
+                    if (hexData && hexData.terrain) {
+                        openHexDetailsModal(q, r);
+                    }
+                }
+            }
+            rightClickStart = null;
         });
 
         // Shift+click for eyedropper, Alt+click for starting position, Ctrl+click for hex details
