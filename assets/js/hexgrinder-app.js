@@ -345,14 +345,15 @@ function buildHexTooltip(hexData, q, r) {
 window.buildHexTooltip = buildHexTooltip;
 
 // Direction indices for hex sides (axial coordinates)
-// 0 = E, 1 = SE, 2 = SW, 3 = W, 4 = NW, 5 = NE
+// With flipped y-axis: positive r goes up, negative r goes down
+// 0 = E, 1 = NE, 2 = NW, 3 = W, 4 = SW, 5 = SE
 const HEX_DIRECTIONS = [
     { q: 1, r: 0 },   // 0: East
-    { q: 0, r: 1 },   // 1: Southeast  
-    { q: -1, r: 1 },  // 2: Southwest
+    { q: 0, r: 1 },   // 1: Northeast
+    { q: -1, r: 1 },  // 2: Northwest
     { q: -1, r: 0 },  // 3: West
-    { q: 0, r: -1 },  // 4: Northwest
-    { q: 1, r: -1 }   // 5: Northeast
+    { q: 0, r: -1 },  // 4: Southwest
+    { q: 1, r: -1 }   // 5: Southeast
 ];
 
 // =====================
@@ -857,7 +858,7 @@ function getOppositeDirection(dirIndex) {
 
 function hexToPixel(q, r) {
     const x = HEX_HORIZ_SPACING * (q + r / 2);
-    const y = HEX_VERT_SPACING * r;
+    const y = -HEX_VERT_SPACING * r;  // Negative so positive r goes up
     return { x, y };
 }
 
