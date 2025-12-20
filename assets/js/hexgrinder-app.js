@@ -1083,7 +1083,7 @@ function createHexElement(q, r, terrain = null, isRevealed = false, isExplored =
 
     // Add dungeon entrance button if dungeon exists and hex is explored
     let dungeonButton = '';
-    if (hexData && hexData.dungeon && isExplored) {
+    if (hexData && (hexData.hasDungeon || hexData.dungeonId) && isExplored) {
         dungeonButton = `<button class="hex-dungeon-btn" title="Enter Dungeon">💀ENTER💀</button>`;
     }
 
@@ -1093,7 +1093,7 @@ function createHexElement(q, r, terrain = null, isRevealed = false, isExplored =
 
     // Show dungeon indicator in terrain icon if dungeon exists and hex is explored
     let terrainIconDisplay = getTileOverlay(terrain);
-    if (hexData && hexData.dungeon && isExplored) {
+    if (hexData && (hexData.hasDungeon || hexData.dungeonId) && isExplored) {
         terrainIconDisplay = '🚪'; // Show dungeon door icon instead of terrain
     }
 
