@@ -40,10 +40,11 @@ if ($template_id && $is_logged_in) {
             <!-- Sidebar with Tools -->
             <div class="builder-sidebar">
                 <!-- Map Settings Card -->
-                <div class="card">
-                    <h2 class="card-title">
+                <div class="card collapsible">
+                    <h2 class="card-title" onclick="toggleCard(this)">
                         <span class="icon">⚙️</span>
                         Map Settings
+                        <span class="collapse-icon">▼</span>
                     </h2>
                     <div class="card-body">
                         <div class="form-group">
@@ -76,10 +77,11 @@ if ($template_id && $is_logged_in) {
                 </div>
 
                 <!-- Tools Card -->
-                <div class="card">
-                    <h2 class="card-title">
+                <div class="card collapsible">
+                    <h2 class="card-title" onclick="toggleCard(this)">
                         <span class="icon">🛠️</span>
                         Tools
+                        <span class="collapse-icon">▼</span>
                     </h2>
                     <div class="card-body">
                         <div class="tool-buttons">
@@ -95,10 +97,10 @@ if ($template_id && $is_logged_in) {
                             <button class="tool-btn" data-tool="eyedropper" title="Pick terrain from hex">
                                 💧 Pick
                             </button>
-                            <button class="tool-btn" data-tool="select" title="Select hex to edit details">
-                                👆 Select Hex
-                            </button>
                         </div>
+                        <button class="tool-btn select-hex-btn" data-tool="select" title="Select hex to edit details">
+                            👆 Select Hex
+                        </button>
                         <p style="margin-top: 0.5rem; font-size: 0.75rem; color: var(--text-secondary, #a5a5a5);">Select a hex to edit details</p>
                         <div style="margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border-color, #2a3050); font-size: 0.75rem; color: var(--text-secondary, #a5a5a5);">
                             <p><strong>Tips:</strong></p>
@@ -110,10 +112,11 @@ if ($template_id && $is_logged_in) {
                 </div>
 
                 <!-- Terrain Palette Card -->
-                <div class="card">
-                    <h2 class="card-title">
+                <div class="card collapsible">
+                    <h2 class="card-title" onclick="toggleCard(this)">
                         <span class="icon">🎨</span>
                         Terrain Palette
+                        <span class="collapse-icon">▼</span>
                     </h2>
                     <div class="card-body">
                         <div class="terrain-palette">
@@ -152,10 +155,11 @@ if ($template_id && $is_logged_in) {
                 </div>
 
                 <!-- Stats Card -->
-                <div class="card">
-                    <h2 class="card-title">
+                <div class="card collapsible">
+                    <h2 class="card-title" onclick="toggleCard(this)">
                         <span class="icon">📊</span>
                         Map Stats
+                        <span class="collapse-icon">▼</span>
                     </h2>
                     <div class="card-body">
                         <div class="builder-stats">
@@ -460,6 +464,16 @@ if ($template_id && $is_logged_in) {
     </div>
 
 </div>
+
+<script>
+    // Toggle collapsible cards
+    function toggleCard(titleElement) {
+        const card = titleElement.closest('.card.collapsible');
+        if (card) {
+            card.classList.toggle('collapsed');
+        }
+    }
+</script>
 
 <?php if ($template_data && $is_logged_in) : ?>
 <script>

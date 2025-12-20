@@ -76,6 +76,30 @@ article .entry-header {
     color: var(--text-primary, #e8e6e3);
 }
 
+.builder-sidebar .card.collapsible .card-title {
+    cursor: pointer;
+    user-select: none;
+    transition: color 0.2s;
+}
+
+.builder-sidebar .card.collapsible .card-title:hover {
+    color: var(--accent-gold, #d4af37);
+}
+
+.builder-sidebar .card-title .collapse-icon {
+    margin-left: auto;
+    font-size: 0.75rem;
+    transition: transform 0.2s;
+}
+
+.builder-sidebar .card.collapsed .card-title .collapse-icon {
+    transform: rotate(-90deg);
+}
+
+.builder-sidebar .card.collapsed .card-body {
+    display: none;
+}
+
 .builder-sidebar .card-body {
     padding: 0;
 }
@@ -153,6 +177,12 @@ article .entry-header {
     color: var(--bg-primary, #0a0e27);
     border-color: var(--accent-gold, #d4af37);
     font-weight: 600;
+}
+
+/* Select Hex Button - Full Width */
+.tool-btn.select-hex-btn {
+    width: 100%;
+    margin-top: 0.5rem;
 }
 
 /* Terrain Palette */
