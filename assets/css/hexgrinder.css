@@ -584,13 +584,16 @@
             font-size: 1.5rem;
             line-height: 1;
             margin-bottom: 2px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
         }
 
         .hex-terrain-icon .dungeon-gate-icon {
-            width: 28px;
-            height: 28px;
+            width: 32px;
+            height: 32px;
             display: block;
-            filter: drop-shadow(0 1px 2px rgba(0,0,0,0.5));
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6));
         }
 
         .hex-coord {
@@ -727,15 +730,12 @@
         /* Dungeon Entrance Button on Hex */
         .hex-dungeon-btn {
             position: absolute;
-            bottom: 2px;
+            bottom: 4px;
             left: 50%;
-            transform: translateX(-50%) scale(0.5);
-            background: #8B0000;
-            color: #FFD700;
-            border: 2px solid #FF0000;
-            padding: 4px 8px;
-            font-size: 0.7rem;
-            font-weight: bold;
+            transform: translateX(-50%);
+            background: transparent;
+            border: none;
+            padding: 2px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -743,9 +743,39 @@
             border-radius: 4px;
             transition: all 0.2s;
             z-index: 6;
-            box-shadow: 0 2px 8px rgba(139, 0, 0, 0.6), 0 0 10px rgba(255, 0, 0, 0.3);
-            text-shadow: 0 0 3px #000;
-            animation: dungeon-pulse 2s infinite;
+        }
+
+        .hex-dungeon-btn .dungeon-btn-icon {
+            width: 24px;
+            height: 24px;
+            display: block;
+            filter: drop-shadow(0 1px 3px rgba(0,0,0,0.8));
+            transition: opacity 0.2s;
+        }
+
+        .hex-dungeon-btn .dungeon-btn-text {
+            display: none;
+            color: #FFD700;
+            font-size: 0.65rem;
+            font-weight: bold;
+            text-shadow: 0 0 3px #000, 0 0 6px #000;
+            white-space: nowrap;
+        }
+
+        .hex-dungeon-btn:hover {
+            background: #8B0000;
+            border: 2px solid #FF0000;
+            padding: 4px 8px;
+            box-shadow: 0 4px 12px rgba(139, 0, 0, 0.8), 0 0 20px rgba(255, 0, 0, 0.6);
+            animation: dungeon-pulse 1s infinite;
+        }
+
+        .hex-dungeon-btn:hover .dungeon-btn-icon {
+            display: none;
+        }
+
+        .hex-dungeon-btn:hover .dungeon-btn-text {
+            display: block;
         }
 
         @keyframes dungeon-pulse {
@@ -753,14 +783,8 @@
                 box-shadow: 0 2px 8px rgba(139, 0, 0, 0.6), 0 0 10px rgba(255, 0, 0, 0.3);
             }
             50% {
-                box-shadow: 0 2px 8px rgba(139, 0, 0, 0.8), 0 0 15px rgba(255, 0, 0, 0.6);
+                box-shadow: 0 4px 12px rgba(139, 0, 0, 0.9), 0 0 20px rgba(255, 0, 0, 0.7);
             }
-        }
-
-        .hex-dungeon-btn:hover {
-            transform: translateX(-50%) scale(1);
-            background: #A00000;
-            box-shadow: 0 4px 12px rgba(139, 0, 0, 0.8), 0 0 20px rgba(255, 0, 0, 0.6);
         }
 
         /* Party Location Icon */
