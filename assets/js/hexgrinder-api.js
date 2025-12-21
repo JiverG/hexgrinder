@@ -389,9 +389,38 @@
 
                 console.log('HexGrinder API: Map metadata saved, ID:', savedMapId);
 
-                // Step 2: Save all hexes to database (bulk operation)
-                console.log('HexGrinder API: Step 2 - Saving hexes to database');
+                // Get hexes array for processing
                 const hexesArray = window.hexes.values(); // Get from HexCache
+
+                // Step 2: Save any pending dungeons FIRST (before hexes, so dungeonId is set)
+                console.log('HexGrinder API: Step 2 - Saving pending dungeons');
+                let dungeonsSaved = 0;
+                for (const hex of hexesArray) {
+                    if (hex.dungeon && !hex.dungeonId) {
+                        // This hex has unsaved dungeon data
+                        if (typeof window.saveDungeonToDatabase === 'function') {
+                            try {
+                                const dungeonId = await window.saveDungeonToDatabase(hex.q, hex.r, hex.dungeon);
+                                if (dungeonId) {
+                                    // Update the hex object with the new dungeonId
+                                    hex.dungeonId = dungeonId;
+                                    hex.hasDungeon = true;
+                                    delete hex.dungeon; // Remove dungeon data now that it's saved
+                                    dungeonsSaved++;
+                                }
+                            } catch (err) {
+                                console.warn('Failed to save pending dungeon at', hex.q, hex.r, err);
+                            }
+                        }
+                    }
+                }
+                if (dungeonsSaved > 0) {
+                    console.log(`HexGrinder API: Saved ${dungeonsSaved} pending dungeons`);
+                }
+
+                // Step 3: Save all hexes to database (bulk operation)
+                // Now hexes have correct dungeonId values
+                console.log('HexGrinder API: Step 3 - Saving hexes to database');
 
                 const hexSaveResponse = await jQuery.post(hexgrinderData.ajaxUrl, {
                     action: 'hexgrinder_save_hexes_bulk',
@@ -517,14 +546,19 @@
                 // Check if this is new optimized format (version 3.0+) or old format
                 const isOptimizedFormat = mapState.version && mapState.version.startsWith('3.0');
 
+                // Set currentMapId from mapState (preload) or fall back to API's currentMapId
+                const mapId = mapState.mapId || this.currentMapId;
+                if (mapId) {
+                    this.currentMapId = mapId;
+                    window.currentMapId = mapId;
+                    console.log('Map ID set to:', mapId);
+                }
+
                 if (isOptimizedFormat) {
                     console.log('Loading map in optimized format (hexes in database)');
 
                     // Clear hex cache - hexes will be loaded from database
                     window.hexes.clear();
-
-                    // Set currentMapId for viewport loading system
-                    window.currentMapId = this.currentMapId;
 
                 } else {
                     console.log('Loading map in legacy format (hexes in JSON)');

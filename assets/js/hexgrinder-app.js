@@ -484,8 +484,11 @@ class HexCache {
  * Save dungeon to database and store only dungeonId in hex
  */
 async function saveDungeonToDatabase(q, r, dungeonData) {
-    if (!currentMapId) {
-        console.warn('Cannot save dungeon: currentMapId not set');
+    // Check both local and window.currentMapId (window may be set by API before local is synced)
+    const mapId = currentMapId || window.currentMapId;
+    if (!mapId) {
+        // Not an error - map hasn't been saved yet, dungeon stored in hex for later
+        console.log('Dungeon not saved to DB yet - map not saved. Will save when map is saved.');
         return null;
     }
 
@@ -498,7 +501,7 @@ async function saveDungeonToDatabase(q, r, dungeonData) {
             body: new URLSearchParams({
                 action: 'hexgrinder_save_dungeon',
                 nonce: hexgrinderData.nonce,
-                map_id: currentMapId,
+                map_id: mapId,
                 hex_q: q,
                 hex_r: r,
                 name: dungeonData.name,
@@ -540,7 +543,8 @@ async function saveDungeonToDatabase(q, r, dungeonData) {
  * Load dungeon from database by hex coordinates
  */
 async function loadDungeonFromDatabase(q, r) {
-    if (!currentMapId) {
+    const mapId = currentMapId || window.currentMapId;
+    if (!mapId) {
         console.warn('Cannot load dungeon: currentMapId not set');
         return null;
     }
@@ -554,7 +558,7 @@ async function loadDungeonFromDatabase(q, r) {
             body: new URLSearchParams({
                 action: 'hexgrinder_get_dungeon',
                 nonce: hexgrinderData.nonce,
-                map_id: currentMapId,
+                map_id: mapId,
                 hex_q: q,
                 hex_r: r
             })
@@ -585,7 +589,8 @@ async function loadDungeonFromDatabase(q, r) {
  * Update dungeon state in database (for saving progress)
  */
 async function updateDungeonInDatabase(dungeonData) {
-    if (!currentMapId || !dungeonData || !dungeonData.hexQ === undefined || !dungeonData.hexR === undefined) {
+    const mapId = currentMapId || window.currentMapId;
+    if (!mapId || !dungeonData || dungeonData.hexQ === undefined || dungeonData.hexR === undefined) {
         console.warn('Cannot update dungeon: missing required data');
         return false;
     }
@@ -599,7 +604,7 @@ async function updateDungeonInDatabase(dungeonData) {
             body: new URLSearchParams({
                 action: 'hexgrinder_save_dungeon',
                 nonce: hexgrinderData.nonce,
-                map_id: currentMapId,
+                map_id: mapId,
                 hex_q: dungeonData.hexQ,
                 hex_r: dungeonData.hexR,
                 name: dungeonData.name,
@@ -727,7 +732,13 @@ function getViewportHexBounds() {
 
 // Load hexes in viewport from database
 async function loadHexesInViewport() {
-    if (!currentMapId) return;
+    const mapId = currentMapId || window.currentMapId;
+    if (!mapId) return;
+
+    // Sync to local variable for consistency
+    if (!currentMapId && window.currentMapId) {
+        currentMapId = window.currentMapId;
+    }
 
     const bounds = getViewportHexBounds();
     if (!bounds) return;
@@ -741,7 +752,7 @@ async function loadHexesInViewport() {
             body: new URLSearchParams({
                 action: 'hexgrinder_get_hexes_in_range',
                 nonce: hexgrinderData.nonce,
-                map_id: currentMapId,
+                map_id: mapId,
                 min_q: bounds.minQ,
                 max_q: bounds.maxQ,
                 min_r: bounds.minR,
@@ -753,14 +764,19 @@ async function loadHexesInViewport() {
 
         if (data.success && data.data.hexes) {
             // Add hexes to cache
+            let dungeonsFound = 0;
             for (const hex of data.data.hexes) {
                 const key = hexKey(hex.q, hex.r);
                 // Don't overwrite if already in cache (may have newer data)
                 if (!hexes.has(key)) {
                     hexes.set(key, hex);
+                    if (hex.dungeonId || hex.hasDungeon) {
+                        dungeonsFound++;
+                        console.log(`Hex (${hex.q}, ${hex.r}) has dungeon: dungeonId=${hex.dungeonId}, hasDungeon=${hex.hasDungeon}`);
+                    }
                 }
             }
-            console.log(`Loaded ${data.data.count} hexes from database for viewport`);
+            console.log(`Loaded ${data.data.count} hexes from database for viewport (${dungeonsFound} with dungeons)`);
         }
     } catch (error) {
         console.error('Error loading hexes in viewport:', error);
@@ -825,6 +841,7 @@ window.disabledTerrains = disabledTerrains;
 // Sync state to window (call after state changes)
 function syncStateToWindow() {
     window.hexes = hexes;
+    window.currentMapId = currentMapId;
     window.currentPosition = currentPosition;
     window.travelLog = travelLog;
     window.hexesRevealed = hexesRevealed;
@@ -839,6 +856,7 @@ function syncStateToWindow() {
 // Sync state from window (call after API loads map)
 function syncStateFromWindow() {
     if (window.hexes) hexes = window.hexes;
+    if (window.currentMapId !== undefined) currentMapId = window.currentMapId;
     if (window.currentPosition !== undefined) currentPosition = window.currentPosition;
     if (window.travelLog) travelLog = window.travelLog;
     if (window.hexesRevealed !== undefined) hexesRevealed = window.hexesRevealed;
@@ -848,7 +866,7 @@ function syncStateFromWindow() {
     if (window.expeditionStarted !== undefined) expeditionStarted = window.expeditionStarted;
     if (window.partyNotes !== undefined) partyNotes = window.partyNotes;
     if (window.currentBiomeSet) currentBiomeSet = window.currentBiomeSet;
-    console.log('HexGrinder: State synced from window, currentPosition:', currentPosition);
+    console.log('HexGrinder: State synced from window, currentPosition:', currentPosition, 'currentMapId:', currentMapId);
 }
 
 // Expose sync function to window for API to call
@@ -2769,8 +2787,17 @@ function revealEncounter() {
             currentDungeon = dungeonData;
             currentDungeonHex = { q, r };
 
-            // Save dungeon to database in background
-            saveDungeonToDatabase(q, r, dungeonData).catch(err => {
+            // Store dungeon in hex as fallback until map is saved
+            // This ensures dungeon data is preserved if map hasn't been saved yet
+            hex.dungeon = dungeonData;
+
+            // Save dungeon to database in background (will remove hex.dungeon on success)
+            saveDungeonToDatabase(q, r, dungeonData).then(dungeonId => {
+                if (!dungeonId) {
+                    // Dungeon not saved (no map ID yet) - keep in hex.dungeon for later
+                    console.log('Dungeon stored in hex - will be saved when map is saved');
+                }
+            }).catch(err => {
                 console.error('Failed to save dungeon to database:', err);
             });
         }
@@ -3697,6 +3724,9 @@ window.updateDungeonInDatabase = updateDungeonInDatabase;
 window.loadAndRenderDungeon = loadAndRenderDungeon;
 window.currentDungeon = currentDungeon;
 window.currentDungeonHex = currentDungeonHex;
+
+// Export viewport loading for API use
+window.loadHexesInViewport = loadHexesInViewport;
 
 // These functions are defined in dungeon.js - only export if they exist
 if (typeof enterDungeon === 'function') window.enterDungeon = enterDungeon;

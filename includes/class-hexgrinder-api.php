@@ -1042,6 +1042,7 @@ class HexGrinder_API {
 
         $formatted_hexes = array();
         foreach ($hexes as $hex) {
+            $dungeon_id = $hex->dungeon_id ? intval($hex->dungeon_id) : null;
             $formatted_hexes[] = array(
                 'q' => intval($hex->hex_q),
                 'r' => intval($hex->hex_r),
@@ -1053,7 +1054,8 @@ class HexGrinder_API {
                 'hasSettlement' => (bool)$hex->has_settlement,
                 'settlementType' => $hex->settlement_type,
                 'settlementIcon' => $hex->settlement_icon,
-                'dungeonId' => $hex->dungeon_id ? intval($hex->dungeon_id) : null,
+                'dungeonId' => $dungeon_id,
+                'hasDungeon' => $dungeon_id !== null,
                 'fromTemplate' => (bool)$hex->from_template
             );
         }
