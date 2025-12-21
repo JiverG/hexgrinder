@@ -754,14 +754,19 @@ async function loadHexesInViewport() {
 
         if (data.success && data.data.hexes) {
             // Add hexes to cache
+            let dungeonsFound = 0;
             for (const hex of data.data.hexes) {
                 const key = hexKey(hex.q, hex.r);
                 // Don't overwrite if already in cache (may have newer data)
                 if (!hexes.has(key)) {
                     hexes.set(key, hex);
+                    if (hex.dungeonId || hex.hasDungeon) {
+                        dungeonsFound++;
+                        console.log(`Hex (${hex.q}, ${hex.r}) has dungeon: dungeonId=${hex.dungeonId}, hasDungeon=${hex.hasDungeon}`);
+                    }
                 }
             }
-            console.log(`Loaded ${data.data.count} hexes from database for viewport`);
+            console.log(`Loaded ${data.data.count} hexes from database for viewport (${dungeonsFound} with dungeons)`);
         }
     } catch (error) {
         console.error('Error loading hexes in viewport:', error);
@@ -3709,6 +3714,9 @@ window.updateDungeonInDatabase = updateDungeonInDatabase;
 window.loadAndRenderDungeon = loadAndRenderDungeon;
 window.currentDungeon = currentDungeon;
 window.currentDungeonHex = currentDungeonHex;
+
+// Export viewport loading for API use
+window.loadHexesInViewport = loadHexesInViewport;
 
 // These functions are defined in dungeon.js - only export if they exist
 if (typeof enterDungeon === 'function') window.enterDungeon = enterDungeon;

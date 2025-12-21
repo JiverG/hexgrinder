@@ -546,14 +546,19 @@
                 // Check if this is new optimized format (version 3.0+) or old format
                 const isOptimizedFormat = mapState.version && mapState.version.startsWith('3.0');
 
+                // Set currentMapId from mapState (preload) or fall back to API's currentMapId
+                const mapId = mapState.mapId || this.currentMapId;
+                if (mapId) {
+                    this.currentMapId = mapId;
+                    window.currentMapId = mapId;
+                    console.log('Map ID set to:', mapId);
+                }
+
                 if (isOptimizedFormat) {
                     console.log('Loading map in optimized format (hexes in database)');
 
                     // Clear hex cache - hexes will be loaded from database
                     window.hexes.clear();
-
-                    // Set currentMapId for viewport loading system
-                    window.currentMapId = this.currentMapId;
 
                 } else {
                     console.log('Loading map in legacy format (hexes in JSON)');
