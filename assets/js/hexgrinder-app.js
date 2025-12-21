@@ -485,7 +485,8 @@ class HexCache {
  */
 async function saveDungeonToDatabase(q, r, dungeonData) {
     if (!currentMapId) {
-        console.warn('Cannot save dungeon: currentMapId not set');
+        // Not an error - map hasn't been saved yet, dungeon stored in hex for later
+        console.log('Dungeon not saved to DB yet - map not saved. Will save when map is saved.');
         return null;
     }
 
@@ -825,6 +826,7 @@ window.disabledTerrains = disabledTerrains;
 // Sync state to window (call after state changes)
 function syncStateToWindow() {
     window.hexes = hexes;
+    window.currentMapId = currentMapId;
     window.currentPosition = currentPosition;
     window.travelLog = travelLog;
     window.hexesRevealed = hexesRevealed;
@@ -839,6 +841,7 @@ function syncStateToWindow() {
 // Sync state from window (call after API loads map)
 function syncStateFromWindow() {
     if (window.hexes) hexes = window.hexes;
+    if (window.currentMapId !== undefined) currentMapId = window.currentMapId;
     if (window.currentPosition !== undefined) currentPosition = window.currentPosition;
     if (window.travelLog) travelLog = window.travelLog;
     if (window.hexesRevealed !== undefined) hexesRevealed = window.hexesRevealed;
@@ -848,7 +851,7 @@ function syncStateFromWindow() {
     if (window.expeditionStarted !== undefined) expeditionStarted = window.expeditionStarted;
     if (window.partyNotes !== undefined) partyNotes = window.partyNotes;
     if (window.currentBiomeSet) currentBiomeSet = window.currentBiomeSet;
-    console.log('HexGrinder: State synced from window, currentPosition:', currentPosition);
+    console.log('HexGrinder: State synced from window, currentPosition:', currentPosition, 'currentMapId:', currentMapId);
 }
 
 // Expose sync function to window for API to call
@@ -2769,8 +2772,17 @@ function revealEncounter() {
             currentDungeon = dungeonData;
             currentDungeonHex = { q, r };
 
-            // Save dungeon to database in background
-            saveDungeonToDatabase(q, r, dungeonData).catch(err => {
+            // Store dungeon in hex as fallback until map is saved
+            // This ensures dungeon data is preserved if map hasn't been saved yet
+            hex.dungeon = dungeonData;
+
+            // Save dungeon to database in background (will remove hex.dungeon on success)
+            saveDungeonToDatabase(q, r, dungeonData).then(dungeonId => {
+                if (!dungeonId) {
+                    // Dungeon not saved (no map ID yet) - keep in hex.dungeon for later
+                    console.log('Dungeon stored in hex - will be saved when map is saved');
+                }
+            }).catch(err => {
                 console.error('Failed to save dungeon to database:', err);
             });
         }

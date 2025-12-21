@@ -406,6 +406,28 @@
 
                 console.log(`HexGrinder API: Saved ${hexSaveResponse.data?.total || 0} hexes to database`);
 
+                // Step 3: Save any pending dungeons (dungeons discovered before first save)
+                console.log('HexGrinder API: Step 3 - Saving pending dungeons');
+                let dungeonsSaved = 0;
+                for (const hex of hexesArray) {
+                    if (hex.dungeon && !hex.dungeonId) {
+                        // This hex has unsaved dungeon data
+                        if (typeof window.saveDungeonToDatabase === 'function') {
+                            try {
+                                const dungeonId = await window.saveDungeonToDatabase(hex.q, hex.r, hex.dungeon);
+                                if (dungeonId) {
+                                    dungeonsSaved++;
+                                }
+                            } catch (err) {
+                                console.warn('Failed to save pending dungeon at', hex.q, hex.r, err);
+                            }
+                        }
+                    }
+                }
+                if (dungeonsSaved > 0) {
+                    console.log(`HexGrinder API: Saved ${dungeonsSaved} pending dungeons`);
+                }
+
                 // Success!
                 this.hasUnsavedChanges = false;
 
