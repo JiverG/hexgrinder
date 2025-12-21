@@ -1605,8 +1605,10 @@ function openCurrentPositionNotes() {
 }
 
 function updateStats() {
-    document.getElementById('hexesRevealed').textContent = hexesRevealed;
-    document.getElementById('hexesExplored').textContent = hexesExplored;
+    const revealedEl = document.getElementById('hexesRevealed');
+    const exploredEl = document.getElementById('hexesExplored');
+    if (revealedEl) revealedEl.textContent = hexesRevealed;
+    if (exploredEl) exploredEl.textContent = hexesExplored;
 }
 
 function updateAdjacencyDisplay() {

@@ -935,7 +935,8 @@ class HexGrinder_API {
         }
 
         $map_id = isset($_POST['map_id']) ? intval($_POST['map_id']) : 0;
-        $hexes_data = isset($_POST['hexes']) ? $_POST['hexes'] : array();
+        $hexes_json = isset($_POST['hexes']) ? $_POST['hexes'] : '';
+        $hexes_data = is_string($hexes_json) ? json_decode(stripslashes($hexes_json), true) : $hexes_json;
 
         if (!$map_id) {
             wp_send_json_error(array('message' => 'Map ID is required.'), 400);
