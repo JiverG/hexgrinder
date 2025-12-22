@@ -19,9 +19,9 @@
             <div class="site-branding">
                 <span class="site-logo">⬡</span>
                 <?php if (is_front_page() && is_home()) : ?>
-                    <h1 class="site-title"><a href="<?php echo esc_url(home_url('/')); ?>" rel="home"><?php bloginfo('name'); ?></a></h1>
+                    <h1 class="site-title"><a href="https://www.hexgrinder.com" rel="home"><?php bloginfo('name'); ?></a></h1>
                 <?php else : ?>
-                    <p class="site-title"><a href="<?php echo esc_url(home_url('/')); ?>" rel="home"><?php bloginfo('name'); ?></a></p>
+                    <p class="site-title"><a href="https://www.hexgrinder.com" rel="home"><?php bloginfo('name'); ?></a></p>
                 <?php endif; ?>
                 
                 <?php
@@ -86,7 +86,7 @@ function hexgrinder_theme_fallback_menu() {
     ?>
     <ul id="primary-menu">
         <li>
-            <a href="https://hexgrinder.com/"><?php _e('Home', 'hexgrinder-theme'); ?></a>
+            <a href="<?php echo esc_url(home_url('/')); ?>"><?php _e('Home', 'hexgrinder-theme'); ?></a>
         </li>
         <?php if ($hex_explorer) : ?>
         <li class="<?php echo is_page($hex_explorer->ID) ? 'current-menu-item' : ''; ?>">
