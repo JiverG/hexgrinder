@@ -30,14 +30,14 @@ $my_maps = get_page_by_path('hex-explorer-dashboard');
     <!-- Hero Section -->
     <section class="hero-section">
         <div class="hero-content">
+            <?php if (is_user_logged_in()) : ?>
+                <p class="welcome-member"><?php _e('Welcome Member!', 'hexgrinder-theme'); ?></p>
+            <?php endif; ?>
             <div class="hero-icons">
                 <div class="hero-icon hex-side">⬡</div>
                 <div class="hero-icon hex-center">⬡</div>
                 <div class="hero-icon hex-side">⬡</div>
             </div>
-            <?php if (is_user_logged_in()) : ?>
-                <p class="welcome-member"><?php _e('Welcome Member!', 'hexgrinder-theme'); ?></p>
-            <?php endif; ?>
             <h1 class="hero-title"><?php bloginfo('name'); ?></h1>
             <p class="hero-subtitle"><?php bloginfo('description'); ?></p>
             
@@ -156,11 +156,11 @@ $my_maps = get_page_by_path('hex-explorer-dashboard');
 }
 
 .welcome-member {
-    font-size: 1.1rem;
+    font-size: 1.5rem;
     color: var(--accent-gold);
-    margin-bottom: 0.5rem;
-    font-weight: 500;
-    letter-spacing: 0.05em;
+    margin-bottom: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
 }
 
 .hero-title {

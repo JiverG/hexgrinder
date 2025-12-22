@@ -145,7 +145,8 @@ a:hover {
     line-height: 1;
 }
 
-.site-title {
+.site-title,
+h1.site-title {
     font-family: 'Cinzel', serif;
     font-size: 1.4rem;
     font-weight: 600;
