@@ -18,12 +18,8 @@
             <!-- Site Branding -->
             <div class="site-branding">
                 <span class="site-logo">⬡</span>
-                <?php if (is_front_page() && is_home()) : ?>
-                    <h1 class="site-title"><a href="https://www.hexgrinder.com" rel="home"><?php bloginfo('name'); ?></a></h1>
-                <?php else : ?>
-                    <p class="site-title"><a href="https://www.hexgrinder.com" rel="home"><?php bloginfo('name'); ?></a></p>
-                <?php endif; ?>
-                
+                <p class="site-title"><a href="https://www.hexgrinder.com" rel="home"><?php bloginfo('name'); ?></a></p>
+
                 <?php
                 $description = get_bloginfo('description', 'display');
                 if ($description || is_customize_preview()) :
