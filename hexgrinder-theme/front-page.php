@@ -5,6 +5,18 @@
  * @package HexGrinder_Theme
  */
 
+// Enqueue assets for the subscriber options tab
+add_action('wp_footer', function() {
+    if (defined('HEXGRINDER_PLUGIN_URL') && defined('HEXGRINDER_VERSION')) {
+        wp_enqueue_style('hexgrinder-styles', HEXGRINDER_PLUGIN_URL . 'assets/css/hexgrinder.css', array(), HEXGRINDER_VERSION);
+        wp_enqueue_style('hexgrinder-dice', HEXGRINDER_PLUGIN_URL . 'assets/css/dice-roller.css', array(), HEXGRINDER_VERSION);
+        wp_enqueue_style('hexgrinder-oracle', HEXGRINDER_PLUGIN_URL . 'assets/css/oracle.css', array(), HEXGRINDER_VERSION);
+        wp_enqueue_script('hexgrinder-app', HEXGRINDER_PLUGIN_URL . 'assets/js/hexgrinder-app.js', array('jquery'), HEXGRINDER_VERSION, true);
+        wp_enqueue_script('hexgrinder-dice-roller', HEXGRINDER_PLUGIN_URL . 'assets/js/dice-roller.js', array('hexgrinder-app'), HEXGRINDER_VERSION, true);
+        wp_enqueue_script('hexgrinder-oracle', HEXGRINDER_PLUGIN_URL . 'assets/js/oracle.js', array('hexgrinder-app'), HEXGRINDER_VERSION, true);
+    }
+}, 5);
+
 get_header();
 
 // Check if HexGrinder plugin is active
@@ -18,6 +30,9 @@ $my_maps = get_page_by_path('hex-explorer-dashboard');
     <!-- Hero Section -->
     <section class="hero-section">
         <div class="hero-content">
+            <?php if (is_user_logged_in()) : ?>
+                <p class="welcome-member"><?php _e('Welcome Member!', 'hexgrinder-theme'); ?></p>
+            <?php endif; ?>
             <div class="hero-icons">
                 <div class="hero-icon hex-side">⬡</div>
                 <div class="hero-icon hex-center">⬡</div>
@@ -140,6 +155,14 @@ $my_maps = get_page_by_path('hex-explorer-dashboard');
     50% { transform: translateY(0); }
 }
 
+.welcome-member {
+    font-size: 1.5rem;
+    color: var(--accent-gold);
+    margin-bottom: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+}
+
 .hero-title {
     font-size: clamp(2.5rem, 6vw, 4rem);
     margin-bottom: 0.5rem;
@@ -259,4 +282,10 @@ $my_maps = get_page_by_path('hex-explorer-dashboard');
 </style>
 
 <?php
+// Include subscriber options tab if plugin is active
+if ($plugin_active && defined('HEXGRINDER_PLUGIN_DIR')) {
+    $show_save_buttons = false;
+    include HEXGRINDER_PLUGIN_DIR . 'templates/global-tabs.php';
+}
+
 get_footer();
