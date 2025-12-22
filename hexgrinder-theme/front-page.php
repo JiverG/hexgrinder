@@ -62,41 +62,95 @@ $my_maps = get_page_by_path('hex-explorer-dashboard');
 
     <!-- Features Section -->
     <section class="features-section">
-        <div class="features-grid">
-            <div class="feature-card">
-                <div class="feature-icon">🗺️</div>
-                <h3><?php _e('Procedural Hex Maps', 'hexgrinder-theme'); ?></h3>
-                <p><?php _e('Explore infinite procedurally generated wilderness with 10+ terrain types and intelligent terrain placement.', 'hexgrinder-theme'); ?></p>
+        <div class="features-layout">
+            <!-- Left Column - Description -->
+            <div class="features-description">
+                <h2 class="features-heading"><?php _e('A TOOL FOR GETTING LOST ON PURPOSE', 'hexgrinder-theme'); ?></h2>
+                <p><?php _e('Hexgrinder is a hex exploration engine.', 'hexgrinder-theme'); ?></p>
+                <p><?php _e('It does not plan your world.', 'hexgrinder-theme'); ?><br>
+                <?php _e('It does not protect your party.', 'hexgrinder-theme'); ?><br>
+                <?php _e('It does not care what\'s over the next hill.', 'hexgrinder-theme'); ?></p>
+                <p><?php _e('You click a hex.', 'hexgrinder-theme'); ?><br>
+                <?php _e('The land reveals itself.', 'hexgrinder-theme'); ?><br>
+                <?php _e('The dice decide what lives there.', 'hexgrinder-theme'); ?></p>
+
+                <h3 class="features-subheading"><?php _e('HOW IT WORKS', 'hexgrinder-theme'); ?></h3>
+                <p><?php _e('Unexplored hexes are hidden.', 'hexgrinder-theme'); ?></p>
+                <p><?php _e('Click a hex to reveal terrain.', 'hexgrinder-theme'); ?></p>
+                <p><?php _e('Click again to explore.', 'hexgrinder-theme'); ?></p>
+                <p><?php _e('Something happens. Or it doesn\'t.', 'hexgrinder-theme'); ?></p>
+                <p><?php _e('That\'s it.', 'hexgrinder-theme'); ?></p>
+
+                <h3 class="features-subheading"><?php _e('WHAT YOU GET', 'hexgrinder-theme'); ?></h3>
+                <p><?php _e('Each hex may contain:', 'hexgrinder-theme'); ?></p>
+                <ul class="features-list">
+                    <li><?php _e('Serenity (most travel is quiet)', 'hexgrinder-theme'); ?></li>
+                    <li><?php _e('Signs, landmarks, or ruins of the old world', 'hexgrinder-theme'); ?></li>
+                    <li><?php _e('Creatures (neutral, hostile, deadly)', 'hexgrinder-theme'); ?></li>
+                    <li><?php _e('Settlements', 'hexgrinder-theme'); ?></li>
+                    <li><?php _e('Dungeons', 'hexgrinder-theme'); ?></li>
+                </ul>
+                <p><?php _e('Hexgrinder favors emergence over balance.', 'hexgrinder-theme'); ?></p>
+
+                <h3 class="features-subheading"><?php _e('DUNGEONS', 'hexgrinder-theme'); ?></h3>
+                <p><?php _e('Some hexes hide holes in the earth.', 'hexgrinder-theme'); ?></p>
+                <p><?php _e('When you find one:', 'hexgrinder-theme'); ?></p>
+                <ul class="features-list">
+                    <li><?php _e('Rooms are revealed one at a time', 'hexgrinder-theme'); ?></li>
+                    <li><?php _e('Encounters are generated as you go', 'hexgrinder-theme'); ?></li>
+                    <li><?php _e('There is no guarantee of safety or symmetry', 'hexgrinder-theme'); ?></li>
+                </ul>
+                <p><?php _e('Bring torches.', 'hexgrinder-theme'); ?></p>
+
+                <h3 class="features-subheading"><?php _e('WHAT THIS TOOL IS FOR', 'hexgrinder-theme'); ?></h3>
+                <ul class="features-list">
+                    <li><?php _e('Hexploration', 'hexgrinder-theme'); ?></li>
+                    <li><?php _e('Solo play', 'hexgrinder-theme'); ?></li>
+                    <li><?php _e('Sandbox campaigns', 'hexgrinder-theme'); ?></li>
+                    <li><?php _e('Improvised sessions', 'hexgrinder-theme'); ?></li>
+                    <li><?php _e('GM tools, not GM answers', 'hexgrinder-theme'); ?></li>
+                </ul>
+
+                <p class="features-tagline"><?php _e('PRAISE THE HEX!', 'hexgrinder-theme'); ?></p>
             </div>
-            
-            <div class="feature-card">
-                <div class="feature-icon">🏰</div>
-                <h3><?php _e('Dungeon Generation', 'hexgrinder-theme'); ?></h3>
-                <p><?php _e('Discover dungeons while exploring. Each dungeon is procedurally generated with rooms, corridors, and encounters.', 'hexgrinder-theme'); ?></p>
-            </div>
-            
-            <div class="feature-card">
-                <div class="feature-icon">⚔️</div>
-                <h3><?php _e('Random Encounters', 'hexgrinder-theme'); ?></h3>
-                <p><?php _e('Terrain-specific encounter tables bring your exploration to life with unique events and discoveries.', 'hexgrinder-theme'); ?></p>
-            </div>
-            
-            <div class="feature-card">
-                <div class="feature-icon">💾</div>
-                <h3><?php _e('Cloud Saves', 'hexgrinder-theme'); ?></h3>
-                <p><?php _e('Create an account to save your maps to the cloud. Auto-save ensures you never lose progress.', 'hexgrinder-theme'); ?></p>
-            </div>
-            
-            <div class="feature-card">
-                <div class="feature-icon">👥</div>
-                <h3><?php _e('Share Maps', 'hexgrinder-theme'); ?></h3>
-                <p><?php _e('Share your maps with other players. Grant view or edit permissions for collaborative exploration.', 'hexgrinder-theme'); ?></p>
-            </div>
-            
-            <div class="feature-card">
-                <div class="feature-icon">🎲</div>
-                <h3><?php _e('Built-in Dice Roller', 'hexgrinder-theme'); ?></h3>
-                <p><?php _e('Quick dice roller supports any combination of dice. Perfect for resolving encounters on the fly.', 'hexgrinder-theme'); ?></p>
+
+            <!-- Right Column - Feature Cards -->
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🗺️</div>
+                    <h3><?php _e('Procedural Hex Maps', 'hexgrinder-theme'); ?></h3>
+                    <p><?php _e('Explore infinite procedurally generated wilderness with 10+ terrain types and intelligent terrain placement.', 'hexgrinder-theme'); ?></p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🏰</div>
+                    <h3><?php _e('Dungeon Generation', 'hexgrinder-theme'); ?></h3>
+                    <p><?php _e('Discover dungeons while exploring. Each dungeon is procedurally generated with rooms, corridors, and encounters.', 'hexgrinder-theme'); ?></p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">⚔️</div>
+                    <h3><?php _e('Random Encounters', 'hexgrinder-theme'); ?></h3>
+                    <p><?php _e('Terrain-specific encounter tables bring your exploration to life with unique events and discoveries.', 'hexgrinder-theme'); ?></p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">💾</div>
+                    <h3><?php _e('Cloud Saves', 'hexgrinder-theme'); ?></h3>
+                    <p><?php _e('Create an account to save your maps to the cloud. Auto-save ensures you never lose progress.', 'hexgrinder-theme'); ?></p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">👥</div>
+                    <h3><?php _e('Share Maps', 'hexgrinder-theme'); ?></h3>
+                    <p><?php _e('Share your maps with other players. Grant view or edit permissions for collaborative exploration.', 'hexgrinder-theme'); ?></p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🎲</div>
+                    <h3><?php _e('Built-in Dice Roller', 'hexgrinder-theme'); ?></h3>
+                    <p><?php _e('Quick dice roller supports any combination of dice. Perfect for resolving encounters on the fly.', 'hexgrinder-theme'); ?></p>
+                </div>
             </div>
         </div>
     </section>
@@ -200,17 +254,79 @@ $my_maps = get_page_by_path('hex-explorer-dashboard');
     margin: 0 auto;
 }
 
+.features-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: start;
+}
+
+.features-description {
+    color: var(--text-secondary);
+    line-height: 1.8;
+}
+
+.features-description p {
+    margin-bottom: 1rem;
+}
+
+.features-heading {
+    font-family: 'Cinzel', serif;
+    font-size: 1.5rem;
+    color: var(--accent-gold);
+    margin-bottom: 1.5rem;
+    letter-spacing: 0.1em;
+}
+
+.features-subheading {
+    font-family: 'Cinzel', serif;
+    font-size: 1.1rem;
+    color: var(--accent-gold);
+    margin-top: 2rem;
+    margin-bottom: 1rem;
+    letter-spacing: 0.05em;
+}
+
+.features-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1rem 0;
+}
+
+.features-list li {
+    padding-left: 1.5rem;
+    position: relative;
+    margin-bottom: 0.5rem;
+}
+
+.features-list li::before {
+    content: "⬡";
+    position: absolute;
+    left: 0;
+    color: var(--accent-gold);
+    font-size: 0.75rem;
+}
+
+.features-tagline {
+    font-family: 'Cinzel', serif;
+    font-size: 1.25rem;
+    color: var(--accent-gold);
+    margin-top: 2rem;
+    letter-spacing: 0.15em;
+    font-weight: 600;
+}
+
 .features-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 2rem;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
 }
 
 .feature-card {
     background: var(--bg-card);
     border: 1px solid var(--border-subtle);
     border-radius: 8px;
-    padding: 2rem;
+    padding: 1.5rem;
     text-align: center;
     transition: all 0.3s ease;
 }
@@ -262,19 +378,35 @@ $my_maps = get_page_by_path('hex-explorer-dashboard');
     font-size: 1.1rem;
 }
 
+@media (max-width: 968px) {
+    .features-layout {
+        grid-template-columns: 1fr;
+        gap: 3rem;
+    }
+
+    .features-description {
+        order: 1;
+    }
+
+    .features-grid {
+        order: 2;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    }
+}
+
 @media (max-width: 768px) {
     .hero-section {
         padding: 4rem 1.5rem;
     }
-    
+
     .hero-icon {
         font-size: 3.5rem;
     }
-    
+
     .features-section {
         padding: 3rem 1.5rem;
     }
-    
+
     .feature-card {
         padding: 1.5rem;
     }
