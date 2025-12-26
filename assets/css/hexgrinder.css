@@ -2180,11 +2180,13 @@
     align-items: center;
     transition: transform 0.3s ease;
     -webkit-transition: -webkit-transform 0.3s ease;
+    pointer-events: none;
 }
 
 .menu-tab.open {
     transform: translateY(-50%) translateX(0);
     -webkit-transform: translateY(-50%) translateX(0);
+    pointer-events: auto;
 }
 
 /* WordPress admin bar adjustments removed - now using vertical positioning */
