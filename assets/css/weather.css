@@ -31,7 +31,7 @@
 }
 
 .weather-handle {
-    background: linear-gradient(135deg, #5ba3c0 0%, #3d7a94 100%);
+    background: linear-gradient(135deg, var(--accent-mystic) 0%, #5a3c9f 100%);
     color: white;
     padding: 1rem 0.5rem;
     cursor: pointer;
@@ -51,8 +51,8 @@
 }
 
 .weather-handle:hover {
-    background: linear-gradient(135deg, #6fb8d6 0%, #5296b3 100%);
-    box-shadow: 4px 0 16px rgba(91, 163, 192, 0.3);
+    background: linear-gradient(135deg, #8a6ccf 0%, #7a5cbf 100%);
+    box-shadow: 4px 0 16px var(--glow-mystic);
 }
 
 .weather-panel {
@@ -78,7 +78,7 @@
     font-size: 1.3rem;
     font-weight: 600;
     letter-spacing: 0.1em;
-    color: #5ba3c0;
+    color: var(--accent-mystic);
     margin-bottom: 1rem;
     padding-bottom: 0.5rem;
     border-bottom: 1px solid var(--border-subtle);
@@ -133,21 +133,21 @@
 
 .season-btn:hover {
     background: var(--bg-card);
-    border-color: #5ba3c0;
+    border-color: var(--accent-mystic);
 }
 
 .season-btn.active {
-    background: linear-gradient(135deg, #5ba3c0 0%, #3d7a94 100%);
-    border-color: #5ba3c0;
+    background: linear-gradient(135deg, var(--accent-mystic) 0%, #5a3c9f 100%);
+    border-color: var(--accent-mystic);
     color: white;
-    box-shadow: 0 2px 8px rgba(91, 163, 192, 0.4);
+    box-shadow: 0 2px 8px rgba(138, 108, 207, 0.4);
 }
 
 .current-season-display {
     text-align: center;
     font-family: 'Cormorant Garamond', serif;
     font-size: 0.9rem;
-    color: #5ba3c0;
+    color: var(--accent-mystic);
     margin-top: 0.5rem;
     font-style: italic;
 }
@@ -155,7 +155,7 @@
 /* Weather Roll Buttons */
 .weather-roll-btn {
     width: 100%;
-    background: linear-gradient(135deg, #5ba3c0 0%, #3d7a94 100%);
+    background: linear-gradient(135deg, var(--accent-mystic) 0%, #5a3c9f 100%);
     border: none;
     color: white;
     padding: 0.85rem;
@@ -175,9 +175,9 @@
 }
 
 .weather-roll-btn:hover {
-    background: linear-gradient(135deg, #6fb8d6 0%, #5296b3 100%);
+    background: linear-gradient(135deg, #8a6ccf 0%, #7a5cbf 100%);
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(91, 163, 192, 0.4);
+    box-shadow: 0 4px 12px rgba(138, 108, 207, 0.4);
 }
 
 .weather-roll-btn:active {
@@ -192,16 +192,16 @@
 
 .weather-roll-btn.secondary:hover {
     background: var(--bg-card);
-    border-color: #5ba3c0;
-    color: #5ba3c0;
+    border-color: var(--accent-mystic);
+    color: var(--accent-mystic);
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(91, 163, 192, 0.2);
+    box-shadow: 0 4px 12px rgba(138, 108, 207, 0.2);
 }
 
 /* Result Display */
 .weather-result-box {
     background: var(--bg-elevated);
-    border: 2px solid #5ba3c0;
+    border: 2px solid var(--accent-mystic);
     border-radius: 4px;
     padding: 1.25rem;
     margin-top: 1rem;
@@ -220,7 +220,7 @@
     font-family: 'Cinzel', serif;
     font-size: 1.5rem;
     font-weight: bold;
-    color: #5ba3c0;
+    color: var(--accent-mystic);
     text-transform: uppercase;
     letter-spacing: 0.1em;
     margin-bottom: 0.75rem;
@@ -272,7 +272,7 @@
 .weather-history-name {
     font-family: 'Cinzel', serif;
     font-weight: 600;
-    color: #5ba3c0;
+    color: var(--accent-mystic);
     text-transform: uppercase;
     font-size: 0.8rem;
 }
