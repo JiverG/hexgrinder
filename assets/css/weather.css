@@ -11,12 +11,13 @@
 
 .weather-tab {
     position: fixed;
-    right: 0;
-    top: 85%;
-    transform: translateY(-50%) translateX(320px);
-    -webkit-transform: translateY(-50%) translateX(320px);
-    z-index: 997;
+    left: 0;
+    top: 75%;
+    transform: translateY(-50%) translateX(-320px);
+    -webkit-transform: translateY(-50%) translateX(-320px);
+    z-index: 998;
     display: flex;
+    flex-direction: row-reverse;
     align-items: center;
     transition: transform 0.3s ease;
     -webkit-transition: -webkit-transform 0.3s ease;
@@ -32,7 +33,7 @@
     color: white;
     padding: 1rem 0.5rem;
     cursor: pointer;
-    border-radius: 4px 0 0 4px;
+    border-radius: 0 4px 4px 0;
     font-family: 'Cinzel', serif;
     font-size: 0.9rem;
     font-weight: 600;
@@ -40,26 +41,26 @@
     text-transform: uppercase;
     writing-mode: vertical-rl;
     text-orientation: mixed;
-    box-shadow: -2px 0 8px rgba(0, 0, 0, 0.3);
+    box-shadow: 2px 0 8px rgba(0, 0, 0, 0.3);
     transition: all 0.3s;
 }
 
 .weather-handle:hover {
     background: linear-gradient(135deg, #6fb8d6 0%, #5296b3 100%);
-    box-shadow: -4px 0 16px rgba(91, 163, 192, 0.3);
+    box-shadow: 4px 0 16px rgba(91, 163, 192, 0.3);
 }
 
 .weather-panel {
     background: var(--bg-card);
     border: 1px solid var(--border-glow);
-    border-right: none;
-    border-radius: 4px 0 0 4px;
+    border-left: none;
+    border-radius: 0 4px 4px 0;
     width: 320px;
     max-height: 90vh;
     overflow-y: auto;
     overflow-x: hidden;
     padding: 1.5rem;
-    box-shadow: -4px 0 16px rgba(0, 0, 0, 0.5);
+    box-shadow: 4px 0 16px rgba(0, 0, 0, 0.5);
 }
 
 .weather-title {
@@ -331,12 +332,14 @@
 @media (max-width: 768px) {
     .weather-tab {
         top: auto;
-        bottom: 160px;
-        transform: translateY(0) translateX(280px);
+        bottom: 80px;
+        transform: translateY(0) translateX(-280px);
+        -webkit-transform: translateY(0) translateX(-280px);
     }
 
     .weather-tab.open {
         transform: translateY(0) translateX(0);
+        -webkit-transform: translateY(0) translateX(0);
     }
 
     .weather-panel {
