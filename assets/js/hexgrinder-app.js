@@ -160,9 +160,12 @@ async function loadTileSet(tileSetPath) {
 async function switchTileSet(index) {
     const tileSetInfo = availableTileSets[index];
     if (!tileSetInfo) return;
-    
+
     await loadTileSet(tileSetInfo.path);
-    
+
+    // Clear the SVG template cache so new tileset images are used
+    svgTemplateCache.clear();
+
     // Re-render the map with new tile set
     renderMap();
     
