@@ -547,6 +547,14 @@ class HexGrinder {
             HEXGRINDER_VERSION
         );
 
+        // Weather styles
+        wp_enqueue_style(
+            'hexgrinder-weather',
+            HEXGRINDER_PLUGIN_URL . 'assets/css/weather.css',
+            array(),
+            HEXGRINDER_VERSION
+        );
+
         // Dashboard styles (if on dashboard page)
         if (strpos($post->post_content, '[hexgrinder_dashboard]') !== false) {
             wp_enqueue_style(
@@ -633,6 +641,15 @@ class HexGrinder {
         wp_enqueue_script(
             'hexgrinder-oracle',
             HEXGRINDER_PLUGIN_URL . 'assets/js/oracle.js',
+            array('hexgrinder-app'),
+            HEXGRINDER_VERSION,
+            true
+        );
+
+        // Weather script
+        wp_enqueue_script(
+            'hexgrinder-weather',
+            HEXGRINDER_PLUGIN_URL . 'assets/js/weather.js',
             array('hexgrinder-app'),
             HEXGRINDER_VERSION,
             true
