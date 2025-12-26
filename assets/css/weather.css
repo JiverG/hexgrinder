@@ -61,6 +61,11 @@
     overflow-x: hidden;
     padding: 1.5rem;
     box-shadow: 4px 0 16px rgba(0, 0, 0, 0.5);
+    pointer-events: none;
+}
+
+.weather-tab.open .weather-panel {
+    pointer-events: auto;
 }
 
 .weather-title {

@@ -2225,6 +2225,10 @@
     display: flex;
     flex-direction: column;
     order: 1;
+    pointer-events: none;
+}
+
+.menu-tab.open .menu-panel {
     pointer-events: auto;
 }
 

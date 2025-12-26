@@ -58,6 +58,11 @@
     overflow-x: hidden;
     padding: 1.5rem;
     box-shadow: 4px 0 16px rgba(0, 0, 0, 0.5);
+    pointer-events: none;
+}
+
+.oracle-tab.open .oracle-panel {
+    pointer-events: auto;
 }
 
 .oracle-title {
