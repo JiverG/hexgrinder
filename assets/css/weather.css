@@ -12,10 +12,10 @@
 .weather-tab {
     position: fixed;
     right: 0;
-    top: 30%;
+    top: 85%;
     transform: translateY(-50%) translateX(320px);
     -webkit-transform: translateY(-50%) translateX(320px);
-    z-index: 999;
+    z-index: 997;
     display: flex;
     align-items: center;
     transition: transform 0.3s ease;
