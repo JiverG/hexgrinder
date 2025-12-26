@@ -2206,6 +2206,8 @@
     transition: all 0.3s;
     order: 2;
     pointer-events: auto;
+    position: relative;
+    z-index: 1000;
 }
 
 .menu-handle:hover {
