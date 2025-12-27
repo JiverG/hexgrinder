@@ -11,9 +11,11 @@ add_action('wp_footer', function() {
         wp_enqueue_style('hexgrinder-styles', HEXGRINDER_PLUGIN_URL . 'assets/css/hexgrinder.css', array(), HEXGRINDER_VERSION);
         wp_enqueue_style('hexgrinder-dice', HEXGRINDER_PLUGIN_URL . 'assets/css/dice-roller.css', array(), HEXGRINDER_VERSION);
         wp_enqueue_style('hexgrinder-oracle', HEXGRINDER_PLUGIN_URL . 'assets/css/oracle.css', array(), HEXGRINDER_VERSION);
+        wp_enqueue_style('hexgrinder-weather', HEXGRINDER_PLUGIN_URL . 'assets/css/weather.css', array(), HEXGRINDER_VERSION);
         wp_enqueue_script('hexgrinder-app', HEXGRINDER_PLUGIN_URL . 'assets/js/hexgrinder-app.js', array('jquery'), HEXGRINDER_VERSION, true);
         wp_enqueue_script('hexgrinder-dice-roller', HEXGRINDER_PLUGIN_URL . 'assets/js/dice-roller.js', array('hexgrinder-app'), HEXGRINDER_VERSION, true);
         wp_enqueue_script('hexgrinder-oracle', HEXGRINDER_PLUGIN_URL . 'assets/js/oracle.js', array('hexgrinder-app'), HEXGRINDER_VERSION, true);
+        wp_enqueue_script('hexgrinder-weather', HEXGRINDER_PLUGIN_URL . 'assets/js/weather.js', array('hexgrinder-app'), HEXGRINDER_VERSION, true);
     }
 }, 5);
 

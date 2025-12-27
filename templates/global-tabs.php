@@ -307,3 +307,70 @@ $show_save_buttons = isset($show_save_buttons) ? $show_save_buttons : false;
         </div>
     </div>
 </div>
+
+<!-- Weather Tab (Slide-out Panel - Right Side, below Dice) -->
+<div class="weather-tab" id="weatherTab">
+    <div class="weather-handle" onclick="toggleWeather()">
+        🌦️ Weather
+    </div>
+    <div class="weather-panel">
+        <div class="weather-title">
+            <span>🌦️</span>
+            <span>Weather</span>
+        </div>
+
+        <!-- Season Selector -->
+        <div class="weather-section">
+            <div class="weather-section-title">Season</div>
+            <div class="season-grid">
+                <button class="season-btn active" data-season="spring" onclick="setSeason('spring')">
+                    <span class="season-icon">🌱</span>
+                    <span>Spring</span>
+                </button>
+                <button class="season-btn" data-season="summer" onclick="setSeason('summer')">
+                    <span class="season-icon">☀️</span>
+                    <span>Summer</span>
+                </button>
+                <button class="season-btn" data-season="fall" onclick="setSeason('fall')">
+                    <span class="season-icon">🍂</span>
+                    <span>Fall</span>
+                </button>
+                <button class="season-btn" data-season="winter" onclick="setSeason('winter')">
+                    <span class="season-icon">❄️</span>
+                    <span>Winter</span>
+                </button>
+            </div>
+            <div class="current-season-display" id="currentSeasonDisplay">🌱 Spring</div>
+        </div>
+
+        <!-- Weather Roll Buttons -->
+        <div class="weather-section">
+            <div class="weather-section-title">Roll Weather</div>
+            <button class="weather-roll-btn" onclick="rollCurrentHexWeather()">
+                <span>🎲</span>
+                <span>Current Hex Weather</span>
+            </button>
+            <button class="weather-roll-btn secondary" onclick="rollGenericWeatherButton()">
+                <span>🌤️</span>
+                <span>Generic Weather</span>
+            </button>
+        </div>
+
+        <!-- Result Display -->
+        <div class="weather-result-box" id="weatherResultBox" style="display: none;">
+            <div class="weather-result-label">Current Weather</div>
+            <div class="weather-result-value" id="weatherResultValue">Clear</div>
+            <div class="weather-result-description" id="weatherResultDescription"></div>
+            <div class="weather-result-details" id="weatherResultDetails"></div>
+        </div>
+
+        <!-- History -->
+        <div class="weather-section">
+            <div class="weather-section-title">History</div>
+            <div class="weather-history" id="weatherHistory">
+                <div class="empty-state">No weather rolled yet</div>
+            </div>
+            <button class="clear-weather-btn" onclick="clearWeatherHistory()">Clear History</button>
+        </div>
+    </div>
+</div>
