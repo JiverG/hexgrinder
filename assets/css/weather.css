@@ -12,7 +12,7 @@
 .weather-tab {
     position: fixed;
     left: 0;
-    top: 0;
+    top: var(--header-height);
     bottom: 0;
     transform: translateX(-320px);
     -webkit-transform: translateX(-320px);
@@ -48,7 +48,8 @@
     pointer-events: auto;
     position: relative;
     z-index: 1000;
-    margin-top: 65vh;
+    align-self: flex-start;
+    margin-top: 50%;
 }
 
 .weather-handle:hover {
@@ -69,7 +70,7 @@
     box-shadow: 4px 0 16px rgba(0, 0, 0, 0.5);
     pointer-events: none;
     align-self: flex-start;
-    margin-top: calc(var(--header-height) + 1rem);
+    margin-top: 1rem;
 }
 
 .weather-tab.open .weather-panel {
@@ -359,7 +360,7 @@
     }
 
     .weather-handle {
-        margin-top: 75vh;
+        margin-top: 60%;
     }
 
     .season-btn {

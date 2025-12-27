@@ -2171,7 +2171,7 @@
 .menu-tab {
     position: fixed;
     right: 0;
-    top: 0;
+    top: var(--header-height);
     bottom: 0;
     transform: translateX(280px);
     -webkit-transform: translateX(280px);
@@ -2210,7 +2210,8 @@
     pointer-events: auto;
     position: relative;
     z-index: 1000;
-    margin-top: 25vh;
+    align-self: flex-start;
+    margin-top: 1rem;
 }
 
 .menu-handle:hover {
@@ -2232,7 +2233,7 @@
     order: 1;
     pointer-events: none;
     align-self: flex-start;
-    margin-top: calc(var(--header-height) + 1rem);
+    margin-top: 1rem;
 }
 
 .menu-tab.open .menu-panel {
