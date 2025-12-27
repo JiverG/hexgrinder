@@ -18,7 +18,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Plugin Constants
-define('HEXGRINDER_VERSION', '2.1.0');
+define('HEXGRINDER_VERSION', '2.1.1');
 define('HEXGRINDER_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('HEXGRINDER_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('HEXGRINDER_DB_VERSION', '1.3');
