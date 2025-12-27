@@ -45,7 +45,8 @@
     pointer-events: auto;
     position: relative;
     z-index: 1000;
-    align-self: center;
+    align-self: flex-start;
+    margin-top: 1rem;
 }
 
 .oracle-handle:hover {
