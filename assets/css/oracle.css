@@ -12,18 +12,18 @@
 .oracle-tab {
     position: fixed;
     left: 0;
-    top: 50%;
-    transform: translateY(-50%) translateX(-320px);
+    top: 0;
+    bottom: 0;
+    transform: translateX(-320px);
     z-index: 999;
     display: flex;
     flex-direction: row-reverse;
-    align-items: center;
     transition: transform 0.3s ease;
     pointer-events: none;
 }
 
 .oracle-tab.open {
-    transform: translateY(-50%) translateX(0);
+    transform: translateX(0);
     pointer-events: auto;
 }
 
@@ -45,6 +45,7 @@
     pointer-events: auto;
     position: relative;
     z-index: 1000;
+    align-self: center;
 }
 
 .oracle-handle:hover {
@@ -64,9 +65,8 @@
     padding: 1.5rem;
     box-shadow: 4px 0 16px rgba(0, 0, 0, 0.5);
     pointer-events: none;
-    position: fixed;
-    top: 5vh;
-    left: 0;
+    align-self: flex-start;
+    margin-top: 5vh;
 }
 
 .oracle-tab.open .oracle-panel {

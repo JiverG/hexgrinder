@@ -12,21 +12,21 @@
 .weather-tab {
     position: fixed;
     left: 0;
-    top: 80%;
-    transform: translateY(-50%) translateX(-320px);
-    -webkit-transform: translateY(-50%) translateX(-320px);
+    top: 0;
+    bottom: 0;
+    transform: translateX(-320px);
+    -webkit-transform: translateX(-320px);
     z-index: 998;
     display: flex;
     flex-direction: row-reverse;
-    align-items: center;
     transition: transform 0.3s ease;
     -webkit-transition: -webkit-transform 0.3s ease;
     pointer-events: none;
 }
 
 .weather-tab.open {
-    transform: translateY(-50%) translateX(0);
-    -webkit-transform: translateY(-50%) translateX(0);
+    transform: translateX(0);
+    -webkit-transform: translateX(0);
     pointer-events: auto;
 }
 
@@ -48,6 +48,7 @@
     pointer-events: auto;
     position: relative;
     z-index: 1000;
+    margin-top: 65vh;
 }
 
 .weather-handle:hover {
@@ -67,9 +68,8 @@
     padding: 1.5rem;
     box-shadow: 4px 0 16px rgba(0, 0, 0, 0.5);
     pointer-events: none;
-    position: fixed;
-    top: 5vh;
-    left: 0;
+    align-self: flex-start;
+    margin-top: 5vh;
 }
 
 .weather-tab.open .weather-panel {
@@ -344,20 +344,22 @@
 /* Mobile responsiveness */
 @media (max-width: 768px) {
     .weather-tab {
-        top: auto;
-        bottom: 80px;
-        transform: translateY(0) translateX(-280px);
-        -webkit-transform: translateY(0) translateX(-280px);
+        transform: translateX(-280px);
+        -webkit-transform: translateX(-280px);
     }
 
     .weather-tab.open {
-        transform: translateY(0) translateX(0);
-        -webkit-transform: translateY(0) translateX(0);
+        transform: translateX(0);
+        -webkit-transform: translateX(0);
     }
 
     .weather-panel {
         width: 280px;
         max-height: 70vh;
+    }
+
+    .weather-handle {
+        margin-top: 75vh;
     }
 
     .season-btn {

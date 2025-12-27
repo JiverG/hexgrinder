@@ -2171,21 +2171,21 @@
 .menu-tab {
     position: fixed;
     right: 0;
-    top: 30%;
-    transform: translateY(-50%) translateX(280px);
-    -webkit-transform: translateY(-50%) translateX(280px);
+    top: 0;
+    bottom: 0;
+    transform: translateX(280px);
+    -webkit-transform: translateX(280px);
     z-index: 1000;
     display: flex;
     flex-direction: row-reverse;
-    align-items: center;
     transition: transform 0.3s ease;
     -webkit-transition: -webkit-transform 0.3s ease;
     pointer-events: none;
 }
 
 .menu-tab.open {
-    transform: translateY(-50%) translateX(0);
-    -webkit-transform: translateY(-50%) translateX(0);
+    transform: translateX(0);
+    -webkit-transform: translateX(0);
     pointer-events: auto;
 }
 
@@ -2210,6 +2210,7 @@
     pointer-events: auto;
     position: relative;
     z-index: 1000;
+    margin-top: 25vh;
 }
 
 .menu-handle:hover {
@@ -2230,9 +2231,8 @@
     flex-direction: column;
     order: 1;
     pointer-events: none;
-    position: fixed;
-    top: 5vh;
-    right: 0;
+    align-self: flex-start;
+    margin-top: 5vh;
 }
 
 .menu-tab.open .menu-panel {
@@ -3058,13 +3058,13 @@
 
 @media (max-width: 768px) {
     .menu-tab {
-        transform: translateY(-50%) translateX(240px);
-        -webkit-transform: translateY(-50%) translateX(240px);
+        transform: translateX(240px);
+        -webkit-transform: translateX(240px);
     }
 
     .menu-tab.open {
-        transform: translateY(-50%) translateX(0);
-        -webkit-transform: translateY(-50%) translateX(0);
+        transform: translateX(0);
+        -webkit-transform: translateX(0);
     }
 
     .menu-panel {
