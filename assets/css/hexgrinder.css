@@ -2234,7 +2234,7 @@
     pointer-events: none;
     align-self: flex-start;
     margin-top: 1rem;
-    padding-left: 1rem;
+    padding-right: 1rem;
 }
 
 .menu-tab.open .menu-panel {
