@@ -12,7 +12,7 @@
 .dice-roller-tab {
     position: fixed;
     right: 0;
-    top: var(--header-height);
+    top: calc(var(--header-height) + 1rem);
     bottom: 0;
     transform: translateX(320px);
     -webkit-transform: translateX(320px);
