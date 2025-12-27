@@ -58,12 +58,15 @@
     border-left: none;
     border-radius: 0 4px 4px 0;
     width: 320px;
-    max-height: 90vh;
+    max-height: 85vh;
     overflow-y: auto;
     overflow-x: hidden;
     padding: 1.5rem;
     box-shadow: 4px 0 16px rgba(0, 0, 0, 0.5);
     pointer-events: none;
+    position: fixed;
+    top: 5vh;
+    left: 0;
 }
 
 .oracle-tab.open .oracle-panel {
