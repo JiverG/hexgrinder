@@ -36,9 +36,21 @@ $my_maps = get_page_by_path('hex-explorer-dashboard');
                 <p class="welcome-member"><?php _e('Welcome Member!', 'hexgrinder-theme'); ?></p>
             <?php endif; ?>
             <div class="hero-icons">
-                <div class="hero-icon hex-left">⬡</div>
-                <div class="hero-icon hex-center">⬡</div>
-                <div class="hero-icon hex-right">⬡</div>
+                <div class="hero-icon hex-left">
+                    <svg viewBox="0 0 100 100" width="100%" height="100%">
+                        <polygon points="50,2 93,27 93,73 50,98 7,73 7,27" fill="none" stroke="currentColor" stroke-width="4"/>
+                    </svg>
+                </div>
+                <div class="hero-icon hex-center">
+                    <svg viewBox="0 0 100 100" width="100%" height="100%">
+                        <polygon points="50,2 93,27 93,73 50,98 7,73 7,27" fill="none" stroke="currentColor" stroke-width="4"/>
+                    </svg>
+                </div>
+                <div class="hero-icon hex-right">
+                    <svg viewBox="0 0 100 100" width="100%" height="100%">
+                        <polygon points="50,2 93,27 93,73 50,98 7,73 7,27" fill="none" stroke="currentColor" stroke-width="4"/>
+                    </svg>
+                </div>
             </div>
             <h1 class="hero-title"><?php bloginfo('name'); ?></h1>
             <p class="hero-subtitle"><?php bloginfo('description'); ?></p>
