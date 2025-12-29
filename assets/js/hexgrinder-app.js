@@ -2635,8 +2635,17 @@ async function rollEncounter(q, r) {
     // Fetch encounter and description from server (async)
     const encounter = await getRandomEncounter(terrain);
 
-    // Generate hex description from server (async)
-    const description = await generateHexDescription(terrain);
+    // Check if hex already has a description (from a previous visit)
+    // If not, generate a new one and save it immediately so it persists
+    let description;
+    if (hex.description && hex.description.trim() !== '') {
+        description = hex.description;
+    } else {
+        description = await generateHexDescription(terrain);
+        // Save description immediately so it persists even if user leaves without exploring
+        hex.description = description;
+        hex._dirty = true;
+    }
     
     // Store pending encounter data - DON'T mark as explored yet
     pendingEncounter = {
