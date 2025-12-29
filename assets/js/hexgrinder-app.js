@@ -101,8 +101,7 @@ async function loadAvailableTileSets() {
     // Define available tile sets
     // Add more tile sets here as you create them
     availableTileSets = [
-        { name: 'Default (SVG)', path: null }, // SVG fallback option
-        { name: 'Classic Fantasy', path: window.HEXGRINDER_TILESETS_PATH + 'default/tileset.json' }
+        { name: 'Default (SVG)', path: null } // SVG fallback option
     ];
     
     // Populate the tile set selector dropdown (only if it exists on this page)
