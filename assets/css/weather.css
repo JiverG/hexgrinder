@@ -202,6 +202,25 @@
     box-shadow: 0 4px 12px rgba(138, 108, 207, 0.2);
 }
 
+/* Button rolling and disabled states */
+.weather-roll-btn.rolling {
+    animation: weather-button-pulse 0.2s ease-in-out infinite;
+    background: linear-gradient(135deg, #8a6ccf 0%, #7a5cbf 100%) !important;
+    border-color: var(--accent-mystic) !important;
+    color: white !important;
+}
+
+.weather-roll-btn.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+@keyframes weather-button-pulse {
+    0%, 100% { box-shadow: 0 0 5px var(--glow-mystic); }
+    50% { box-shadow: 0 0 15px var(--glow-mystic); }
+}
+
 /* Result Display */
 .weather-result-box {
     background: var(--bg-elevated);
@@ -210,6 +229,72 @@
     padding: 1.25rem;
     margin-top: 1rem;
     text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Misty reveal overlay */
+.weather-result-box::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center,
+        rgba(124, 92, 191, 0.9) 0%,
+        rgba(90, 60, 159, 0.95) 40%,
+        rgba(18, 18, 26, 0.98) 100%);
+    opacity: 0;
+    transition: opacity 0.4s ease-out;
+    pointer-events: none;
+    z-index: 10;
+}
+
+.weather-result-box.misting::before {
+    opacity: 1;
+    animation: weather-mist-swirl 1s ease-in-out infinite;
+}
+
+.weather-result-box.revealing::before {
+    animation: weather-mist-fade 0.7s ease-out forwards;
+}
+
+@keyframes weather-mist-swirl {
+    0%, 100% {
+        transform: scale(1) rotate(0deg);
+        filter: blur(0px);
+    }
+    33% {
+        transform: scale(1.05) rotate(1deg);
+        filter: blur(1px);
+    }
+    66% {
+        transform: scale(0.98) rotate(-1deg);
+        filter: blur(2px);
+    }
+}
+
+@keyframes weather-mist-fade {
+    0% { opacity: 1; filter: blur(0px); }
+    50% { opacity: 0.6; filter: blur(4px); }
+    100% { opacity: 0; filter: blur(8px); }
+}
+
+.weather-result-box.misting {
+    border-color: #8a6ccf;
+    box-shadow: 0 0 30px var(--glow-mystic);
+}
+
+.weather-result-value.revealed {
+    animation: weather-emerge-from-mist 0.6s ease-out;
+}
+
+.weather-result-description.revealed {
+    animation: weather-emerge-from-mist 0.5s ease-out 0.1s backwards;
+}
+
+@keyframes weather-emerge-from-mist {
+    0% { transform: scale(0.8); opacity: 0; filter: blur(4px); }
+    60% { transform: scale(1.1); opacity: 1; filter: blur(0px); }
+    100% { transform: scale(1); opacity: 1; filter: blur(0px); }
 }
 
 .weather-result-label {

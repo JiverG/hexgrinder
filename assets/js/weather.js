@@ -13,6 +13,12 @@ let weatherOpen = false;
 let weatherHistory = [];
 let currentSeason = 'spring';
 
+// Animation state
+let weatherRolling = false;
+const WEATHER_MIST_DURATION = 1000;  // ms for mist animation
+const WEATHER_REVEAL_DURATION = 700; // ms for reveal animation
+const WEATHER_COOLDOWN = 300;        // ms after reveal completes
+
 // =====================
 // WEATHER DATA BY TERRAIN AND SEASON
 // =====================
@@ -575,67 +581,149 @@ function rollGenericWeather(season) {
 }
 
 /**
- * Roll weather for the current hex
+ * Disable/enable all weather buttons
+ * @param {boolean} disabled - Whether to disable buttons
  */
-function rollCurrentHexWeather() {
-    const terrain = getCurrentHexTerrain();
-
-    if (!terrain) {
-        displayWeatherResult({
-            weather: 'No hex selected',
-            description: 'Start an expedition and move to a hex to roll terrain-specific weather.',
-            terrain: null,
-            season: currentSeason,
-            isGeneric: false
-        });
-        return;
-    }
-
-    const result = rollTerrainWeather(terrain, currentSeason);
-    const terrainData = TERRAIN_TYPES[terrain];
-
-    displayWeatherResult({
-        weather: result.weather,
-        description: result.description,
-        terrain: terrain,
-        terrainName: terrainData ? terrainData.name : terrain,
-        terrainIcon: terrainData ? terrainData.icon : '?',
-        season: currentSeason,
-        isGeneric: false
-    });
-
-    addToWeatherHistory({
-        weather: result.weather,
-        description: result.description,
-        terrain: terrain,
-        terrainName: terrainData ? terrainData.name : terrain,
-        terrainIcon: terrainData ? terrainData.icon : '?',
-        season: currentSeason,
-        isGeneric: false
+function setWeatherButtonsDisabled(disabled) {
+    const buttons = document.querySelectorAll('.weather-roll-btn');
+    buttons.forEach(btn => {
+        if (disabled) {
+            btn.classList.add('disabled');
+        } else {
+            btn.classList.remove('disabled');
+        }
     });
 }
 
 /**
- * Roll generic weather (not terrain-specific)
+ * Animate weather roll with misty reveal
+ * @param {function} rollFn - Function that returns the weather result
+ * @param {function} historyFn - Function to add result to history
+ */
+function animatedWeatherRoll(rollFn, historyFn) {
+    // Prevent rolling if already rolling
+    if (weatherRolling) {
+        console.log('Weather roll blocked - cooldown active');
+        return;
+    }
+
+    weatherRolling = true;
+    setWeatherButtonsDisabled(true);
+
+    const clickedBtn = event?.target?.closest('.weather-roll-btn');
+    const resultBox = document.getElementById('weatherResultBox');
+    const resultValue = document.getElementById('weatherResultValue');
+    const resultDescription = document.getElementById('weatherResultDescription');
+    const resultDetails = document.getElementById('weatherResultDetails');
+
+    // Start misting animation
+    if (clickedBtn) {
+        clickedBtn.classList.add('rolling');
+    }
+    resultBox.style.display = 'block';
+    resultBox.classList.remove('revealing');
+    resultBox.classList.add('misting');
+    resultValue.classList.remove('revealed');
+    resultValue.textContent = '...';
+    resultDescription.classList.remove('revealed');
+    resultDescription.textContent = '';
+    resultDetails.textContent = '';
+
+    // After mist builds, reveal the weather
+    setTimeout(() => {
+        // Get the actual result
+        const result = rollFn();
+
+        // Display result
+        displayWeatherResult(result);
+
+        // Add to history
+        if (historyFn) {
+            historyFn(result);
+        }
+
+        // Transition from misting to revealing
+        resultBox.classList.remove('misting');
+        resultBox.classList.add('revealing');
+        resultValue.classList.add('revealed');
+        resultDescription.classList.add('revealed');
+
+        if (clickedBtn) {
+            clickedBtn.classList.remove('rolling');
+        }
+
+        // Clean up classes after reveal animation
+        setTimeout(() => {
+            resultBox.classList.remove('revealing');
+            resultValue.classList.remove('revealed');
+            resultDescription.classList.remove('revealed');
+        }, WEATHER_REVEAL_DURATION);
+
+        // Re-enable buttons after cooldown
+        setTimeout(() => {
+            weatherRolling = false;
+            setWeatherButtonsDisabled(false);
+        }, WEATHER_COOLDOWN);
+
+    }, WEATHER_MIST_DURATION);
+}
+
+/**
+ * Roll weather for the current hex with animation
+ */
+function rollCurrentHexWeather() {
+    animatedWeatherRoll(
+        () => {
+            const terrain = getCurrentHexTerrain();
+
+            if (!terrain) {
+                return {
+                    weather: 'No hex selected',
+                    description: 'Start an expedition and move to a hex to roll terrain-specific weather.',
+                    terrain: null,
+                    season: currentSeason,
+                    isGeneric: false
+                };
+            }
+
+            const result = rollTerrainWeather(terrain, currentSeason);
+            const terrainData = TERRAIN_TYPES[terrain];
+
+            return {
+                weather: result.weather,
+                description: result.description,
+                terrain: terrain,
+                terrainName: terrainData ? terrainData.name : terrain,
+                terrainIcon: terrainData ? terrainData.icon : '?',
+                season: currentSeason,
+                isGeneric: false
+            };
+        },
+        (result) => {
+            if (result.terrain) {
+                addToWeatherHistory(result);
+            }
+        }
+    );
+}
+
+/**
+ * Roll generic weather (not terrain-specific) with animation
  */
 function rollGenericWeatherButton() {
-    const result = rollGenericWeather(currentSeason);
-
-    displayWeatherResult({
-        weather: result.weather,
-        description: result.description,
-        terrain: null,
-        season: currentSeason,
-        isGeneric: true
-    });
-
-    addToWeatherHistory({
-        weather: result.weather,
-        description: result.description,
-        terrain: null,
-        season: currentSeason,
-        isGeneric: true
-    });
+    animatedWeatherRoll(
+        () => {
+            const result = rollGenericWeather(currentSeason);
+            return {
+                weather: result.weather,
+                description: result.description,
+                terrain: null,
+                season: currentSeason,
+                isGeneric: true
+            };
+        },
+        addToWeatherHistory
+    );
 }
 
 /**
