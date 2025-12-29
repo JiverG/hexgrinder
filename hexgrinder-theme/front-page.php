@@ -38,17 +38,17 @@ $my_maps = get_page_by_path('hex-explorer-dashboard');
             <div class="hero-icons">
                 <div class="hero-icon hex-left">
                     <svg viewBox="0 0 100 100" width="100%" height="100%">
-                        <polygon points="50,2 93,27 93,73 50,98 7,73 7,27" fill="none" stroke="currentColor" stroke-width="4"/>
+                        <polygon points="50,2 93,27 93,73 50,98 7,73 7,27" fill="none" stroke="currentColor" stroke-width="8"/>
                     </svg>
                 </div>
                 <div class="hero-icon hex-center">
                     <svg viewBox="0 0 100 100" width="100%" height="100%">
-                        <polygon points="50,2 93,27 93,73 50,98 7,73 7,27" fill="none" stroke="currentColor" stroke-width="4"/>
+                        <polygon points="50,2 93,27 93,73 50,98 7,73 7,27" fill="none" stroke="currentColor" stroke-width="8"/>
                     </svg>
                 </div>
                 <div class="hero-icon hex-right">
                     <svg viewBox="0 0 100 100" width="100%" height="100%">
-                        <polygon points="50,2 93,27 93,73 50,98 7,73 7,27" fill="none" stroke="currentColor" stroke-width="4"/>
+                        <polygon points="50,2 93,27 93,73 50,98 7,73 7,27" fill="none" stroke="currentColor" stroke-width="8"/>
                     </svg>
                 </div>
             </div>
