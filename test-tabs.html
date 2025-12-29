@@ -962,7 +962,8 @@
         .oracle-ask-btn.rolling,
         .meaning-btn.rolling {
             animation: oracle-button-pulse 0.2s ease-in-out infinite;
-            background: linear-gradient(135deg, #6cafcf 0%, #5c9fbf 100%);
+            background: linear-gradient(135deg, #d4b65c 0%, #c9a84c 100%);
+            color: var(--bg-deep);
         }
 
         .oracle-ask-btn.disabled,
@@ -973,8 +974,8 @@
         }
 
         @keyframes oracle-button-pulse {
-            0%, 100% { box-shadow: 0 0 5px rgba(92, 159, 191, 0.3); }
-            50% { box-shadow: 0 0 15px rgba(92, 159, 191, 0.5); }
+            0%, 100% { box-shadow: 0 0 5px rgba(201, 168, 76, 0.3); }
+            50% { box-shadow: 0 0 15px rgba(201, 168, 76, 0.5); }
         }
 
         .oracle-result-box {
@@ -987,8 +988,8 @@
             position: absolute;
             inset: 0;
             background: radial-gradient(ellipse at center,
-                rgba(92, 159, 191, 0.9) 0%,
-                rgba(60, 100, 140, 0.95) 40%,
+                rgba(201, 168, 76, 0.9) 0%,
+                rgba(160, 130, 50, 0.95) 40%,
                 rgba(18, 18, 26, 0.98) 100%);
             opacity: 0;
             transition: opacity 0.4s ease-out;
@@ -1023,8 +1024,8 @@
         }
 
         .oracle-result-box.misting {
-            border-color: #6cafcf;
-            box-shadow: 0 0 30px rgba(92, 159, 191, 0.5);
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 30px rgba(201, 168, 76, 0.5);
         }
 
         .oracle-result-value.revealed {
@@ -1048,7 +1049,7 @@
             position: absolute;
             inset: 0;
             background: radial-gradient(ellipse at center,
-                rgba(92, 159, 191, 0.85) 0%,
+                rgba(201, 168, 76, 0.85) 0%,
                 rgba(18, 18, 26, 0.95) 100%);
             opacity: 0;
             transition: opacity 0.3s ease-out;
@@ -1066,8 +1067,8 @@
         }
 
         .meaning-result.misting {
-            border-color: var(--accent-frost);
-            box-shadow: 0 0 20px rgba(92, 159, 191, 0.4);
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 20px rgba(201, 168, 76, 0.4);
         }
 
         .meaning-result-words.revealed {
@@ -1079,9 +1080,9 @@
            ===================== */
         .weather-roll-btn.rolling {
             animation: weather-button-pulse 0.2s ease-in-out infinite;
-            background: linear-gradient(135deg, #8a6ccf 0%, #7a5cbf 100%) !important;
-            border-color: var(--accent-mystic) !important;
-            color: white !important;
+            background: linear-gradient(135deg, #d4b65c 0%, #c9a84c 100%) !important;
+            border-color: var(--accent-gold) !important;
+            color: var(--bg-deep) !important;
         }
 
         .weather-roll-btn.disabled {
@@ -1091,8 +1092,8 @@
         }
 
         @keyframes weather-button-pulse {
-            0%, 100% { box-shadow: 0 0 5px var(--glow-mystic); }
-            50% { box-shadow: 0 0 15px var(--glow-mystic); }
+            0%, 100% { box-shadow: 0 0 5px var(--glow-gold); }
+            50% { box-shadow: 0 0 15px var(--glow-gold); }
         }
 
         .weather-result-box {
@@ -1105,8 +1106,8 @@
             position: absolute;
             inset: 0;
             background: radial-gradient(ellipse at center,
-                rgba(124, 92, 191, 0.9) 0%,
-                rgba(90, 60, 159, 0.95) 40%,
+                rgba(201, 168, 76, 0.9) 0%,
+                rgba(160, 130, 50, 0.95) 40%,
                 rgba(18, 18, 26, 0.98) 100%);
             opacity: 0;
             transition: opacity 0.4s ease-out;
@@ -1139,8 +1140,8 @@
         }
 
         .weather-result-box.misting {
-            border-color: #8a6ccf;
-            box-shadow: 0 0 30px var(--glow-mystic);
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 30px var(--glow-gold);
         }
 
         .weather-result-value.revealed {
