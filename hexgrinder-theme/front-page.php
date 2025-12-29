@@ -36,9 +36,9 @@ $my_maps = get_page_by_path('hex-explorer-dashboard');
                 <p class="welcome-member"><?php _e('Welcome Member!', 'hexgrinder-theme'); ?></p>
             <?php endif; ?>
             <div class="hero-icons">
-                <div class="hero-icon hex-side">⬡</div>
+                <div class="hero-icon hex-left">⬡</div>
                 <div class="hero-icon hex-center">⬡</div>
-                <div class="hero-icon hex-side">⬡</div>
+                <div class="hero-icon hex-right">⬡</div>
             </div>
             <h1 class="hero-title"><?php bloginfo('name'); ?></h1>
             <p class="hero-subtitle"><?php bloginfo('description'); ?></p>
@@ -193,22 +193,27 @@ $my_maps = get_page_by_path('hex-explorer-dashboard');
     font-size: 5rem;
 }
 
+.hex-left {
+    animation: rotate-clockwise 4s linear infinite;
+}
+
 .hex-center {
-    animation: float-center 3s ease-in-out infinite;
+    transform: translateY(8px);
+    animation: rotate-counter-clockwise 4s linear infinite;
 }
 
-.hex-side {
-    animation: float-side 3s ease-in-out infinite;
+.hex-right {
+    animation: rotate-clockwise 4s linear infinite;
 }
 
-@keyframes float-center {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-10px); }
+@keyframes rotate-clockwise {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
 }
 
-@keyframes float-side {
-    0%, 100% { transform: translateY(-10px); }
-    50% { transform: translateY(0); }
+@keyframes rotate-counter-clockwise {
+    0% { transform: translateY(8px) rotate(0deg); }
+    100% { transform: translateY(8px) rotate(-360deg); }
 }
 
 .welcome-member {

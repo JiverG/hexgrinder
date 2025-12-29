@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HexGrinder Logo Test - Rotating Gears</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* CSS Variables from theme */
+        :root {
+            --bg-deep: #0a0a0f;
+            --bg-card: #12121a;
+            --bg-elevated: #1a1a24;
+            --text-primary: #e8e4f0;
+            --text-secondary: #9994a8;
+            --accent-gold: #c9a84c;
+            --border-subtle: rgba(201, 168, 76, 0.2);
+            --border-glow: rgba(201, 168, 76, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        h1 {
+            font-family: 'Cinzel', serif;
+            color: var(--accent-gold);
+            margin-bottom: 2rem;
+            font-size: 1.5rem;
+            letter-spacing: 0.1em;
+        }
+
+        .test-container {
+            text-align: center;
+            padding: 4rem;
+            background: linear-gradient(180deg, var(--bg-deep) 0%, var(--bg-card) 100%);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            margin: 2rem;
+        }
+
+        /* Logo Styles */
+        .hero-icons {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .hero-icon {
+            font-size: 5rem;
+            color: var(--text-primary);
+        }
+
+        .hex-left {
+            animation: rotate-clockwise 4s linear infinite;
+        }
+
+        .hex-center {
+            transform: translateY(8px);
+            animation: rotate-counter-clockwise 4s linear infinite;
+        }
+
+        .hex-right {
+            animation: rotate-clockwise 4s linear infinite;
+        }
+
+        @keyframes rotate-clockwise {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes rotate-counter-clockwise {
+            0% { transform: translateY(8px) rotate(0deg); }
+            100% { transform: translateY(8px) rotate(-360deg); }
+        }
+
+        /* Title styling */
+        .hero-title {
+            font-family: 'Cinzel', serif;
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent-gold) 50%, var(--text-primary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+        }
+
+        /* Speed controls */
+        .controls {
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .controls h2 {
+            font-family: 'Cinzel', serif;
+            color: var(--accent-gold);
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            letter-spacing: 0.05em;
+        }
+
+        .speed-buttons {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .speed-btn {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+
+        .speed-btn:hover {
+            border-color: var(--accent-gold);
+            background: var(--bg-card);
+        }
+
+        .speed-btn.active {
+            border-color: var(--accent-gold);
+            background: rgba(201, 168, 76, 0.2);
+            color: var(--accent-gold);
+        }
+
+        /* Size variations */
+        .size-demo {
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .size-demo h2 {
+            font-family: 'Cinzel', serif;
+            color: var(--accent-gold);
+            font-size: 1rem;
+            margin-bottom: 1.5rem;
+            letter-spacing: 0.05em;
+        }
+
+        .size-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .size-label {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            min-width: 80px;
+        }
+
+        .hero-icons.small .hero-icon {
+            font-size: 2rem;
+        }
+
+        .hero-icons.small {
+            gap: 0.5rem;
+        }
+
+        .hero-icons.medium .hero-icon {
+            font-size: 3.5rem;
+        }
+
+        .hero-icons.medium {
+            gap: 0.75rem;
+        }
+
+        .hero-icons.small .hex-center {
+            transform: translateY(4px);
+        }
+
+        .hero-icons.medium .hex-center {
+            transform: translateY(6px);
+        }
+
+        @keyframes rotate-counter-clockwise-small {
+            0% { transform: translateY(4px) rotate(0deg); }
+            100% { transform: translateY(4px) rotate(-360deg); }
+        }
+
+        @keyframes rotate-counter-clockwise-medium {
+            0% { transform: translateY(6px) rotate(0deg); }
+            100% { transform: translateY(6px) rotate(-360deg); }
+        }
+
+        .hero-icons.small .hex-center {
+            animation: rotate-counter-clockwise-small 4s linear infinite;
+        }
+
+        .hero-icons.medium .hex-center {
+            animation: rotate-counter-clockwise-medium 4s linear infinite;
+        }
+
+        /* Footer */
+        footer {
+            margin-top: 2rem;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+    <h1>HEXGRINDER LOGO TEST</h1>
+
+    <div class="test-container">
+        <!-- Main Logo Preview -->
+        <div class="hero-icons" id="main-logo">
+            <div class="hero-icon hex-left">&#x2B21;</div>
+            <div class="hero-icon hex-center">&#x2B21;</div>
+            <div class="hero-icon hex-right">&#x2B21;</div>
+        </div>
+
+        <h2 class="hero-title">HEXGRINDER</h2>
+        <p class="hero-subtitle">Procedural Hex Exploration Engine</p>
+
+        <!-- Speed Controls -->
+        <div class="controls">
+            <h2>ANIMATION SPEED</h2>
+            <div class="speed-buttons">
+                <button class="speed-btn" data-speed="8">Slow (8s)</button>
+                <button class="speed-btn" data-speed="6">Medium-Slow (6s)</button>
+                <button class="speed-btn active" data-speed="4">Normal (4s)</button>
+                <button class="speed-btn" data-speed="2">Fast (2s)</button>
+                <button class="speed-btn" data-speed="1">Very Fast (1s)</button>
+            </div>
+        </div>
+
+        <!-- Size Variations -->
+        <div class="size-demo">
+            <h2>SIZE VARIATIONS</h2>
+
+            <div class="size-row">
+                <span class="size-label">Small (2rem)</span>
+                <div class="hero-icons small">
+                    <div class="hero-icon hex-left">&#x2B21;</div>
+                    <div class="hero-icon hex-center">&#x2B21;</div>
+                    <div class="hero-icon hex-right">&#x2B21;</div>
+                </div>
+            </div>
+
+            <div class="size-row">
+                <span class="size-label">Medium (3.5rem)</span>
+                <div class="hero-icons medium">
+                    <div class="hero-icon hex-left">&#x2B21;</div>
+                    <div class="hero-icon hex-center">&#x2B21;</div>
+                    <div class="hero-icon hex-right">&#x2B21;</div>
+                </div>
+            </div>
+
+            <div class="size-row">
+                <span class="size-label">Large (5rem)</span>
+                <div class="hero-icons">
+                    <div class="hero-icon hex-left">&#x2B21;</div>
+                    <div class="hero-icon hex-center">&#x2B21;</div>
+                    <div class="hero-icon hex-right">&#x2B21;</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        Open this file in a browser to preview the rotating hex logo animation.
+    </footer>
+
+    <script>
+        // Speed control functionality
+        const speedBtns = document.querySelectorAll('.speed-btn');
+
+        speedBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const speed = this.dataset.speed;
+
+                // Update active state
+                speedBtns.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+
+                // Update animation duration via CSS custom property
+                document.documentElement.style.setProperty('--rotation-speed', speed + 's');
+
+                // Update all animations with new speed
+                const styleSheet = document.createElement('style');
+                styleSheet.id = 'dynamic-speed';
+
+                // Remove existing dynamic style if present
+                const existing = document.getElementById('dynamic-speed');
+                if (existing) existing.remove();
+
+                styleSheet.textContent = `
+                    .hex-left, .hex-right {
+                        animation-duration: ${speed}s !important;
+                    }
+                    .hex-center {
+                        animation-duration: ${speed}s !important;
+                    }
+                `;
+
+                document.head.appendChild(styleSheet);
+            });
+        });
+    </script>
+</body>
+</html>
