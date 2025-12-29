@@ -956,6 +956,109 @@
             50% { box-shadow: 0 0 15px var(--glow-mystic); }
         }
 
+        /* =====================
+           ORACLE ROLLING ANIMATIONS
+           ===================== */
+        .oracle-ask-btn.rolling,
+        .meaning-btn.rolling {
+            animation: oracle-button-pulse 0.2s ease-in-out infinite;
+            background: linear-gradient(135deg, #6cafcf 0%, #5c9fbf 100%);
+        }
+
+        .oracle-ask-btn.disabled,
+        .meaning-btn.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        @keyframes oracle-button-pulse {
+            0%, 100% { box-shadow: 0 0 5px rgba(92, 159, 191, 0.3); }
+            50% { box-shadow: 0 0 15px rgba(92, 159, 191, 0.5); }
+        }
+
+        .oracle-result-box.rolling {
+            border-color: #6cafcf;
+            box-shadow: 0 0 20px rgba(92, 159, 191, 0.4);
+        }
+
+        .oracle-result-value.rolling {
+            animation: oracle-tumble 0.15s ease-in-out infinite;
+        }
+
+        .oracle-result-value.landed {
+            animation: oracle-land 0.3s ease-out;
+        }
+
+        @keyframes oracle-tumble {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.7; }
+        }
+
+        @keyframes oracle-land {
+            0% { transform: scale(1.4); }
+            50% { transform: scale(0.9); }
+            100% { transform: scale(1); }
+        }
+
+        .meaning-result.rolling {
+            border-color: var(--accent-frost);
+            box-shadow: 0 0 15px rgba(92, 159, 191, 0.3);
+        }
+
+        .meaning-result-words.rolling {
+            animation: meaning-tumble 0.1s ease-in-out infinite;
+        }
+
+        .meaning-result-words.landed {
+            animation: oracle-land 0.3s ease-out;
+        }
+
+        @keyframes meaning-tumble {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        /* =====================
+           WEATHER ROLLING ANIMATIONS
+           ===================== */
+        .weather-roll-btn.rolling {
+            animation: weather-button-pulse 0.2s ease-in-out infinite;
+            background: linear-gradient(135deg, #8a6ccf 0%, #7a5cbf 100%) !important;
+            border-color: var(--accent-mystic) !important;
+            color: white !important;
+        }
+
+        .weather-roll-btn.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        @keyframes weather-button-pulse {
+            0%, 100% { box-shadow: 0 0 5px var(--glow-mystic); }
+            50% { box-shadow: 0 0 15px var(--glow-mystic); }
+        }
+
+        .weather-result-box.rolling {
+            border-color: #8a6ccf;
+            box-shadow: 0 0 20px var(--glow-mystic);
+        }
+
+        .weather-result-value.rolling {
+            animation: weather-tumble 0.12s ease-in-out infinite;
+        }
+
+        .weather-result-value.landed {
+            animation: oracle-land 0.3s ease-out;
+        }
+
+        @keyframes weather-tumble {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.05) rotate(-2deg); }
+            75% { transform: scale(0.95) rotate(2deg); }
+        }
+
         .dice-result-details {
             font-family: 'Cormorant Garamond', serif;
             font-size: 1.06rem;
@@ -1843,9 +1946,269 @@
             rollDice(sides, count);
         };
 
+        // =====================
+        // ORACLE ENHANCEMENTS
+        // =====================
+
+        let oracleRolling = false;
+        const ORACLE_ROLL_DURATION = 500;
+        const ORACLE_COOLDOWN = 300;
+
+        // Possible oracle answers for animation
+        const ORACLE_ANSWERS = ['Yes', 'No', 'Extreme Yes', 'Extreme No'];
+
+        // Store original oracle functions
+        const originalAskOracle = askOracle;
+        const originalRollMeaning = rollMeaning;
+
+        // Disable oracle buttons
+        function setOracleButtonsDisabled(disabled) {
+            const askBtn = document.querySelector('.oracle-ask-btn');
+            const meaningBtns = document.querySelectorAll('.meaning-btn');
+
+            [askBtn, ...meaningBtns].forEach(btn => {
+                if (btn) {
+                    if (disabled) {
+                        btn.classList.add('disabled');
+                    } else {
+                        btn.classList.remove('disabled');
+                    }
+                }
+            });
+        }
+
+        // Enhanced askOracle with animation
+        askOracle = function() {
+            if (oracleRolling) {
+                console.log('Oracle blocked - cooldown active');
+                return;
+            }
+
+            oracleRolling = true;
+            setOracleButtonsDisabled(true);
+
+            const askBtn = document.querySelector('.oracle-ask-btn');
+            const resultBox = document.getElementById('oracleResultBox');
+            const resultValue = document.getElementById('oracleResultValue');
+            const resultDetails = document.getElementById('oracleResultDetails');
+            const resultRoll = document.getElementById('oracleResultRoll');
+
+            // Start rolling animation
+            askBtn.classList.add('rolling');
+            resultBox.style.display = 'block';
+            resultBox.classList.add('rolling');
+            resultValue.classList.remove('landed');
+            resultValue.classList.add('rolling');
+            resultValue.className = 'oracle-result-value rolling';
+            resultDetails.textContent = 'Consulting the fates...';
+            resultRoll.textContent = '';
+
+            // Animate through possible answers
+            const animationInterval = setInterval(() => {
+                const randomAnswer = ORACLE_ANSWERS[Math.floor(Math.random() * ORACLE_ANSWERS.length)];
+                resultValue.textContent = randomAnswer;
+            }, 80);
+
+            // After animation, get real result
+            setTimeout(() => {
+                clearInterval(animationInterval);
+
+                // Call original function
+                originalAskOracle();
+
+                // Stop rolling, start land animation
+                askBtn.classList.remove('rolling');
+                resultBox.classList.remove('rolling');
+                resultValue.classList.remove('rolling');
+                resultValue.classList.add('landed');
+
+                // Remove landed class after animation
+                setTimeout(() => {
+                    resultValue.classList.remove('landed');
+                }, 300);
+
+                // Re-enable buttons after cooldown
+                setTimeout(() => {
+                    oracleRolling = false;
+                    setOracleButtonsDisabled(false);
+                }, ORACLE_COOLDOWN);
+
+            }, ORACLE_ROLL_DURATION);
+        };
+
+        // Enhanced rollMeaning with animation
+        rollMeaning = function(tableType) {
+            if (oracleRolling) {
+                console.log('Meaning roll blocked - cooldown active');
+                return;
+            }
+
+            oracleRolling = true;
+            setOracleButtonsDisabled(true);
+
+            const clickedBtn = event?.target?.closest('.meaning-btn');
+            const resultEl = document.getElementById('meaningResult');
+            const wordsEl = document.getElementById('meaningResultWords');
+
+            // Show result area and start animation
+            resultEl.style.display = 'block';
+            resultEl.classList.add('rolling');
+            wordsEl.classList.remove('landed');
+            wordsEl.classList.add('rolling');
+
+            if (clickedBtn) {
+                clickedBtn.classList.add('rolling');
+            }
+
+            // Sample words for animation
+            const sampleActions = ['Seek', 'Destroy', 'Create', 'Betray', 'Protect', 'Reveal'];
+            const sampleSubjects = ['Power', 'Secrets', 'Dreams', 'Enemies', 'Hope', 'Fear'];
+
+            // Animate through random words
+            const animationInterval = setInterval(() => {
+                let randomText = '';
+                if (tableType === 'action') {
+                    randomText = sampleActions[Math.floor(Math.random() * sampleActions.length)];
+                } else if (tableType === 'subject') {
+                    randomText = sampleSubjects[Math.floor(Math.random() * sampleSubjects.length)];
+                } else {
+                    randomText = sampleActions[Math.floor(Math.random() * sampleActions.length)] +
+                                ' + ' + sampleSubjects[Math.floor(Math.random() * sampleSubjects.length)];
+                }
+                wordsEl.textContent = randomText;
+            }, 60);
+
+            // After animation, get real result
+            setTimeout(() => {
+                clearInterval(animationInterval);
+
+                // Call original function
+                originalRollMeaning(tableType);
+
+                // Stop rolling, start land animation
+                resultEl.classList.remove('rolling');
+                wordsEl.classList.remove('rolling');
+                wordsEl.classList.add('landed');
+
+                if (clickedBtn) {
+                    clickedBtn.classList.remove('rolling');
+                }
+
+                // Remove landed class after animation
+                setTimeout(() => {
+                    wordsEl.classList.remove('landed');
+                }, 300);
+
+                // Re-enable buttons after cooldown
+                setTimeout(() => {
+                    oracleRolling = false;
+                    setOracleButtonsDisabled(false);
+                }, ORACLE_COOLDOWN);
+
+            }, ORACLE_ROLL_DURATION - 100); // Slightly faster for meaning rolls
+        };
+
+        // =====================
+        // WEATHER ENHANCEMENTS
+        // =====================
+
+        let weatherRolling = false;
+        const WEATHER_ROLL_DURATION = 600;
+        const WEATHER_COOLDOWN = 300;
+
+        // Sample weather for animation
+        const SAMPLE_WEATHER = ['Clear', 'Stormy', 'Foggy', 'Windy', 'Rainy', 'Snowy', 'Cloudy', 'Sunny'];
+
+        // Store original weather functions
+        const originalRollCurrentHexWeather = rollCurrentHexWeather;
+        const originalRollGenericWeatherButton = rollGenericWeatherButton;
+
+        // Disable weather buttons
+        function setWeatherButtonsDisabled(disabled) {
+            const buttons = document.querySelectorAll('.weather-roll-btn');
+            buttons.forEach(btn => {
+                if (disabled) {
+                    btn.classList.add('disabled');
+                } else {
+                    btn.classList.remove('disabled');
+                }
+            });
+        }
+
+        // Enhanced weather roll with animation
+        function animatedWeatherRoll(originalFn) {
+            if (weatherRolling) {
+                console.log('Weather roll blocked - cooldown active');
+                return;
+            }
+
+            weatherRolling = true;
+            setWeatherButtonsDisabled(true);
+
+            const clickedBtn = event?.target?.closest('.weather-roll-btn');
+            const resultBox = document.getElementById('weatherResultBox');
+            const resultValue = document.getElementById('weatherResultValue');
+            const resultDescription = document.getElementById('weatherResultDescription');
+            const resultDetails = document.getElementById('weatherResultDetails');
+
+            // Start rolling animation
+            if (clickedBtn) {
+                clickedBtn.classList.add('rolling');
+            }
+            resultBox.style.display = 'block';
+            resultBox.classList.add('rolling');
+            resultValue.classList.remove('landed');
+            resultValue.classList.add('rolling');
+            resultDescription.textContent = 'Reading the skies...';
+            resultDetails.textContent = '';
+
+            // Animate through weather types
+            const animationInterval = setInterval(() => {
+                const randomWeather = SAMPLE_WEATHER[Math.floor(Math.random() * SAMPLE_WEATHER.length)];
+                resultValue.textContent = randomWeather;
+            }, 70);
+
+            // After animation, get real result
+            setTimeout(() => {
+                clearInterval(animationInterval);
+
+                // Call original function
+                originalFn();
+
+                // Stop rolling, start land animation
+                if (clickedBtn) {
+                    clickedBtn.classList.remove('rolling');
+                }
+                resultBox.classList.remove('rolling');
+                resultValue.classList.remove('rolling');
+                resultValue.classList.add('landed');
+
+                // Remove landed class after animation
+                setTimeout(() => {
+                    resultValue.classList.remove('landed');
+                }, 300);
+
+                // Re-enable buttons after cooldown
+                setTimeout(() => {
+                    weatherRolling = false;
+                    setWeatherButtonsDisabled(false);
+                }, WEATHER_COOLDOWN);
+
+            }, WEATHER_ROLL_DURATION);
+        }
+
+        // Override weather functions
+        rollCurrentHexWeather = function() {
+            animatedWeatherRoll(originalRollCurrentHexWeather);
+        };
+
+        rollGenericWeatherButton = function() {
+            animatedWeatherRoll(originalRollGenericWeatherButton);
+        };
+
         // Initialize
         console.log('HexGrinder Tab Test Page loaded');
-        console.log('Dice roller enhanced with rolling animation and cooldown');
+        console.log('All roll buttons enhanced with animations and cooldowns');
     </script>
 </body>
 </html>
