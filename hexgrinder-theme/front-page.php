@@ -191,8 +191,12 @@ $my_maps = get_page_by_path('hex-explorer-dashboard');
 
 .hero-icon {
     font-size: 5rem;
-    transform-origin: center center;
-    display: inline-block;
+    width: 5rem;
+    height: 5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
 }
 
 .hex-left {
