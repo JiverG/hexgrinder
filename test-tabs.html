@@ -962,8 +962,7 @@
         .oracle-ask-btn.rolling,
         .meaning-btn.rolling {
             animation: oracle-button-pulse 0.2s ease-in-out infinite;
-            background: linear-gradient(135deg, #d4b65c 0%, #c9a84c 100%);
-            color: var(--bg-deep);
+            background: linear-gradient(135deg, #6cafcf 0%, #5c9fbf 100%);
         }
 
         .oracle-ask-btn.disabled,
@@ -974,8 +973,8 @@
         }
 
         @keyframes oracle-button-pulse {
-            0%, 100% { box-shadow: 0 0 5px rgba(201, 168, 76, 0.3); }
-            50% { box-shadow: 0 0 15px rgba(201, 168, 76, 0.5); }
+            0%, 100% { box-shadow: 0 0 5px rgba(92, 159, 191, 0.3); }
+            50% { box-shadow: 0 0 15px rgba(92, 159, 191, 0.5); }
         }
 
         .oracle-result-box {
@@ -1024,8 +1023,8 @@
         }
 
         .oracle-result-box.misting {
-            border-color: var(--accent-gold);
-            box-shadow: 0 0 30px rgba(201, 168, 76, 0.5);
+            border-color: #6cafcf;
+            box-shadow: 0 0 30px rgba(92, 159, 191, 0.5);
         }
 
         .oracle-result-value.revealed {
@@ -1067,8 +1066,8 @@
         }
 
         .meaning-result.misting {
-            border-color: var(--accent-gold);
-            box-shadow: 0 0 20px rgba(201, 168, 76, 0.4);
+            border-color: var(--accent-frost);
+            box-shadow: 0 0 20px rgba(92, 159, 191, 0.4);
         }
 
         .meaning-result-words.revealed {
@@ -1080,9 +1079,9 @@
            ===================== */
         .weather-roll-btn.rolling {
             animation: weather-button-pulse 0.2s ease-in-out infinite;
-            background: linear-gradient(135deg, #d4b65c 0%, #c9a84c 100%) !important;
-            border-color: var(--accent-gold) !important;
-            color: var(--bg-deep) !important;
+            background: linear-gradient(135deg, #8a6ccf 0%, #7a5cbf 100%) !important;
+            border-color: var(--accent-mystic) !important;
+            color: white !important;
         }
 
         .weather-roll-btn.disabled {
@@ -1092,8 +1091,8 @@
         }
 
         @keyframes weather-button-pulse {
-            0%, 100% { box-shadow: 0 0 5px var(--glow-gold); }
-            50% { box-shadow: 0 0 15px var(--glow-gold); }
+            0%, 100% { box-shadow: 0 0 5px var(--glow-mystic); }
+            50% { box-shadow: 0 0 15px var(--glow-mystic); }
         }
 
         .weather-result-box {
@@ -1140,8 +1139,8 @@
         }
 
         .weather-result-box.misting {
-            border-color: var(--accent-gold);
-            box-shadow: 0 0 30px var(--glow-gold);
+            border-color: #8a6ccf;
+            box-shadow: 0 0 30px var(--glow-mystic);
         }
 
         .weather-result-value.revealed {
