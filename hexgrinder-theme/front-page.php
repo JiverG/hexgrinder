@@ -197,7 +197,7 @@ $my_maps = get_page_by_path('hex-explorer-dashboard');
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: 1rem;
+    gap: 0;
     margin-bottom: 1rem;
 }
 
@@ -212,16 +212,16 @@ $my_maps = get_page_by_path('hex-explorer-dashboard');
 }
 
 .hex-left {
-    animation: rotate-clockwise 4s linear infinite;
+    animation: rotate-clockwise 8s linear infinite;
 }
 
 .hex-center {
     transform: translateY(8px);
-    animation: rotate-counter-clockwise 4s linear infinite;
+    animation: rotate-counter-clockwise 8s linear infinite;
 }
 
 .hex-right {
-    animation: rotate-clockwise 4s linear infinite;
+    animation: rotate-clockwise 8s linear infinite;
 }
 
 @keyframes rotate-clockwise {
