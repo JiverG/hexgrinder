@@ -8,10 +8,11 @@
     'use strict';
 
     // Reuse hex constants from main app
-    const HEX_WIDTH = 80;
-    const HEX_HEIGHT = 92;
-    const HEX_VERT_SPACING = HEX_HEIGHT * 0.75;
-    const HEX_HORIZ_SPACING = HEX_WIDTH;
+    // Flat-top hex orientation
+    const HEX_WIDTH = 92;
+    const HEX_HEIGHT = 80;
+    const HEX_HORIZ_SPACING = HEX_WIDTH * 0.75;  // Flat-top: columns overlap by 1/4 width
+    const HEX_VERT_SPACING = HEX_HEIGHT;          // Flat-top: rows spaced by full height
 
     // Terrain types (imported from main app)
     const TERRAIN_TYPES = {
@@ -29,12 +30,13 @@
 
     // Hex direction vectors (axial coordinates)
     // With flipped y-axis: positive r goes up, negative r goes down
+    // Flat-top orientation: 0 = NE, 1 = N, 2 = NW, 3 = SW, 4 = S, 5 = SE
     const HEX_DIRECTIONS = [
-        { q: 1, r: 0 },   // 0: East
-        { q: 0, r: 1 },   // 1: Northeast
+        { q: 1, r: 0 },   // 0: Northeast
+        { q: 0, r: 1 },   // 1: North
         { q: -1, r: 1 },  // 2: Northwest
-        { q: -1, r: 0 },  // 3: West
-        { q: 0, r: -1 },  // 4: Southwest
+        { q: -1, r: 0 },  // 3: Southwest
+        { q: 0, r: -1 },  // 4: South
         { q: 1, r: -1 }   // 5: Southeast
     ];
 
@@ -70,8 +72,9 @@
     }
 
     function hexToPixel(q, r) {
-        const x = HEX_HORIZ_SPACING * (q + r / 2);
-        const y = -HEX_VERT_SPACING * r;  // Negative so positive r goes up
+        // Flat-top orientation
+        const x = HEX_HORIZ_SPACING * q;
+        const y = -HEX_VERT_SPACING * (r + q / 2);  // Negative so positive r goes up
         return { x, y };
     }
 
@@ -114,10 +117,12 @@
      */
     function createHexSVG(terrain) {
         const fillClass = terrain ? `hex-fill-${terrain}` : 'hex-fill-unexplored';
+        // Flat-top hex polygon points
+        const hexPoints = '28.75,0 86.25,0 115,50 86.25,100 28.75,100 0,50';
         return `
-            <svg viewBox="0 0 100 115">
+            <svg viewBox="0 0 115 100">
                 <polygon class="${fillClass}"
-                         points="50,0 100,28.75 100,86.25 50,115 0,86.25 0,28.75"/>
+                         points="${hexPoints}"/>
             </svg>
         `;
     }

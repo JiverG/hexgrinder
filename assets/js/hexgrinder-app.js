@@ -22,10 +22,11 @@ console.log('HexGrinder: Script loading started');
 // =====================
 // CONFIGURATION
 // =====================
-const HEX_WIDTH = 80;
-const HEX_HEIGHT = 92;
-const HEX_VERT_SPACING = HEX_HEIGHT * 0.75;
-const HEX_HORIZ_SPACING = HEX_WIDTH;
+// Flat-top hex orientation
+const HEX_WIDTH = 92;
+const HEX_HEIGHT = 80;
+const HEX_HORIZ_SPACING = HEX_WIDTH * 0.75;  // Flat-top: columns overlap by 1/4 width
+const HEX_VERT_SPACING = HEX_HEIGHT;          // Flat-top: rows spaced by full height
 
 const TERRAIN_TYPES = {
     plains:    { name: 'Plains',    icon: '🌾', baseWeight: 20 },
@@ -100,9 +101,7 @@ async function loadAvailableTileSets() {
     // Define available tile sets
     // Add more tile sets here as you create them
     availableTileSets = [
-        { name: 'Default (SVG)', path: null }, // SVG fallback option
-        { name: 'Classic Fantasy', path: window.HEXGRINDER_TILESETS_PATH + 'default/tileset.json' },
-        { name: 'Painterly', path: window.HEXGRINDER_TILESETS_PATH + 'painterly/tileset.json' }
+        { name: 'Default (SVG)', path: null } // SVG fallback option
     ];
     
     // Populate the tile set selector dropdown (only if it exists on this page)
@@ -352,13 +351,13 @@ window.buildHexTooltip = buildHexTooltip;
 
 // Direction indices for hex sides (axial coordinates)
 // With flipped y-axis: positive r goes up, negative r goes down
-// 0 = E, 1 = NE, 2 = NW, 3 = W, 4 = SW, 5 = SE
+// Flat-top orientation: 0 = NE, 1 = N, 2 = NW, 3 = SW, 4 = S, 5 = SE
 const HEX_DIRECTIONS = [
-    { q: 1, r: 0 },   // 0: East
-    { q: 0, r: 1 },   // 1: Northeast
+    { q: 1, r: 0 },   // 0: Northeast
+    { q: 0, r: 1 },   // 1: North
     { q: -1, r: 1 },  // 2: Northwest
-    { q: -1, r: 0 },  // 3: West
-    { q: 0, r: -1 },  // 4: Southwest
+    { q: -1, r: 0 },  // 3: Southwest
+    { q: 0, r: -1 },  // 4: South
     { q: 1, r: -1 }   // 5: Southeast
 ];
 
@@ -901,8 +900,9 @@ function getOppositeDirection(dirIndex) {
 }
 
 function hexToPixel(q, r) {
-    const x = HEX_HORIZ_SPACING * (q + r / 2);
-    const y = -HEX_VERT_SPACING * r;  // Negative so positive r goes up
+    // Flat-top orientation
+    const x = HEX_HORIZ_SPACING * q;
+    const y = -HEX_VERT_SPACING * (r + q / 2);  // Negative so positive r goes up
     return { x, y };
 }
 
@@ -1053,23 +1053,26 @@ function createHexSVG(terrain) {
     const imagePath = getTileImagePath(cacheKey);
     let svgTemplate;
 
+    // Flat-top hex polygon points
+    const hexPoints = '28.75,0 86.25,0 115,50 86.25,100 28.75,100 0,50';
+
     if (imagePath) {
         // Use image tile if available - use terrain-based clipPath ID instead of random
         const clipId = `hex-clip-${cacheKey}`;
         svgTemplate = `
-            <svg viewBox="0 0 100 115" class="hex-svg">
+            <svg viewBox="0 0 115 100" class="hex-svg">
                 <defs>
                     <clipPath id="${clipId}">
-                        <polygon points="50,0 100,28.75 100,86.25 50,115 0,86.25 0,28.75"/>
+                        <polygon points="${hexPoints}"/>
                     </clipPath>
                 </defs>
                 <image href="${imagePath}"
                        x="0" y="0"
-                       width="100" height="115"
+                       width="115" height="100"
                        clip-path="url(#${clipId})"
                        preserveAspectRatio="xMidYMid slice"/>
                 <polygon class="hex-border"
-                         points="50,0 100,28.75 100,86.25 50,115 0,86.25 0,28.75"
+                         points="${hexPoints}"
                          fill="none"
                          stroke="rgba(255,255,255,0.2)"
                          stroke-width="1"/>
@@ -1080,9 +1083,9 @@ function createHexSVG(terrain) {
         const fillClass = terrain ? `hex-fill-${terrain}` : 'hex-fill-unexplored';
 
         svgTemplate = `
-            <svg viewBox="0 0 100 115">
+            <svg viewBox="0 0 115 100">
                 <polygon class="${fillClass}"
-                         points="50,0 100,28.75 100,86.25 50,115 0,86.25 0,28.75"/>
+                         points="${hexPoints}"/>
             </svg>
         `;
     }
