@@ -64,6 +64,8 @@
         .hero-icon {
             font-size: 5rem;
             color: var(--text-primary);
+            transform-origin: center center;
+            display: inline-block;
         }
 
         .hex-left {
@@ -105,7 +107,7 @@
             color: var(--text-secondary);
         }
 
-        /* Speed controls */
+        /* Controls */
         .controls {
             margin-top: 3rem;
             padding-top: 2rem;
@@ -120,14 +122,14 @@
             letter-spacing: 0.05em;
         }
 
-        .speed-buttons {
+        .control-buttons {
             display: flex;
             gap: 0.5rem;
             justify-content: center;
             flex-wrap: wrap;
         }
 
-        .speed-btn {
+        .control-btn {
             background: var(--bg-elevated);
             border: 1px solid var(--border-subtle);
             color: var(--text-primary);
@@ -138,15 +140,23 @@
             transition: all 0.2s ease;
         }
 
-        .speed-btn:hover {
+        .control-btn:hover {
             border-color: var(--accent-gold);
             background: var(--bg-card);
         }
 
-        .speed-btn.active {
+        .control-btn.active {
             border-color: var(--accent-gold);
             background: rgba(201, 168, 76, 0.2);
             color: var(--accent-gold);
+        }
+
+        .control-row {
+            margin-bottom: 1.5rem;
+        }
+
+        .control-row:last-child {
+            margin-bottom: 0;
         }
 
         /* Size variations */
@@ -242,15 +252,28 @@
         <h2 class="hero-title">HEXGRINDER</h2>
         <p class="hero-subtitle">Procedural Hex Exploration Engine</p>
 
-        <!-- Speed Controls -->
+        <!-- Controls -->
         <div class="controls">
-            <h2>ANIMATION SPEED</h2>
-            <div class="speed-buttons">
-                <button class="speed-btn" data-speed="8">Slow (8s)</button>
-                <button class="speed-btn" data-speed="6">Medium-Slow (6s)</button>
-                <button class="speed-btn active" data-speed="4">Normal (4s)</button>
-                <button class="speed-btn" data-speed="2">Fast (2s)</button>
-                <button class="speed-btn" data-speed="1">Very Fast (1s)</button>
+            <div class="control-row">
+                <h2>ANIMATION SPEED</h2>
+                <div class="control-buttons">
+                    <button class="control-btn speed-btn" data-speed="8">Slow (8s)</button>
+                    <button class="control-btn speed-btn" data-speed="6">Medium-Slow (6s)</button>
+                    <button class="control-btn speed-btn active" data-speed="4">Normal (4s)</button>
+                    <button class="control-btn speed-btn" data-speed="2">Fast (2s)</button>
+                    <button class="control-btn speed-btn" data-speed="1">Very Fast (1s)</button>
+                </div>
+            </div>
+
+            <div class="control-row">
+                <h2>HEX SPACING</h2>
+                <div class="control-buttons">
+                    <button class="control-btn gap-btn" data-gap="0">None (0)</button>
+                    <button class="control-btn gap-btn" data-gap="0.5">Tight (0.5rem)</button>
+                    <button class="control-btn gap-btn active" data-gap="1">Normal (1rem)</button>
+                    <button class="control-btn gap-btn" data-gap="1.5">Wide (1.5rem)</button>
+                    <button class="control-btn gap-btn" data-gap="2">Extra Wide (2rem)</button>
+                </div>
             </div>
         </div>
 
@@ -303,9 +326,6 @@
                 speedBtns.forEach(b => b.classList.remove('active'));
                 this.classList.add('active');
 
-                // Update animation duration via CSS custom property
-                document.documentElement.style.setProperty('--rotation-speed', speed + 's');
-
                 // Update all animations with new speed
                 const styleSheet = document.createElement('style');
                 styleSheet.id = 'dynamic-speed';
@@ -324,6 +344,22 @@
                 `;
 
                 document.head.appendChild(styleSheet);
+            });
+        });
+
+        // Gap control functionality
+        const gapBtns = document.querySelectorAll('.gap-btn');
+
+        gapBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const gap = this.dataset.gap;
+
+                // Update active state
+                gapBtns.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+
+                // Update gap on main logo
+                document.getElementById('main-logo').style.gap = gap + 'rem';
             });
         });
     </script>
