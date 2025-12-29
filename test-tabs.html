@@ -1,0 +1,1690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HexGrinder Tab Test Page</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        /* =====================
+           CSS VARIABLES
+           ===================== */
+        :root {
+            --bg-deep: #0a0a0f;
+            --bg-card: #12121a;
+            --bg-elevated: #1a1a25;
+            --border-subtle: #2a2a3a;
+            --border-glow: #4a3a6a;
+            --text-primary: #e8e4f0;
+            --text-secondary: #9a94a8;
+            --text-muted: #6a6478;
+            --accent-mystic: #7c5cbf;
+            --accent-gold: #c9a84c;
+            --accent-ember: #bf5c5c;
+            --accent-jade: #5cbf7c;
+            --accent-frost: #5c9fbf;
+            --glow-mystic: rgba(124, 92, 191, 0.3);
+            --glow-gold: rgba(201, 168, 76, 0.3);
+            --header-height: 80px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+            background-image:
+                radial-gradient(ellipse at 20% 0%, rgba(124, 92, 191, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 100%, rgba(201, 168, 76, 0.06) 0%, transparent 50%);
+        }
+
+        /* =====================
+           HEADER
+           ===================== */
+        .test-header {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 1.5rem 2rem;
+            text-align: center;
+            height: var(--header-height);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .test-header h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 1.8rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent-gold) 50%, var(--text-primary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.25rem;
+        }
+
+        .test-header .subtitle {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+
+        /* =====================
+           MAIN CONTENT
+           ===================== */
+        .main-content {
+            padding: 2rem;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .instructions {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .instructions h2 {
+            font-family: 'Cinzel', serif;
+            font-size: 1.4rem;
+            color: var(--accent-gold);
+            margin-bottom: 1rem;
+        }
+
+        .instructions ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .instructions li {
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .instructions li:last-child {
+            border-bottom: none;
+        }
+
+        .tab-icon {
+            font-size: 1.5rem;
+            width: 40px;
+            text-align: center;
+        }
+
+        .tab-info {
+            flex: 1;
+        }
+
+        .tab-name {
+            font-family: 'Cinzel', serif;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .tab-location {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .open-btn {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            padding: 0.5rem 1rem;
+            font-family: 'Cinzel', serif;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+
+        .open-btn:hover {
+            background: var(--accent-mystic);
+            border-color: var(--accent-mystic);
+            color: white;
+        }
+
+        .open-btn.gold:hover {
+            background: var(--accent-gold);
+            border-color: var(--accent-gold);
+            color: var(--bg-deep);
+        }
+
+        .open-btn.frost:hover {
+            background: var(--accent-frost);
+            border-color: var(--accent-frost);
+            color: white;
+        }
+
+        /* Quick actions */
+        .quick-actions {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            padding: 2rem;
+        }
+
+        .quick-actions h2 {
+            font-family: 'Cinzel', serif;
+            font-size: 1.4rem;
+            color: var(--accent-gold);
+            margin-bottom: 1rem;
+        }
+
+        .action-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .action-btn {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            padding: 1rem;
+            font-family: 'Cinzel', serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .action-btn.mystic:hover {
+            background: var(--accent-mystic);
+            border-color: var(--accent-mystic);
+        }
+
+        .action-btn.gold:hover {
+            background: var(--accent-gold);
+            border-color: var(--accent-gold);
+            color: var(--bg-deep);
+        }
+
+        .action-btn.frost:hover {
+            background: var(--accent-frost);
+            border-color: var(--accent-frost);
+        }
+
+        /* =====================
+           MENU TAB STYLES
+           ===================== */
+        .menu-tab {
+            position: fixed;
+            right: 0;
+            top: calc(var(--header-height) + 1rem);
+            bottom: 0;
+            transform: translateX(280px);
+            -webkit-transform: translateX(280px);
+            z-index: 1000;
+            display: flex;
+            transition: transform 0.3s ease;
+            -webkit-transition: -webkit-transform 0.3s ease;
+            pointer-events: none;
+        }
+
+        .menu-tab.open {
+            transform: translateX(0);
+            -webkit-transform: translateX(0);
+            pointer-events: auto;
+        }
+
+        .menu-handle {
+            background: linear-gradient(135deg, var(--accent-gold) 0%, #b8962c 100%);
+            color: var(--bg-deep);
+            padding: 1rem 0.5rem;
+            cursor: pointer;
+            border-radius: 4px 0 0 4px;
+            font-family: 'Cinzel', serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            box-shadow: -2px 0 8px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s;
+            pointer-events: auto;
+            position: relative;
+            z-index: 1000;
+            align-self: flex-start;
+            margin-top: 1rem;
+        }
+
+        .menu-handle:hover {
+            background: linear-gradient(135deg, #e8d070 0%, #c9a84c 100%);
+            box-shadow: -4px 0 16px rgba(201, 168, 76, 0.4);
+        }
+
+        .menu-panel {
+            width: 280px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-right: none;
+            border-radius: 4px 0 0 4px;
+            max-height: calc(100vh - var(--header-height) - 2rem);
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 1.5rem;
+            box-shadow: -4px 0 16px rgba(0, 0, 0, 0.5);
+            pointer-events: none;
+            align-self: flex-start;
+            margin-top: 1rem;
+            padding-right: 1rem;
+        }
+
+        .menu-tab.open .menu-panel {
+            pointer-events: auto;
+        }
+
+        .menu-title {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: 'Cinzel', serif;
+            font-size: 1.3rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            color: var(--accent-gold);
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .menu-section {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .menu-btn {
+            display: block;
+            width: 100%;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            padding: 0.75rem 1rem;
+            font-family: 'Cinzel', serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.2s;
+            text-align: left;
+        }
+
+        .menu-btn:hover {
+            background: var(--bg-card);
+            border-color: var(--accent-gold);
+            color: var(--accent-gold);
+        }
+
+        .menu-btn.primary {
+            background: linear-gradient(135deg, var(--accent-gold) 0%, #b8962c 100%);
+            border-color: var(--accent-gold);
+            color: var(--bg-deep);
+        }
+
+        .menu-btn.primary:hover {
+            background: linear-gradient(135deg, #e8d070 0%, #c9a84c 100%);
+        }
+
+        .menu-btn.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* =====================
+           ORACLE TAB STYLES
+           ===================== */
+        .oracle-tab {
+            position: fixed;
+            left: 0;
+            top: calc(var(--header-height) + 1rem);
+            bottom: 0;
+            transform: translateX(-320px);
+            z-index: 1001;
+            display: flex;
+            flex-direction: row-reverse;
+            transition: transform 0.3s ease;
+            pointer-events: none;
+        }
+
+        .oracle-tab.open {
+            transform: translateX(0);
+            pointer-events: auto;
+        }
+
+        .oracle-handle {
+            background: linear-gradient(135deg, var(--accent-frost) 0%, #3a7a9f 100%);
+            color: white;
+            padding: 1rem 0.5rem;
+            cursor: pointer;
+            border-radius: 0 4px 4px 0;
+            font-family: 'Cinzel', serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            box-shadow: 2px 0 8px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s;
+            pointer-events: auto;
+            position: relative;
+            z-index: 1000;
+            align-self: flex-start;
+            margin-top: 1rem;
+        }
+
+        .oracle-handle:hover {
+            background: linear-gradient(135deg, #6cafcf 0%, #5c9fbf 100%);
+            box-shadow: 4px 0 16px rgba(92, 159, 191, 0.3);
+        }
+
+        .oracle-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glow);
+            border-left: none;
+            border-radius: 0 4px 4px 0;
+            width: 320px;
+            max-height: calc(100vh - var(--header-height) - 2rem);
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 1.5rem 1.5rem 1.5rem 2.5rem;
+            box-shadow: 4px 0 16px rgba(0, 0, 0, 0.5);
+            pointer-events: none;
+            align-self: flex-start;
+            margin-top: 1rem;
+        }
+
+        .oracle-tab.open .oracle-panel {
+            pointer-events: auto;
+        }
+
+        .oracle-title {
+            font-family: 'Cinzel', serif;
+            font-size: 1.3rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            color: var(--accent-frost);
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .oracle-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .oracle-section-title {
+            font-family: 'Cinzel', serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            margin-bottom: 0.75rem;
+            text-transform: uppercase;
+        }
+
+        .chaos-control {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .chaos-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--accent-frost);
+            min-width: 30px;
+            text-align: center;
+        }
+
+        .chaos-slider {
+            flex: 1;
+            height: 6px;
+            -webkit-appearance: none;
+            appearance: none;
+            background: var(--bg-elevated);
+            border-radius: 3px;
+            outline: none;
+        }
+
+        .chaos-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            background: var(--accent-frost);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .chaos-hint {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-style: italic;
+            margin-top: 0.25rem;
+        }
+
+        .odds-select {
+            width: 100%;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            padding: 0.75rem;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .odds-select:hover {
+            border-color: var(--accent-frost);
+        }
+
+        .oracle-ask-btn {
+            width: 100%;
+            background: linear-gradient(135deg, var(--accent-frost) 0%, #3a7a9f 100%);
+            border: none;
+            color: white;
+            padding: 1rem;
+            font-family: 'Cinzel', serif;
+            font-size: 1rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.3s;
+            margin-top: 0.5rem;
+        }
+
+        .oracle-ask-btn:hover {
+            background: linear-gradient(135deg, #6cafcf 0%, #5c9fbf 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(92, 159, 191, 0.4);
+        }
+
+        .oracle-result-box {
+            background: var(--bg-elevated);
+            border: 2px solid var(--accent-frost);
+            border-radius: 4px;
+            padding: 1.25rem;
+            margin-top: 1rem;
+            text-align: center;
+        }
+
+        .oracle-result-label {
+            font-family: 'Cinzel', serif;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.05em;
+        }
+
+        .oracle-result-value {
+            font-family: 'Cinzel', serif;
+            font-size: 1.8rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.5rem;
+        }
+
+        .oracle-result-value.extreme-yes { color: #4ade80; text-shadow: 0 0 10px rgba(74, 222, 128, 0.5); }
+        .oracle-result-value.yes { color: var(--accent-jade); }
+        .oracle-result-value.no { color: var(--accent-ember); }
+        .oracle-result-value.extreme-no { color: #ef4444; text-shadow: 0 0 10px rgba(239, 68, 68, 0.5); }
+
+        .oracle-result-details {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+        }
+
+        .oracle-result-roll {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        .oracle-event-box {
+            background: linear-gradient(135deg, rgba(201, 168, 76, 0.1) 0%, rgba(201, 168, 76, 0.05) 100%);
+            border: 1px solid var(--accent-gold);
+            border-radius: 4px;
+            padding: 1rem;
+            margin-top: 0.75rem;
+            text-align: center;
+        }
+
+        .oracle-event-label {
+            font-family: 'Cinzel', serif;
+            font-size: 0.85rem;
+            color: var(--accent-gold);
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+
+        .oracle-event-text {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1rem;
+            color: var(--text-primary);
+            font-style: italic;
+        }
+
+        .meaning-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+        }
+
+        .meaning-btn {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            padding: 0.6rem 0.5rem;
+            font-family: 'Cinzel', serif;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .meaning-btn:hover {
+            background: var(--accent-frost);
+            border-color: var(--accent-frost);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .meaning-result {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: 4px;
+            padding: 0.75rem;
+            margin-top: 0.75rem;
+            text-align: center;
+        }
+
+        .meaning-result-words {
+            font-family: 'Cinzel', serif;
+            font-size: 1.1rem;
+            color: var(--accent-frost);
+            font-weight: 600;
+        }
+
+        .oracle-history, .dice-history, .weather-history {
+            max-height: 200px;
+            overflow-y: auto;
+            background: var(--bg-elevated);
+            border-radius: 4px;
+            padding: 0.75rem;
+        }
+
+        .empty-state {
+            color: var(--text-muted);
+            font-style: italic;
+            text-align: center;
+            padding: 1rem;
+        }
+
+        .oracle-history-entry {
+            padding: 0.5rem;
+            border-bottom: 1px solid var(--border-subtle);
+            font-size: 0.85rem;
+        }
+
+        .oracle-history-entry:last-child { border-bottom: none; }
+
+        .oracle-history-question {
+            font-family: 'Cormorant Garamond', serif;
+            color: var(--text-secondary);
+            font-style: italic;
+            margin-bottom: 0.25rem;
+        }
+
+        .oracle-history-answer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .oracle-history-result {
+            font-family: 'Cinzel', serif;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+        }
+
+        .oracle-history-result.extreme-yes { color: #4ade80; }
+        .oracle-history-result.yes { color: var(--accent-jade); }
+        .oracle-history-result.no { color: var(--accent-ember); }
+        .oracle-history-result.extreme-no { color: #ef4444; }
+
+        .oracle-history-meta {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .clear-oracle-btn, .clear-history-btn, .clear-weather-btn {
+            width: 100%;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            padding: 0.5rem;
+            font-family: 'Cinzel', serif;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 4px;
+            margin-top: 0.5rem;
+            transition: all 0.2s;
+        }
+
+        .clear-oracle-btn:hover, .clear-history-btn:hover, .clear-weather-btn:hover {
+            background: var(--accent-ember);
+            border-color: var(--accent-ember);
+            color: white;
+        }
+
+        /* =====================
+           DICE ROLLER STYLES
+           ===================== */
+        .dice-roller-tab {
+            position: fixed;
+            right: 0;
+            top: calc(var(--header-height) + 1rem);
+            bottom: 0;
+            transform: translateX(320px);
+            -webkit-transform: translateX(320px);
+            z-index: 1001;
+            display: flex;
+            transition: transform 0.3s ease;
+            -webkit-transition: -webkit-transform 0.3s ease;
+            pointer-events: none;
+        }
+
+        .dice-roller-tab.open {
+            transform: translateX(0);
+            -webkit-transform: translateX(0);
+            pointer-events: auto;
+        }
+
+        .dice-roller-handle {
+            background: linear-gradient(135deg, var(--accent-mystic) 0%, #5a3c9f 100%);
+            color: white;
+            padding: 1rem 0.5rem;
+            cursor: pointer;
+            border-radius: 4px 0 0 4px;
+            font-family: 'Cinzel', serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            box-shadow: -2px 0 8px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s;
+            pointer-events: auto;
+            position: relative;
+            z-index: 1000;
+            align-self: center;
+        }
+
+        .dice-roller-handle:hover {
+            background: linear-gradient(135deg, #8a6ccf 0%, #7a5cbf 100%);
+            box-shadow: -4px 0 16px var(--glow-mystic);
+        }
+
+        .dice-roller-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glow);
+            border-right: none;
+            border-radius: 4px 0 0 4px;
+            width: 320px;
+            max-height: calc(100vh - var(--header-height) - 2rem);
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 1.5rem 2.5rem 1.5rem 1.5rem;
+            box-shadow: -4px 0 16px rgba(0, 0, 0, 0.5);
+            pointer-events: none;
+            align-self: flex-start;
+            margin-top: 1rem;
+        }
+
+        .dice-roller-tab.open .dice-roller-panel {
+            pointer-events: auto;
+        }
+
+        .dice-roller-title {
+            font-family: 'Cinzel', serif;
+            font-size: 1.3rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            color: var(--accent-gold);
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .dice-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .dice-section-title {
+            font-family: 'Cinzel', serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            margin-bottom: 0.75rem;
+            text-transform: uppercase;
+        }
+
+        .dice-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.5rem;
+        }
+
+        .dice-btn {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            padding: 0.56rem;
+            font-family: 'Cinzel', serif;
+            font-size: 0.68rem;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .dice-btn:hover {
+            background: var(--accent-mystic);
+            border-color: var(--accent-mystic);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px var(--glow-mystic);
+        }
+
+        .dice-btn.dice-shape {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 0.375rem 0.19rem;
+            gap: 0.19rem;
+            min-height: 53px;
+        }
+
+        .dice-icon {
+            width: 27px;
+            height: 27px;
+            flex-shrink: 0;
+        }
+
+        .dice-label {
+            font-family: 'Cinzel', serif;
+            font-size: 0.53rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            opacity: 0.8;
+        }
+
+        .dice-btn.dice-d100 {
+            grid-column: span 3;
+            flex-direction: row;
+            gap: 0.375rem;
+            min-height: auto;
+            padding: 0.375rem;
+        }
+
+        .dice-d100 .dice-icon {
+            width: 47px;
+            height: 27px;
+        }
+
+        .dice-result-box {
+            background: var(--bg-elevated);
+            border: 2px solid var(--accent-gold);
+            border-radius: 4px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .dice-result-label {
+            font-family: 'Cinzel', serif;
+            font-size: 1.06rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.05em;
+        }
+
+        .dice-result-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--accent-gold);
+        }
+
+        .dice-result-details {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.06rem;
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+        }
+
+        .modifier-controls {
+            display: flex;
+            gap: 0.375rem;
+            margin-top: 0.375rem;
+            align-items: center;
+        }
+
+        .modifier-input {
+            flex: 1;
+            min-width: 0;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            padding: 0.375rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        .modifier-btn {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            padding: 0.375rem;
+            flex: 1;
+            font-family: 'Cinzel', serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+
+        .modifier-btn.positive:hover {
+            background: var(--accent-jade);
+            border-color: var(--accent-jade);
+            color: white;
+        }
+
+        .modifier-btn.negative:hover {
+            background: var(--accent-ember);
+            border-color: var(--accent-ember);
+            color: white;
+        }
+
+        .dice-pool-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+            margin-bottom: 0.375rem;
+        }
+
+        .dice-pool-input {
+            width: 45px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            padding: 0.375rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        .dice-pool-select {
+            flex: 1;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            padding: 0.375rem;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 0.68rem;
+            border-radius: 4px;
+        }
+
+        .dice-history-entry {
+            padding: 0.5rem;
+            border-bottom: 1px solid var(--border-subtle);
+            font-size: 0.85rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .dice-history-entry:last-child { border-bottom: none; }
+
+        .dice-history-roll {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--text-secondary);
+        }
+
+        .dice-history-result {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: bold;
+            color: var(--accent-gold);
+        }
+
+        /* =====================
+           WEATHER TAB STYLES
+           ===================== */
+        .weather-tab {
+            position: fixed;
+            left: 0;
+            top: calc(var(--header-height) + 1rem);
+            bottom: 0;
+            transform: translateX(-320px);
+            -webkit-transform: translateX(-320px);
+            z-index: 1001;
+            display: flex;
+            flex-direction: row-reverse;
+            transition: transform 0.3s ease;
+            -webkit-transition: -webkit-transform 0.3s ease;
+            pointer-events: none;
+        }
+
+        .weather-tab.open {
+            transform: translateX(0);
+            -webkit-transform: translateX(0);
+            pointer-events: auto;
+        }
+
+        .weather-handle {
+            background: linear-gradient(135deg, var(--accent-mystic) 0%, #5a3c9f 100%);
+            color: white;
+            padding: 1rem 0.5rem;
+            cursor: pointer;
+            border-radius: 0 4px 4px 0;
+            font-family: 'Cinzel', serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            box-shadow: 2px 0 8px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s;
+            pointer-events: auto;
+            position: relative;
+            z-index: 1000;
+            align-self: flex-start;
+            margin-top: 60%;
+        }
+
+        .weather-handle:hover {
+            background: linear-gradient(135deg, #8a6ccf 0%, #7a5cbf 100%);
+            box-shadow: 4px 0 16px var(--glow-mystic);
+        }
+
+        .weather-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glow);
+            border-left: none;
+            border-radius: 0 4px 4px 0;
+            width: 320px;
+            max-height: calc(100vh - var(--header-height) - 2rem);
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 1.5rem 1.5rem 1.5rem 2.5rem;
+            box-shadow: 4px 0 16px rgba(0, 0, 0, 0.5);
+            pointer-events: none;
+            align-self: flex-start;
+            margin-top: 1rem;
+        }
+
+        .weather-tab.open .weather-panel {
+            pointer-events: auto;
+        }
+
+        .weather-title {
+            font-family: 'Cinzel', serif;
+            font-size: 1.3rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            color: var(--accent-mystic);
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .weather-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .weather-section-title {
+            font-family: 'Cinzel', serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            margin-bottom: 0.75rem;
+            text-transform: uppercase;
+        }
+
+        .season-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .season-btn {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            padding: 0.6rem 0.25rem;
+            font-family: 'Cinzel', serif;
+            font-size: 0.7rem;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.2s;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .season-btn .season-icon { font-size: 1.2rem; }
+
+        .season-btn:hover {
+            background: var(--bg-card);
+            border-color: var(--accent-mystic);
+        }
+
+        .season-btn.active {
+            background: linear-gradient(135deg, var(--accent-mystic) 0%, #5a3c9f 100%);
+            border-color: var(--accent-mystic);
+            color: white;
+            box-shadow: 0 2px 8px rgba(138, 108, 207, 0.4);
+        }
+
+        .current-season-display {
+            text-align: center;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 0.9rem;
+            color: var(--accent-mystic);
+            margin-top: 0.5rem;
+            font-style: italic;
+        }
+
+        .weather-roll-btn {
+            width: 100%;
+            background: linear-gradient(135deg, var(--accent-mystic) 0%, #5a3c9f 100%);
+            border: none;
+            color: white;
+            padding: 0.85rem;
+            font-family: 'Cinzel', serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.3s;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .weather-roll-btn:hover {
+            background: linear-gradient(135deg, #8a6ccf 0%, #7a5cbf 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(138, 108, 207, 0.4);
+        }
+
+        .weather-roll-btn.secondary {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+        }
+
+        .weather-roll-btn.secondary:hover {
+            background: var(--bg-card);
+            border-color: var(--accent-mystic);
+            color: var(--accent-mystic);
+        }
+
+        .weather-result-box {
+            background: var(--bg-elevated);
+            border: 2px solid var(--accent-mystic);
+            border-radius: 4px;
+            padding: 1.25rem;
+            margin-top: 1rem;
+            text-align: center;
+        }
+
+        .weather-result-label {
+            font-family: 'Cinzel', serif;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.05em;
+        }
+
+        .weather-result-value {
+            font-family: 'Cinzel', serif;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--accent-mystic);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.75rem;
+        }
+
+        .weather-result-description {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1rem;
+            color: var(--text-primary);
+            line-height: 1.5;
+            font-style: italic;
+            margin-bottom: 0.75rem;
+        }
+
+        .weather-result-details {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            padding-top: 0.5rem;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .weather-history-entry {
+            padding: 0.75rem 0.5rem;
+            border-bottom: 1px solid var(--border-subtle);
+            font-size: 0.85rem;
+        }
+
+        .weather-history-entry:last-child { border-bottom: none; }
+
+        .weather-history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.25rem;
+        }
+
+        .weather-history-name {
+            font-family: 'Cinzel', serif;
+            font-weight: 600;
+            color: var(--accent-mystic);
+            text-transform: uppercase;
+            font-size: 0.8rem;
+        }
+
+        .weather-history-meta {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        .weather-history-desc {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-style: italic;
+            line-height: 1.4;
+        }
+
+        /* Scrollbar styling */
+        .oracle-history::-webkit-scrollbar,
+        .dice-history::-webkit-scrollbar,
+        .weather-history::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .oracle-history::-webkit-scrollbar-track,
+        .dice-history::-webkit-scrollbar-track,
+        .weather-history::-webkit-scrollbar-track {
+            background: var(--bg-card);
+        }
+
+        .oracle-history::-webkit-scrollbar-thumb,
+        .dice-history::-webkit-scrollbar-thumb,
+        .weather-history::-webkit-scrollbar-thumb {
+            background: var(--border-subtle);
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="test-header">
+        <h1>HexGrinder Tab Test Page</h1>
+        <p class="subtitle">Development & Testing Environment</p>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <section class="instructions">
+            <h2>Available Tabs</h2>
+            <ul>
+                <li>
+                    <span class="tab-icon">📂</span>
+                    <div class="tab-info">
+                        <div class="tab-name">Subscriber Options</div>
+                        <div class="tab-location">Right side, top</div>
+                    </div>
+                    <button class="open-btn gold" onclick="toggleMenu()">Toggle</button>
+                </li>
+                <li>
+                    <span class="tab-icon">🔮</span>
+                    <div class="tab-info">
+                        <div class="tab-name">Oracle (Mythic)</div>
+                        <div class="tab-location">Left side, top</div>
+                    </div>
+                    <button class="open-btn frost" onclick="toggleOracle()">Toggle</button>
+                </li>
+                <li>
+                    <span class="tab-icon">🎲</span>
+                    <div class="tab-info">
+                        <div class="tab-name">Dice Roller</div>
+                        <div class="tab-location">Right side, center</div>
+                    </div>
+                    <button class="open-btn" onclick="toggleDiceRoller()">Toggle</button>
+                </li>
+                <li>
+                    <span class="tab-icon">🌦️</span>
+                    <div class="tab-info">
+                        <div class="tab-name">Weather</div>
+                        <div class="tab-location">Left side, lower</div>
+                    </div>
+                    <button class="open-btn" onclick="toggleWeather()">Toggle</button>
+                </li>
+            </ul>
+        </section>
+
+        <section class="quick-actions">
+            <h2>Quick Actions</h2>
+            <div class="action-grid">
+                <button class="action-btn frost" onclick="toggleOracle(); setTimeout(askOracle, 400);">Ask Oracle</button>
+                <button class="action-btn mystic" onclick="toggleDiceRoller(); setTimeout(() => rollDice(20), 400);">Roll d20</button>
+                <button class="action-btn mystic" onclick="toggleWeather(); setTimeout(rollGenericWeatherButton, 400);">Roll Weather</button>
+                <button class="action-btn gold" onclick="openAllTabs()">Open All Tabs</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Menu Tab (Subscriber Options) -->
+    <div class="menu-tab" id="menuTab">
+        <div class="menu-handle" onclick="toggleMenu()">
+            📂 Subscriber Options
+        </div>
+        <div class="menu-panel">
+            <div class="menu-title">
+                <span>📂</span>
+                <span>Subscriber Options</span>
+            </div>
+            <div class="menu-section">
+                <a href="#" class="menu-btn">📁 My Maps</a>
+                <a href="#" class="menu-btn">📖 Encounter Tables</a>
+                <a href="#" class="menu-btn">🏞️ Hex Descriptions</a>
+                <button type="button" class="menu-btn primary" id="saveMapBtn">💾 Save</button>
+                <button type="button" class="menu-btn" id="saveAsBtn">Save As...</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Oracle Tab -->
+    <div class="oracle-tab" id="oracleTab">
+        <div class="oracle-handle" onclick="toggleOracle()">
+            🔮 Oracle
+        </div>
+        <div class="oracle-panel">
+            <div class="oracle-title">
+                <span>🔮</span>
+                <span>Mythic Oracle</span>
+            </div>
+
+            <div class="oracle-section">
+                <div class="oracle-section-title">Chaos Factor</div>
+                <div class="chaos-control">
+                    <button class="meaning-btn" onclick="adjustChaos(-1)" style="padding:0.4rem 0.6rem;min-width:32px;">−</button>
+                    <span class="chaos-value" id="chaosValue">5</span>
+                    <input type="range" class="chaos-slider" id="chaosSlider" min="1" max="9" value="5" oninput="updateChaosDisplay()">
+                    <button class="meaning-btn" onclick="adjustChaos(1)" style="padding:0.4rem 0.6rem;min-width:32px;">+</button>
+                </div>
+                <div class="chaos-hint">Higher chaos = more likely "Yes" answers and random events</div>
+            </div>
+
+            <div class="oracle-section">
+                <div class="oracle-section-title">Odds</div>
+                <select class="odds-select" id="oddsSelect">
+                    <option value="0">Impossible</option>
+                    <option value="1">No Way</option>
+                    <option value="2">Very Unlikely</option>
+                    <option value="3">Unlikely</option>
+                    <option value="4" selected>50/50</option>
+                    <option value="5">Likely</option>
+                    <option value="6">Very Likely</option>
+                    <option value="7">Near Sure Thing</option>
+                    <option value="8">A Sure Thing</option>
+                </select>
+                <button class="oracle-ask-btn" onclick="askOracle()">🎲 Ask the Oracle</button>
+            </div>
+
+            <div class="oracle-result-box" id="oracleResultBox" style="display: none;">
+                <div class="oracle-result-label">The Oracle Speaks</div>
+                <div class="oracle-result-value" id="oracleResultValue">Yes</div>
+                <div class="oracle-result-details" id="oracleResultDetails"></div>
+                <div class="oracle-result-roll" id="oracleResultRoll"></div>
+            </div>
+
+            <div class="oracle-event-box" id="oracleEventBox" style="display: none;">
+                <div class="oracle-event-label">⚡ Random Event!</div>
+                <div class="oracle-event-text" id="oracleEventText"></div>
+            </div>
+
+            <div class="oracle-section">
+                <div class="oracle-section-title">Meaning Tables</div>
+                <div class="meaning-grid">
+                    <button class="meaning-btn" onclick="rollMeaning('action')">Action</button>
+                    <button class="meaning-btn" onclick="rollMeaning('subject')">Subject</button>
+                    <button class="meaning-btn" onclick="rollMeaning('both')">Action + Subject</button>
+                    <button class="meaning-btn" onclick="rollMeaning('event')">Random Event</button>
+                </div>
+                <div class="meaning-result" id="meaningResult" style="display: none;">
+                    <div class="meaning-result-words" id="meaningResultWords"></div>
+                </div>
+            </div>
+
+            <div class="oracle-section">
+                <div class="oracle-section-title">History</div>
+                <div class="oracle-history" id="oracleHistory">
+                    <div class="empty-state">No questions yet</div>
+                </div>
+                <button class="clear-oracle-btn" onclick="clearOracleHistory()">Clear History</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dice Roller Tab -->
+    <div class="dice-roller-tab" id="diceRollerTab">
+        <div class="dice-roller-handle" onclick="toggleDiceRoller()">
+            🎲 Dice
+        </div>
+        <div class="dice-roller-panel">
+            <div class="dice-roller-title">
+                <span>🎲</span>
+                <span>Dice Roller</span>
+            </div>
+
+            <div class="dice-result-box" id="diceResultBox">
+                <div class="dice-result-label">Result</div>
+                <div class="dice-result-value" id="diceResultValue">0</div>
+                <div class="dice-result-details" id="diceResultDetails"></div>
+            </div>
+
+            <div class="dice-section">
+                <div class="dice-section-title">Quick Roll</div>
+                <div class="dice-grid">
+                    <button class="dice-btn dice-shape" onclick="rollDice(4)" title="d4">
+                        <svg class="dice-icon" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+                            <polygon points="20,2 38,36 2,36" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                            <line x1="20" y1="2" x2="20" y2="26" stroke="currentColor" stroke-width="1.5"/>
+                            <line x1="20" y1="26" x2="2" y2="36" stroke="currentColor" stroke-width="1.5"/>
+                            <line x1="20" y1="26" x2="38" y2="36" stroke="currentColor" stroke-width="1.5"/>
+                        </svg>
+                        <span class="dice-label">d4</span>
+                    </button>
+                    <button class="dice-btn dice-shape" onclick="rollDice(6)" title="d6">
+                        <svg class="dice-icon" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+                            <polygon points="6,14 20,22 20,38 6,30" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                            <polygon points="20,22 34,14 34,30 20,38" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                            <polygon points="6,14 20,6 34,14 20,22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                        </svg>
+                        <span class="dice-label">d6</span>
+                    </button>
+                    <button class="dice-btn dice-shape" onclick="rollDice(8)" title="d8">
+                        <svg class="dice-icon" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+                            <polygon points="20,2 36,20 20,38 4,20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                            <line x1="20" y1="20" x2="20" y2="2" stroke="currentColor" stroke-width="1.5"/>
+                            <line x1="20" y1="20" x2="36" y2="20" stroke="currentColor" stroke-width="1.5"/>
+                            <line x1="20" y1="20" x2="20" y2="38" stroke="currentColor" stroke-width="1.5"/>
+                            <line x1="20" y1="20" x2="4" y2="20" stroke="currentColor" stroke-width="1.5"/>
+                        </svg>
+                        <span class="dice-label">d8</span>
+                    </button>
+                    <button class="dice-btn dice-shape" onclick="rollDice(10)" title="d10">
+                        <svg class="dice-icon" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+                            <polygon points="20,2 35,16 28,38 12,38 5,16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                            <line x1="20" y1="2" x2="20" y2="22" stroke="currentColor" stroke-width="1.5"/>
+                            <line x1="5" y1="16" x2="20" y2="22" stroke="currentColor" stroke-width="1.5"/>
+                            <line x1="35" y1="16" x2="20" y2="22" stroke="currentColor" stroke-width="1.5"/>
+                            <line x1="12" y1="38" x2="20" y2="22" stroke="currentColor" stroke-width="1.5"/>
+                            <line x1="28" y1="38" x2="20" y2="22" stroke="currentColor" stroke-width="1.5"/>
+                        </svg>
+                        <span class="dice-label">d10</span>
+                    </button>
+                    <button class="dice-btn dice-shape" onclick="rollDice(12)" title="d12">
+                        <svg class="dice-icon" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+                            <polygon points="20,2 38,14 32,36 8,36 2,14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                            <polygon points="20,10 30,18 26,30 14,30 10,18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                            <line x1="20" y1="2" x2="20" y2="10" stroke="currentColor" stroke-width="1.5"/>
+                            <line x1="38" y1="14" x2="30" y2="18" stroke="currentColor" stroke-width="1.5"/>
+                            <line x1="32" y1="36" x2="26" y2="30" stroke="currentColor" stroke-width="1.5"/>
+                            <line x1="8" y1="36" x2="14" y2="30" stroke="currentColor" stroke-width="1.5"/>
+                            <line x1="2" y1="14" x2="10" y2="18" stroke="currentColor" stroke-width="1.5"/>
+                        </svg>
+                        <span class="dice-label">d12</span>
+                    </button>
+                    <button class="dice-btn dice-shape" onclick="rollDice(20)" title="d20">
+                        <svg class="dice-icon" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+                            <polygon points="20,2 36,10 38,26 28,38 12,38 2,26 4,10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                            <line x1="20" y1="2" x2="12" y2="20" stroke="currentColor" stroke-width="1.5"/>
+                            <line x1="20" y1="2" x2="28" y2="20" stroke="currentColor" stroke-width="1.5"/>
+                            <line x1="4" y1="10" x2="12" y2="20" stroke="currentColor" stroke-width="1.5"/>
+                            <line x1="36" y1="10" x2="28" y2="20" stroke="currentColor" stroke-width="1.5"/>
+                            <line x1="2" y1="26" x2="12" y2="20" stroke="currentColor" stroke-width="1.5"/>
+                            <line x1="38" y1="26" x2="28" y2="20" stroke="currentColor" stroke-width="1.5"/>
+                            <line x1="12" y1="38" x2="12" y2="20" stroke="currentColor" stroke-width="1.5"/>
+                            <line x1="28" y1="38" x2="28" y2="20" stroke="currentColor" stroke-width="1.5"/>
+                            <line x1="12" y1="20" x2="28" y2="20" stroke="currentColor" stroke-width="1.5"/>
+                        </svg>
+                        <span class="dice-label">d20</span>
+                    </button>
+                    <button class="dice-btn dice-shape dice-d100" onclick="rollDice(100)" title="d100">
+                        <svg class="dice-icon" viewBox="0 0 70 40" xmlns="http://www.w3.org/2000/svg">
+                            <polygon points="17,2 30,14 24,38 10,38 4,14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                            <line x1="17" y1="2" x2="17" y2="20" stroke="currentColor" stroke-width="1.5"/>
+                            <line x1="4" y1="14" x2="17" y2="20" stroke="currentColor" stroke-width="1.5"/>
+                            <line x1="30" y1="14" x2="17" y2="20" stroke="currentColor" stroke-width="1.5"/>
+                            <line x1="10" y1="38" x2="17" y2="20" stroke="currentColor" stroke-width="1.5"/>
+                            <line x1="24" y1="38" x2="17" y2="20" stroke="currentColor" stroke-width="1.5"/>
+                            <polygon points="53,2 66,14 60,38 46,38 40,14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                            <line x1="53" y1="2" x2="53" y2="20" stroke="currentColor" stroke-width="1.5"/>
+                            <line x1="40" y1="14" x2="53" y2="20" stroke="currentColor" stroke-width="1.5"/>
+                            <line x1="66" y1="14" x2="53" y2="20" stroke="currentColor" stroke-width="1.5"/>
+                            <line x1="46" y1="38" x2="53" y2="20" stroke="currentColor" stroke-width="1.5"/>
+                            <line x1="60" y1="38" x2="53" y2="20" stroke="currentColor" stroke-width="1.5"/>
+                        </svg>
+                        <span class="dice-label">d100</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="dice-section">
+                <div class="dice-section-title">Modifier</div>
+                <div class="modifier-controls">
+                    <button class="modifier-btn negative" onclick="applyModifier('subtract')">−</button>
+                    <input type="number" id="modifierValue" class="modifier-input" value="0" onchange="onModifierInputChange()">
+                    <button class="modifier-btn positive" onclick="applyModifier('add')">+</button>
+                </div>
+            </div>
+
+            <div class="dice-section">
+                <div class="dice-section-title">Dice Pool</div>
+                <div class="dice-pool-controls">
+                    <input type="number" id="dicePoolCount" class="dice-pool-input" value="1" min="1" max="99">
+                    <select id="dicePoolType" class="dice-pool-select">
+                        <option value="4">d4</option>
+                        <option value="6" selected>d6</option>
+                        <option value="8">d8</option>
+                        <option value="10">d10</option>
+                        <option value="12">d12</option>
+                        <option value="20">d20</option>
+                        <option value="100">d100</option>
+                    </select>
+                    <button class="dice-btn" onclick="rollDicePool()" style="padding: 0.5rem;">Roll</button>
+                </div>
+            </div>
+
+            <div class="dice-section">
+                <div class="dice-section-title">History</div>
+                <div class="dice-history" id="diceHistory">
+                    <div class="empty-state">No rolls yet</div>
+                </div>
+                <button class="clear-history-btn" onclick="clearDiceHistory()">Clear History</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Weather Tab -->
+    <div class="weather-tab" id="weatherTab">
+        <div class="weather-handle" onclick="toggleWeather()">
+            🌦️ Weather
+        </div>
+        <div class="weather-panel">
+            <div class="weather-title">
+                <span>🌦️</span>
+                <span>Weather</span>
+            </div>
+
+            <div class="weather-section">
+                <div class="weather-section-title">Season</div>
+                <div class="season-grid">
+                    <button class="season-btn active" data-season="spring" onclick="setSeason('spring')">
+                        <span class="season-icon">🌱</span>
+                        <span>Spring</span>
+                    </button>
+                    <button class="season-btn" data-season="summer" onclick="setSeason('summer')">
+                        <span class="season-icon">☀️</span>
+                        <span>Summer</span>
+                    </button>
+                    <button class="season-btn" data-season="fall" onclick="setSeason('fall')">
+                        <span class="season-icon">🍂</span>
+                        <span>Fall</span>
+                    </button>
+                    <button class="season-btn" data-season="winter" onclick="setSeason('winter')">
+                        <span class="season-icon">❄️</span>
+                        <span>Winter</span>
+                    </button>
+                </div>
+                <div class="current-season-display" id="currentSeasonDisplay">🌱 Spring</div>
+            </div>
+
+            <div class="weather-section">
+                <div class="weather-section-title">Roll Weather</div>
+                <button class="weather-roll-btn" onclick="rollCurrentHexWeather()">
+                    <span>🎲</span>
+                    <span>Current Hex Weather</span>
+                </button>
+                <button class="weather-roll-btn secondary" onclick="rollGenericWeatherButton()">
+                    <span>🌤️</span>
+                    <span>Generic Weather</span>
+                </button>
+            </div>
+
+            <div class="weather-result-box" id="weatherResultBox" style="display: none;">
+                <div class="weather-result-label">Current Weather</div>
+                <div class="weather-result-value" id="weatherResultValue">Clear</div>
+                <div class="weather-result-description" id="weatherResultDescription"></div>
+                <div class="weather-result-details" id="weatherResultDetails"></div>
+            </div>
+
+            <div class="weather-section">
+                <div class="weather-section-title">History</div>
+                <div class="weather-history" id="weatherHistory">
+                    <div class="empty-state">No weather rolled yet</div>
+                </div>
+                <button class="clear-weather-btn" onclick="clearWeatherHistory()">Clear History</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="assets/js/oracle.js"></script>
+    <script src="assets/js/dice-roller.js"></script>
+    <script src="assets/js/weather.js"></script>
+    <script>
+        // Menu Tab Toggle
+        let menuOpen = false;
+        function toggleMenu() {
+            const tab = document.getElementById('menuTab');
+            menuOpen = !menuOpen;
+            if (menuOpen) {
+                tab.classList.add('open');
+            } else {
+                tab.classList.remove('open');
+            }
+        }
+
+        // Open all tabs helper
+        function openAllTabs() {
+            if (!menuOpen) toggleMenu();
+            if (!oracleOpen) toggleOracle();
+            if (!diceRollerOpen) toggleDiceRoller();
+            if (!weatherOpen) toggleWeather();
+        }
+
+        // Initialize
+        console.log('HexGrinder Tab Test Page loaded');
+    </script>
+</body>
+</html>
