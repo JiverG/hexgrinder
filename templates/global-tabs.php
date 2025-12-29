@@ -83,6 +83,7 @@ $show_save_buttons = isset($show_save_buttons) ? $show_save_buttons : false;
             <span>🔮</span>
             <span>Mythic Oracle</span>
         </div>
+        <div class="oracle-attribution">Based on Mythic Game Master Emulator 2nd Edition by Tana Pigeon</div>
 
         <!-- Chaos Factor -->
         <div class="oracle-section">
