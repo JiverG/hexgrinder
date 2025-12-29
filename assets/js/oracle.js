@@ -13,6 +13,12 @@ let oracleOpen = false;
 let oracleHistory = [];
 let currentChaosFactor = 5;
 
+// Animation state
+let oracleRolling = false;
+const ORACLE_MIST_DURATION = 800;   // ms for mist animation
+const ORACLE_REVEAL_DURATION = 600; // ms for reveal animation
+const ORACLE_COOLDOWN = 300;        // ms after reveal completes
+
 // =====================
 // MYTHIC FATE CHART DATA
 // =====================
@@ -145,9 +151,87 @@ function updateChaosDisplay() {
 }
 
 /**
- * Ask the oracle a yes/no question
+ * Disable/enable all oracle buttons
+ * @param {boolean} disabled - Whether to disable buttons
+ */
+function setOracleButtonsDisabled(disabled) {
+    const askBtn = document.querySelector('.oracle-ask-btn');
+    const meaningBtns = document.querySelectorAll('.meaning-btn');
+
+    [askBtn, ...meaningBtns].forEach(btn => {
+        if (btn) {
+            if (disabled) {
+                btn.classList.add('disabled');
+            } else {
+                btn.classList.remove('disabled');
+            }
+        }
+    });
+}
+
+/**
+ * Ask the oracle a yes/no question with misty reveal animation
  */
 function askOracle() {
+    // Prevent rolling if already rolling
+    if (oracleRolling) {
+        console.log('Oracle blocked - cooldown active');
+        return;
+    }
+
+    oracleRolling = true;
+    setOracleButtonsDisabled(true);
+
+    const askBtn = document.querySelector('.oracle-ask-btn');
+    const resultBox = document.getElementById('oracleResultBox');
+    const resultValue = document.getElementById('oracleResultValue');
+    const resultDetails = document.getElementById('oracleResultDetails');
+    const resultRoll = document.getElementById('oracleResultRoll');
+    const eventBox = document.getElementById('oracleEventBox');
+
+    // Start misting animation
+    askBtn.classList.add('rolling');
+    resultBox.style.display = 'block';
+    resultBox.classList.remove('revealing');
+    resultBox.classList.add('misting');
+    resultValue.classList.remove('revealed');
+    resultValue.textContent = '?';
+    resultValue.className = 'oracle-result-value';
+    resultDetails.textContent = '';
+    resultRoll.textContent = '';
+    eventBox.style.display = 'none';
+
+    // After mist builds, reveal the answer
+    setTimeout(() => {
+        // Perform the actual oracle calculation
+        askOracleInternal();
+
+        // Transition from misting to revealing
+        resultBox.classList.remove('misting');
+        resultBox.classList.add('revealing');
+        resultValue.classList.add('revealed');
+
+        askBtn.classList.remove('rolling');
+
+        // Clean up classes after reveal animation
+        setTimeout(() => {
+            resultBox.classList.remove('revealing');
+            resultValue.classList.remove('revealed');
+        }, ORACLE_REVEAL_DURATION);
+
+        // Re-enable buttons after cooldown
+        setTimeout(() => {
+            oracleRolling = false;
+            setOracleButtonsDisabled(false);
+        }, ORACLE_COOLDOWN);
+
+    }, ORACLE_MIST_DURATION);
+}
+
+/**
+ * Internal oracle calculation (called after animation)
+ */
+function askOracleInternal() {
     const oddsSelect = document.getElementById('oddsSelect');
     const oddsIndex = parseInt(oddsSelect.value);
     const oddsName = FATE_CHART.odds[oddsIndex];
@@ -228,27 +312,73 @@ function getRandomMeaning(table) {
 }
 
 /**
- * Roll on meaning tables and display result
+ * Roll on meaning tables and display result with misty reveal animation
  * @param {string} tableType - 'action', 'subject', or 'both'
  */
 function rollMeaning(tableType) {
+    // Prevent rolling if already rolling
+    if (oracleRolling) {
+        console.log('Meaning roll blocked - cooldown active');
+        return;
+    }
+
+    oracleRolling = true;
+    setOracleButtonsDisabled(true);
+
+    const clickedBtn = event?.target?.closest('.meaning-btn');
     const resultEl = document.getElementById('meaningResult');
     const wordsEl = document.getElementById('meaningResultWords');
 
-    let result = '';
-    if (tableType === 'action') {
-        result = getRandomMeaning('action');
-    } else if (tableType === 'subject') {
-        result = getRandomMeaning('subject');
-    } else if (tableType === 'both') {
-        result = getRandomMeaning('action') + ' + ' + getRandomMeaning('subject');
-    } else if (tableType === 'event') {
-        const event = generateRandomEvent();
-        result = event.focus + ': ' + event.action + ' + ' + event.subject;
+    // Start misting animation
+    resultEl.style.display = 'block';
+    resultEl.classList.remove('revealing');
+    resultEl.classList.add('misting');
+    wordsEl.classList.remove('revealed');
+    wordsEl.textContent = '...';
+
+    if (clickedBtn) {
+        clickedBtn.classList.add('rolling');
     }
 
-    wordsEl.textContent = result;
-    resultEl.style.display = 'block';
+    // After mist builds, reveal the result
+    setTimeout(() => {
+        // Calculate result
+        let result = '';
+        if (tableType === 'action') {
+            result = getRandomMeaning('action');
+        } else if (tableType === 'subject') {
+            result = getRandomMeaning('subject');
+        } else if (tableType === 'both') {
+            result = getRandomMeaning('action') + ' + ' + getRandomMeaning('subject');
+        } else if (tableType === 'event') {
+            const event = generateRandomEvent();
+            result = event.focus + ': ' + event.action + ' + ' + event.subject;
+        }
+
+        wordsEl.textContent = result;
+
+        // Transition from misting to revealing
+        resultEl.classList.remove('misting');
+        resultEl.classList.add('revealing');
+        wordsEl.classList.add('revealed');
+
+        if (clickedBtn) {
+            clickedBtn.classList.remove('rolling');
+        }
+
+        // Clean up classes after reveal animation
+        setTimeout(() => {
+            resultEl.classList.remove('revealing');
+            wordsEl.classList.remove('revealed');
+        }, 400);
+
+        // Re-enable buttons after cooldown
+        setTimeout(() => {
+            oracleRolling = false;
+            setOracleButtonsDisabled(false);
+        }, ORACLE_COOLDOWN);
+
+    }, ORACLE_MIST_DURATION - 200); // Slightly faster for meaning rolls
 }
 
 /**

@@ -12,6 +12,11 @@ let diceRollerOpen = false;
 let diceHistory = [];
 let currentModifier = 0;
 
+// Animation state
+let diceRolling = false;
+const DICE_ROLL_DURATION = 400;  // ms for rolling animation
+const DICE_COOLDOWN = 300;       // ms after roll completes
+
 // =====================
 // DICE ROLLER FUNCTIONS
 // =====================
@@ -30,47 +35,126 @@ function toggleDiceRoller() {
 }
 
 /**
- * Roll a single die or multiple dice
+ * Disable/enable all dice buttons
+ * @param {boolean} disabled - Whether to disable buttons
+ */
+function setDiceButtonsDisabled(disabled) {
+    const buttons = document.querySelectorAll('.dice-btn');
+    buttons.forEach(btn => {
+        if (disabled) {
+            btn.classList.add('disabled');
+        } else {
+            btn.classList.remove('disabled');
+        }
+    });
+}
+
+/**
+ * Roll a single die or multiple dice with animation
  * @param {number} sides - Number of sides on the die
  * @param {number} count - Number of dice to roll (default: 1)
  * @returns {number} Final result including modifiers
  */
 function rollDice(sides, count = 1) {
-    const rolls = [];
-    let total = 0;
-    
-    // Roll each die
-    for (let i = 0; i < count; i++) {
-        const roll = Math.floor(Math.random() * sides) + 1;
-        rolls.push(roll);
-        total += roll;
+    // Prevent rolling if already rolling
+    if (diceRolling) {
+        console.log('Roll blocked - cooldown active');
+        return;
     }
-    
-    // Apply modifier
-    const finalResult = total + currentModifier;
-    
-    // Display result
-    displayDiceResult(finalResult, rolls, sides, count, currentModifier);
-    
-    // Add to history
-    addToHistory(rolls, sides, count, currentModifier, finalResult);
-    
-    return finalResult;
+
+    diceRolling = true;
+    setDiceButtonsDisabled(true);
+
+    const resultBox = document.getElementById('diceResultBox');
+    const resultValue = document.getElementById('diceResultValue');
+    const resultDetails = document.getElementById('diceResultDetails');
+
+    // Find and highlight the clicked button
+    const clickedBtn = event?.target?.closest('.dice-btn');
+    if (clickedBtn) {
+        clickedBtn.classList.add('rolling');
+    }
+
+    // Start rolling animation
+    resultBox.classList.add('rolling');
+    resultValue.classList.remove('landed');
+    resultValue.classList.add('rolling');
+    resultDetails.textContent = 'Rolling...';
+
+    // Animate random numbers
+    const animationInterval = setInterval(() => {
+        let randomTotal = 0;
+        for (let i = 0; i < count; i++) {
+            randomTotal += Math.floor(Math.random() * sides) + 1;
+        }
+        randomTotal += currentModifier;
+        resultValue.textContent = randomTotal;
+    }, 50);
+
+    // After animation, show final result
+    setTimeout(() => {
+        clearInterval(animationInterval);
+
+        // Calculate actual result
+        const rolls = [];
+        let total = 0;
+        for (let i = 0; i < count; i++) {
+            const roll = Math.floor(Math.random() * sides) + 1;
+            rolls.push(roll);
+            total += roll;
+        }
+        const finalResult = total + currentModifier;
+
+        // Display result
+        displayDiceResult(finalResult, rolls, sides, count, currentModifier);
+
+        // Add to history
+        addToHistory(rolls, sides, count, currentModifier, finalResult);
+
+        // Stop rolling animation, start land animation
+        resultBox.classList.remove('rolling');
+        resultValue.classList.remove('rolling');
+        resultValue.classList.add('landed');
+
+        if (clickedBtn) {
+            clickedBtn.classList.remove('rolling');
+        }
+
+        // Remove landed class after animation completes
+        setTimeout(() => {
+            resultValue.classList.remove('landed');
+        }, 300);
+
+        // Re-enable buttons after cooldown
+        setTimeout(() => {
+            diceRolling = false;
+            setDiceButtonsDisabled(false);
+        }, DICE_COOLDOWN);
+
+    }, DICE_ROLL_DURATION);
+
+    return null; // Result is async now
 }
 
 /**
  * Roll a dice pool based on user input
  */
 function rollDicePool() {
+    // Prevent rolling if already rolling
+    if (diceRolling) {
+        console.log('Roll blocked - cooldown active');
+        return;
+    }
+
     const count = parseInt(document.getElementById('dicePoolCount').value);
     const sides = parseInt(document.getElementById('dicePoolType').value);
-    
+
     // Validate input
     if (count < 1 || count > 99) {
         alert('Please enter a number between 1 and 99');
         return;
     }
-    
+
     rollDice(sides, count);
 }
 
