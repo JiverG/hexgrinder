@@ -102,8 +102,7 @@ async function loadAvailableTileSets() {
     // Add more tile sets here as you create them
     availableTileSets = [
         { name: 'Default (SVG)', path: null }, // SVG fallback option
-        { name: 'Classic Fantasy', path: window.HEXGRINDER_TILESETS_PATH + 'default/tileset.json' },
-        { name: 'Painterly', path: window.HEXGRINDER_TILESETS_PATH + 'painterly/tileset.json' }
+        { name: 'Classic Fantasy', path: window.HEXGRINDER_TILESETS_PATH + 'default/tileset.json' }
     ];
     
     // Populate the tile set selector dropdown (only if it exists on this page)
