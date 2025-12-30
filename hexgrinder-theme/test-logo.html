@@ -57,7 +57,7 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            gap: 1rem;
+            gap: 0;
             margin-bottom: 2rem;
         }
 
@@ -73,16 +73,16 @@
         }
 
         .hex-left {
-            animation: rotate-clockwise 4s linear infinite;
+            animation: rotate-clockwise 8s linear infinite;
         }
 
         .hex-center {
             transform: translateY(8px);
-            animation: rotate-counter-clockwise 4s linear infinite;
+            animation: rotate-counter-clockwise 8s linear infinite;
         }
 
         .hex-right {
-            animation: rotate-clockwise 4s linear infinite;
+            animation: rotate-clockwise 8s linear infinite;
         }
 
         @keyframes rotate-clockwise {
@@ -277,9 +277,9 @@
             <div class="control-row">
                 <h2>ANIMATION SPEED</h2>
                 <div class="control-buttons">
-                    <button class="control-btn speed-btn" data-speed="8">Slow (8s)</button>
+                    <button class="control-btn speed-btn active" data-speed="8">Slow (8s)</button>
                     <button class="control-btn speed-btn" data-speed="6">Medium-Slow (6s)</button>
-                    <button class="control-btn speed-btn active" data-speed="4">Normal (4s)</button>
+                    <button class="control-btn speed-btn" data-speed="4">Normal (4s)</button>
                     <button class="control-btn speed-btn" data-speed="2">Fast (2s)</button>
                     <button class="control-btn speed-btn" data-speed="1">Very Fast (1s)</button>
                 </div>
@@ -288,9 +288,9 @@
             <div class="control-row">
                 <h2>HEX SPACING</h2>
                 <div class="control-buttons">
-                    <button class="control-btn gap-btn" data-gap="0">None (0)</button>
+                    <button class="control-btn gap-btn active" data-gap="0">None (0)</button>
                     <button class="control-btn gap-btn" data-gap="0.5">Tight (0.5rem)</button>
-                    <button class="control-btn gap-btn active" data-gap="1">Normal (1rem)</button>
+                    <button class="control-btn gap-btn" data-gap="1">Normal (1rem)</button>
                     <button class="control-btn gap-btn" data-gap="1.5">Wide (1.5rem)</button>
                     <button class="control-btn gap-btn" data-gap="2">Extra Wide (2rem)</button>
                 </div>
