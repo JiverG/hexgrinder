@@ -36,9 +36,21 @@ $my_maps = get_page_by_path('hex-explorer-dashboard');
                 <p class="welcome-member"><?php _e('Welcome Member!', 'hexgrinder-theme'); ?></p>
             <?php endif; ?>
             <div class="hero-icons">
-                <div class="hero-icon hex-side">⬡</div>
-                <div class="hero-icon hex-center">⬡</div>
-                <div class="hero-icon hex-side">⬡</div>
+                <div class="hero-icon hex-left">
+                    <svg viewBox="0 0 100 100" width="100%" height="100%">
+                        <polygon points="50,2 93,27 93,73 50,98 7,73 7,27" fill="none" stroke="currentColor" stroke-width="4"/>
+                    </svg>
+                </div>
+                <div class="hero-icon hex-center">
+                    <svg viewBox="0 0 100 100" width="100%" height="100%">
+                        <polygon points="50,2 93,27 93,73 50,98 7,73 7,27" fill="none" stroke="currentColor" stroke-width="4"/>
+                    </svg>
+                </div>
+                <div class="hero-icon hex-right">
+                    <svg viewBox="0 0 100 100" width="100%" height="100%">
+                        <polygon points="50,2 93,27 93,73 50,98 7,73 7,27" fill="none" stroke="currentColor" stroke-width="4"/>
+                    </svg>
+                </div>
             </div>
             <h1 class="hero-title"><?php bloginfo('name'); ?></h1>
             <p class="hero-subtitle"><?php bloginfo('description'); ?></p>
@@ -185,30 +197,41 @@ $my_maps = get_page_by_path('hex-explorer-dashboard');
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: 1rem;
+    gap: 0;
     margin-bottom: 1rem;
 }
 
 .hero-icon {
     font-size: 5rem;
+    width: 5rem;
+    height: 5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+
+.hex-left {
+    animation: rotate-clockwise 8s linear infinite;
 }
 
 .hex-center {
-    animation: float-center 3s ease-in-out infinite;
+    transform: translateY(8px);
+    animation: rotate-counter-clockwise 8s linear infinite;
 }
 
-.hex-side {
-    animation: float-side 3s ease-in-out infinite;
+.hex-right {
+    animation: rotate-clockwise 8s linear infinite;
 }
 
-@keyframes float-center {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-10px); }
+@keyframes rotate-clockwise {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
 }
 
-@keyframes float-side {
-    0%, 100% { transform: translateY(-10px); }
-    50% { transform: translateY(0); }
+@keyframes rotate-counter-clockwise {
+    0% { transform: translateY(8px) rotate(0deg); }
+    100% { transform: translateY(8px) rotate(-360deg); }
 }
 
 .welcome-member {
