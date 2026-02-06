@@ -74,98 +74,53 @@ $my_maps = get_page_by_path('hex-explorer-dashboard');
         </div>
     </section>
 
-    <!-- Features Section -->
-    <section class="features-section">
-        <div class="features-layout">
-            <!-- Left Column - Description -->
-            <div class="features-description">
-                <h2 class="features-heading"><?php _e('A TOOL FOR GETTING LOST ON PURPOSE', 'hexgrinder-theme'); ?></h2>
-                <p><?php _e('Hexgrinder is a hex exploration engine.', 'hexgrinder-theme'); ?></p>
-                <p><?php _e('It does not plan your world.', 'hexgrinder-theme'); ?><br>
-                <?php _e('It does not protect your party.', 'hexgrinder-theme'); ?><br>
-                <?php _e('It does not care what\'s over the next hill.', 'hexgrinder-theme'); ?></p>
-                <p><?php _e('You click a hex.', 'hexgrinder-theme'); ?><br>
-                <?php _e('The land reveals itself.', 'hexgrinder-theme'); ?><br>
-                <?php _e('The dice decide what lives there.', 'hexgrinder-theme'); ?></p>
+    <!-- Tools Section -->
+    <section class="tools-section">
+        <h2 class="tools-heading"><?php _e('Digital Tools for Tabletop Adventurers', 'hexgrinder-theme'); ?></h2>
+        <p class="tools-intro"><?php _e('A collection of free, browser-based utilities designed to help Game Masters run better sessions, whether you\'re exploring procedurally generated wilderness, tracking initiative in Pathfinder 2e, or delving into dangerous dungeons.', 'hexgrinder-theme'); ?></p>
 
-                <h3 class="features-subheading"><?php _e('HOW IT WORKS', 'hexgrinder-theme'); ?></h3>
-                <p><?php _e('Unexplored hexes are hidden.', 'hexgrinder-theme'); ?></p>
-                <p><?php _e('Click a hex to reveal terrain.', 'hexgrinder-theme'); ?></p>
-                <p><?php _e('Click again to explore.', 'hexgrinder-theme'); ?></p>
-                <p><?php _e('Something happens. Or it doesn\'t.', 'hexgrinder-theme'); ?></p>
-                <p><?php _e('That\'s it.', 'hexgrinder-theme'); ?></p>
-
-                <h3 class="features-subheading"><?php _e('WHAT YOU GET', 'hexgrinder-theme'); ?></h3>
-                <p><?php _e('Each hex may contain:', 'hexgrinder-theme'); ?></p>
-                <ul class="features-list">
-                    <li><?php _e('Serenity (most travel is quiet)', 'hexgrinder-theme'); ?></li>
-                    <li><?php _e('Signs, landmarks, or ruins of the old world', 'hexgrinder-theme'); ?></li>
-                    <li><?php _e('Creatures (neutral, hostile, deadly)', 'hexgrinder-theme'); ?></li>
-                    <li><?php _e('Settlements', 'hexgrinder-theme'); ?></li>
-                    <li><?php _e('Dungeons', 'hexgrinder-theme'); ?></li>
+        <div class="tools-grid">
+            <!-- HexGrinder -->
+            <a href="<?php echo esc_url($hex_explorer ? get_permalink($hex_explorer) : '/hexgrinderapp/'); ?>" class="tool-card">
+                <div class="tool-icon">🗺️</div>
+                <h3><?php _e('HexGrinder', 'hexgrinder-theme'); ?> <span class="badge badge-solo"><?php _e('Solo RPG', 'hexgrinder-theme'); ?></span></h3>
+                <p class="tool-description"><?php _e('Game Master emulation utilities for solo and GM-less play. Generate wilderness hexes, consult the oracle, and let fate guide your story.', 'hexgrinder-theme'); ?></p>
+                <ul class="tool-features">
+                    <li><?php _e('Procedural hex wilderness generation', 'hexgrinder-theme'); ?></li>
+                    <li><?php _e('Mythic Oracle for fate questions and random events', 'hexgrinder-theme'); ?></li>
+                    <li><?php _e('Integrated dice roller', 'hexgrinder-theme'); ?></li>
                 </ul>
-                <p><?php _e('Hexgrinder favors emergence over balance.', 'hexgrinder-theme'); ?></p>
+                <span class="tool-link"><?php _e('Explore HexGrinder', 'hexgrinder-theme'); ?></span>
+            </a>
 
-                <h3 class="features-subheading"><?php _e('DUNGEONS', 'hexgrinder-theme'); ?></h3>
-                <p><?php _e('Some hexes hide holes in the earth.', 'hexgrinder-theme'); ?></p>
-                <p><?php _e('When you find one:', 'hexgrinder-theme'); ?></p>
-                <ul class="features-list">
-                    <li><?php _e('Rooms are revealed one at a time', 'hexgrinder-theme'); ?></li>
-                    <li><?php _e('Encounters are generated as you go', 'hexgrinder-theme'); ?></li>
-                    <li><?php _e('There is no guarantee of safety or symmetry', 'hexgrinder-theme'); ?></li>
+            <!-- Encounter Helper -->
+            <a href="https://encounterhelper.nerdgrinder.com" class="tool-card" target="_blank" rel="noopener">
+                <div class="tool-icon">⚔️</div>
+                <h3><?php _e('Encounter Helper', 'hexgrinder-theme'); ?> <span class="badge badge-pf2e"><?php _e('PF2E', 'hexgrinder-theme'); ?></span></h3>
+                <p class="tool-description"><?php _e('A streamlined initiative tracker built specifically for Pathfinder 2nd Edition. Import characters, track HP, and keep combat flowing.', 'hexgrinder-theme'); ?></p>
+                <ul class="tool-features">
+                    <li><?php _e('Import characters directly from Pathbuilder 2e', 'hexgrinder-theme'); ?></li>
+                    <li><?php _e('Pull creatures from Archives of Nethys', 'hexgrinder-theme'); ?></li>
+                    <li><?php _e('Track initiative, HP, AC, and conditions', 'hexgrinder-theme'); ?></li>
+                    <li><?php _e('Sync across devices with account login', 'hexgrinder-theme'); ?></li>
                 </ul>
-                <p><?php _e('Bring torches.', 'hexgrinder-theme'); ?></p>
+                <span class="tool-link"><?php _e('Launch Encounter Helper', 'hexgrinder-theme'); ?></span>
+            </a>
 
-                <h3 class="features-subheading"><?php _e('WHAT THIS TOOL IS FOR', 'hexgrinder-theme'); ?></h3>
-                <ul class="features-list">
-                    <li><?php _e('Hexploration', 'hexgrinder-theme'); ?></li>
-                    <li><?php _e('Solo play', 'hexgrinder-theme'); ?></li>
-                    <li><?php _e('Sandbox campaigns', 'hexgrinder-theme'); ?></li>
-                    <li><?php _e('Improvised sessions', 'hexgrinder-theme'); ?></li>
-                    <li><?php _e('GM tools, not GM answers', 'hexgrinder-theme'); ?></li>
+            <!-- DungeonGrinder -->
+            <a href="https://dungeon-grinder.com" class="tool-card" target="_blank" rel="noopener">
+                <div class="tool-icon">🏰</div>
+                <h3><?php _e('DungeonGrinder', 'hexgrinder-theme'); ?> <span class="badge badge-osr"><?php _e('OSR', 'hexgrinder-theme'); ?></span></h3>
+                <p class="tool-description"><?php _e('A classic dungeon map explorer with authentic old-school D&D aesthetics. Reveal rooms one by one as your party delves deeper into danger.', 'hexgrinder-theme'); ?></p>
+                <ul class="tool-features">
+                    <li><?php _e('Room-by-room fog-of-war exploration', 'hexgrinder-theme'); ?></li>
+                    <li><?php _e('Modern blue map aesthetic', 'hexgrinder-theme'); ?></li>
+                    <li><?php _e('Detailed room descriptions', 'hexgrinder-theme'); ?></li>
+                    <li><?php _e('Encounter system for each room', 'hexgrinder-theme'); ?></li>
+                    <li><?php _e('Load custom dungeon maps', 'hexgrinder-theme'); ?></li>
                 </ul>
-
-                <p class="features-tagline"><?php _e('PRAISE THE HEX!', 'hexgrinder-theme'); ?></p>
-            </div>
-
-            <!-- Right Column - Feature Cards -->
-            <div class="features-grid">
-                <div class="feature-card">
-                    <div class="feature-icon">🗺️</div>
-                    <h3><?php _e('Procedural Hex Maps', 'hexgrinder-theme'); ?></h3>
-                    <p><?php _e('Explore infinite procedurally generated wilderness with 10+ terrain types and intelligent terrain placement.', 'hexgrinder-theme'); ?></p>
-                </div>
-
-                <div class="feature-card">
-                    <div class="feature-icon">🏰</div>
-                    <h3><?php _e('Dungeon Generation', 'hexgrinder-theme'); ?></h3>
-                    <p><?php _e('Discover dungeons while exploring. Each dungeon is procedurally generated with rooms, corridors, and encounters.', 'hexgrinder-theme'); ?></p>
-                </div>
-
-                <div class="feature-card">
-                    <div class="feature-icon">⚔️</div>
-                    <h3><?php _e('Random Encounters', 'hexgrinder-theme'); ?></h3>
-                    <p><?php _e('Terrain-specific encounter tables bring your exploration to life with unique events and discoveries.', 'hexgrinder-theme'); ?></p>
-                </div>
-
-                <div class="feature-card">
-                    <div class="feature-icon">💾</div>
-                    <h3><?php _e('Cloud Saves', 'hexgrinder-theme'); ?></h3>
-                    <p><?php _e('Create an account to save your maps to the cloud. Auto-save ensures you never lose progress.', 'hexgrinder-theme'); ?></p>
-                </div>
-
-                <div class="feature-card">
-                    <div class="feature-icon">👥</div>
-                    <h3><?php _e('Share Maps', 'hexgrinder-theme'); ?></h3>
-                    <p><?php _e('Share your maps with other players. Grant view or edit permissions for collaborative exploration.', 'hexgrinder-theme'); ?></p>
-                </div>
-
-                <div class="feature-card">
-                    <div class="feature-icon">🎲</div>
-                    <h3><?php _e('Built-in Dice Roller', 'hexgrinder-theme'); ?></h3>
-                    <p><?php _e('Quick dice roller supports any combination of dice. Perfect for resolving encounters on the fly.', 'hexgrinder-theme'); ?></p>
-                </div>
-            </div>
+                <span class="tool-link"><?php _e('Enter the Dungeon', 'hexgrinder-theme'); ?></span>
+            </a>
         </div>
     </section>
 
@@ -272,111 +227,142 @@ $my_maps = get_page_by_path('hex-explorer-dashboard');
     font-size: 1rem;
 }
 
-/* Features Section */
-.features-section {
+/* Tools Section */
+.tools-section {
     padding: 4rem 2rem;
-    max-width: 1400px;
+    max-width: 1200px;
     margin: 0 auto;
+    text-align: center;
 }
 
-.features-layout {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 4rem;
-    align-items: start;
-}
-
-.features-description {
-    color: var(--text-secondary);
-    line-height: 1.8;
-}
-
-.features-description p {
-    margin-bottom: 1rem;
-}
-
-.features-heading {
+.tools-heading {
     font-family: 'Cinzel', serif;
-    font-size: 1.5rem;
+    font-size: 1.75rem;
     color: var(--accent-gold);
-    margin-bottom: 1.5rem;
+    margin-bottom: 1rem;
     letter-spacing: 0.1em;
 }
 
-.features-subheading {
-    font-family: 'Cinzel', serif;
-    font-size: 1.1rem;
-    color: var(--accent-gold);
-    margin-top: 2rem;
-    margin-bottom: 1rem;
-    letter-spacing: 0.05em;
+.tools-intro {
+    color: var(--text-secondary);
+    max-width: 800px;
+    margin: 0 auto 3rem;
+    line-height: 1.8;
+    font-size: 1.05rem;
 }
 
-.features-list {
-    list-style: none;
-    padding: 0;
-    margin: 0 0 1rem 0;
-}
-
-.features-list li {
-    padding-left: 1.5rem;
-    position: relative;
-    margin-bottom: 0.5rem;
-}
-
-.features-list li::before {
-    content: "⬡";
-    position: absolute;
-    left: 0;
-    color: var(--accent-gold);
-    font-size: 0.75rem;
-}
-
-.features-tagline {
-    font-family: 'Cinzel', serif;
-    font-size: 1.25rem;
-    color: var(--accent-gold);
-    margin-top: 2rem;
-    letter-spacing: 0.15em;
-    font-weight: 600;
-}
-
-.features-grid {
+.tools-grid {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 1.5rem;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+    text-align: left;
 }
 
-.feature-card {
+.tool-card {
+    display: flex;
+    flex-direction: column;
     background: var(--bg-card);
     border: 1px solid var(--border-subtle);
     border-radius: 8px;
-    padding: 1.5rem;
-    text-align: center;
+    padding: 2rem 1.5rem;
+    text-decoration: none;
+    color: inherit;
     transition: all 0.3s ease;
 }
 
-.feature-card:hover {
+.tool-card:hover {
     border-color: var(--border-glow);
     transform: translateY(-5px);
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
 }
 
-.feature-icon {
+.tool-icon {
     font-size: 3rem;
     margin-bottom: 1rem;
+    text-align: center;
 }
 
-.feature-card h3 {
+.tool-card h3 {
     font-family: 'Cinzel', serif;
     color: var(--accent-gold);
     margin-bottom: 0.75rem;
+    font-size: 1.15rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
 }
 
-.feature-card p {
+.badge {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.7rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 3px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 700;
+}
+
+.badge-solo {
+    background: var(--accent-mystic);
+    color: white;
+}
+
+.badge-pf2e {
+    background: var(--accent-ember);
+    color: white;
+}
+
+.badge-osr {
+    background: var(--accent-jade);
+    color: white;
+}
+
+.tool-description {
     color: var(--text-secondary);
-    margin: 0;
     line-height: 1.6;
+    margin-bottom: 1rem;
+    flex-grow: 1;
+}
+
+.tool-features {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1.5rem 0;
+}
+
+.tool-features li {
+    padding-left: 1.5rem;
+    position: relative;
+    margin-bottom: 0.4rem;
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+.tool-features li::before {
+    content: "⬡";
+    position: absolute;
+    left: 0;
+    color: var(--accent-gold);
+    font-size: 0.7rem;
+    top: 0.2rem;
+}
+
+.tool-link {
+    display: inline-block;
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    color: var(--accent-mystic);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 600;
+    margin-top: auto;
+    transition: color 0.2s ease;
+}
+
+.tool-card:hover .tool-link {
+    color: #9370db;
 }
 
 /* CTA Section */
@@ -404,18 +390,10 @@ $my_maps = get_page_by_path('hex-explorer-dashboard');
 }
 
 @media (max-width: 968px) {
-    .features-layout {
+    .tools-grid {
         grid-template-columns: 1fr;
-        gap: 3rem;
-    }
-
-    .features-description {
-        order: 1;
-    }
-
-    .features-grid {
-        order: 2;
-        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        max-width: 500px;
+        margin: 0 auto;
     }
 }
 
@@ -428,11 +406,11 @@ $my_maps = get_page_by_path('hex-explorer-dashboard');
         font-size: 3.5rem;
     }
 
-    .features-section {
+    .tools-section {
         padding: 3rem 1.5rem;
     }
 
-    .feature-card {
+    .tool-card {
         padding: 1.5rem;
     }
 }
